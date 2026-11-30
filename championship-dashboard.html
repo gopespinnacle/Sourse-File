@@ -391,16 +391,43 @@ function toggleProfileMenu() {
 
 }
 
+/* ================= PREVENT BACK AFTER LOGOUT ================= */
+
+window.addEventListener("pageshow", function () {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.replace("student-login.html");
+    }
+
+});
+
+
+window.addEventListener("popstate", function () {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.replace("student-login.html");
+        return;
+    }
+
+    // Recheck dashboard when navigating back
+    window.location.reload();
+
+});
+
 
 /* ================= LOGOUT ================= */
 
 function logoutParticipant() {
 
     localStorage.removeItem("token");
-
     localStorage.removeItem("participantToken");
 
-    window.location.href = "championship-login.html";
+    // Prevent returning to authenticated page through history
+    window.location.replace("student-login.html");
 
 }
 
