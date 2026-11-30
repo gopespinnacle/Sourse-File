@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abacus Test Results | Pinnacle Star Championship 2026</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5fb;
+    color: #17213b;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #17213b, #173f83);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+.header p {
+    color: #e5e9f5;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.stat-card h3 {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.stat-card .number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #173f83;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.controls input {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px;
+    border: 1px solid #d7deeb;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.refresh-btn {
+    background: #173f83;
+    color: white;
+}
+
+.table-container {
+    background: white;
+    border-radius: 16px;
+    overflow-x: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+thead {
+    background: #17213b;
+    color: white;
+}
+
+th, td {
+    padding: 15px 13px;
+    text-align: left;
+    font-size: 13px;
+}
+
+tbody tr {
+    border-bottom: 1px solid #edf0f5;
+}
+
+tbody tr:hover {
+    background: #f8faff;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.completed {
+    background: #e5f6ed;
+    color: #16804b;
+}
+
+.other-status {
+    background: #fff2df;
+    color: #a56812;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+}
+
+.error {
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    display: none;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 22px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🏆 Abacus Test Results</h1>
+        <p>Pinnacle Star Championship 2026 | Founder Dashboard</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Attempts</h3>
+            <div class="number" id="totalAttempts">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Participants</h3>
+            <div class="number" id="totalParticipants">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Correct Answers</h3>
+            <div class="number" id="totalCorrect">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Marks</h3>
+            <div class="number" id="totalMarks">0</div>
+        </div>
+
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <div class="controls">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search Participant ID or Name..."
+        >
+
+        <button class="refresh-btn" onclick="loadResults()">
+            ↻ Refresh Results
+        </button>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Participant ID</th>
+                    <th>Name</th>
+                    <th>Questions</th>
+                    <th>Correct</th>
+                    <th>Wrong</th>
+                    <th>Unanswered</th>
+                    <th>Marks</th>
+                    <th>Duration</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="resultsTable">
+
+                <tr>
+                    <td colspan="11" class="loading">
+                        Loading results...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="footer">
+        Gopes Pinnacle Academy | Pinnacle Star Championship 2026
+    </div>
+
+</div>
+
+<script>
+
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+
+let allResults = [];
+
+function getToken() {
+    return localStorage.getItem("token");
+}
+
+function formatDate(date) {
+
+    if (!date) return "-";
+
+    const d = new Date(date);
+
+    if (isNaN(d.getTime())) return "-";
+
+    return d.toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+function showError(message) {
+
+    const errorBox = document.getElementById("errorBox");
+
+    errorBox.style.display = "block";
+    errorBox.textContent = message;
+}
+
+function hideError() {
+
+    const errorBox = document.getElementById("errorBox");
+
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+}
+
+async function loadResults() {
+
+    const table = document.getElementById("resultsTable");
+
+    table.innerHTML = `
+        <tr>
+            <td colspan="11" class="loading">
+                Loading results...
+            </td>
+        </tr>
+    `;
+
+    hideError();
+
+    const token = getToken();
+
+    if (!token) {
+
+        showError("Login session not found. Please log in again.");
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    Authentication required.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/api/championship-abacus/founder-results`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || "Unable to load results."
+            );
+
+        }
+
+        allResults = data.results || [];
+
+        renderResults(allResults);
+
+        updateStats(allResults);
+
+    } catch (error) {
+
+        console.error("Abacus results error:", error);
+
+        showError(error.message || "Unable to load results.");
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    Unable to load results.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+function updateStats(results) {
+
+    document.getElementById("totalAttempts").textContent =
+        results.length;
+
+    const participants = new Set(
+        results.map(r => r.participantId)
+    );
+
+    document.getElementById("totalParticipants").textContent =
+        participants.size;
+
+    const correct = results.reduce(
+        (sum, r) => sum + Number(r.correctCount || 0),
+        0
+    );
+
+    document.getElementById("totalCorrect").textContent =
+        correct;
+
+    const marks = results.reduce(
+        (sum, r) => sum + Number(r.totalMarks || 0),
+        0
+    );
+
+    document.getElementById("totalMarks").textContent =
+        marks;
+}
+
+function renderResults(results) {
+
+    const table = document.getElementById("resultsTable");
+
+    if (!results.length) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    No Abacus test results found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    table.innerHTML = results.map((result, index) => {
+
+        const status = result.status || "Unknown";
+
+        const statusClass =
+            status.toLowerCase() === "completed"
+            ? "completed"
+            : "other-status";
+
+        return `
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td>
+                    <strong>
+                        ${escapeHTML(result.participantId || "-")}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHTML(result.participantName || "-")}
+                </td>
+
+                <td>${result.totalQuestions ?? 0}</td>
+
+                <td>
+                    <strong style="color:#16804b">
+                        ${result.correctCount ?? 0}
+                    </strong>
+                </td>
+
+                <td>
+                    <span style="color:#b91c1c">
+                        ${result.wrongCount ?? 0}
+                    </span>
+                </td>
+
+                <td>
+                    ${result.unansweredCount ?? 0}
+                </td>
+
+                <td>
+                    <strong>
+                        ${result.totalMarks ?? 0}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHTML(result.durationFormatted || "-")}
+                </td>
+
+                <td>
+                    ${formatDate(result.endTime || result.startTime)}
+                </td>
+
+                <td>
+                    <span class="badge ${statusClass}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+document.getElementById("searchInput")
+    .addEventListener("input", function() {
+
+        const search = this.value.toLowerCase().trim();
+
+        const filtered = allResults.filter(result => {
+
+            const id = String(result.participantId || "")
+                .toLowerCase();
+
+            const name = String(result.participantName || "")
+                .toLowerCase();
+
+            return id.includes(search) || name.includes(search);
+
+        });
+
+        renderResults(filtered);
+
+    });
+
+loadResults();
+
+</script>
+
+</body>
+</html>
