@@ -259,13 +259,14 @@ tbody tr:hover {
                     <th>Duration</th>
                     <th>Submitted</th>
                     <th>Status</th>
+<th>Action</th>
                 </tr>
             </thead>
 
             <tbody id="resultsTable">
 
                 <tr>
-                    <td colspan="11" class="loading">
+                    <td colspan="12" class="loading">
                         Loading results...
                     </td>
                 </tr>
@@ -356,15 +357,16 @@ async function loadResults() {
     try {
 
         const response = await fetch(
-            `${API_BASE}/api/championship-abacus/founder-results`,
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                }
-            }
-        );
+    `${API_BASE}/api/championship-abacus/delete-attempt/${attemptId}`,
+    {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${getToken()}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password })
+    }
+);
 
         const data = await response.json();
 
@@ -435,7 +437,7 @@ function renderResults(results) {
 
         table.innerHTML = `
             <tr>
-                <td colspan="11" class="empty">
+                <td colspan="12" class="empty">
                     No Abacus test results found.
                 </td>
             </tr>
@@ -482,9 +484,7 @@ function renderResults(results) {
                     </span>
                 </td>
 
-                <td>
-                    ${result.unansweredCount ?? 0}
-                </td>
+                <td>${result.unansweredCount ?? 0}</td>
 
                 <td>
                     <strong>
@@ -506,12 +506,73 @@ function renderResults(results) {
                     </span>
                 </td>
 
+                <td>
+                    <button
+                        onclick="deleteAbacusAttempt('${result._id}')"
+                        style="
+                            background:#dc2626;
+                            color:white;
+                            padding:8px 12px;
+                            border-radius:8px;
+                        ">
+                        <i class="fa fa-trash"></i> Delete
+                    </button>
+                </td>
+
             </tr>
         `;
 
     }).join("");
 
 }
+
+/* ================= DELETE ABACUS ATTEMPT ================= */
+
+async function deleteAbacusAttempt(attemptId) {
+
+    const password = prompt("Enter founder password to delete this attempt:");
+
+    if (password === null) return;
+
+    if (password !== "613500") {
+        alert("Incorrect password!");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to permanently delete this attempt?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/api/championship-abacus/delete-attempt/${attemptId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Delete failed.");
+        }
+
+        alert("Attempt deleted successfully!");
+
+        loadResults();
+
+    } catch (error) {
+
+        alert(error.message || "Unable to delete attempt.");
+
+    }
+}
+
 
 function escapeHTML(value) {
 
