@@ -94,9 +94,133 @@
             padding: 18px;
         }
     }
+
+    /* ================= TOP NAVIGATION ================= */
+
+.top-navigation {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+
+.profile-menu-container {
+    position: relative;
+}
+
+.profile-button,
+.logout-button {
+    background: linear-gradient(135deg, #101044, #1c4589);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.3s;
+}
+
+.profile-button:hover,
+.logout-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: 48px;
+    left: 0;
+    min-width: 180px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    text-decoration: none;
+    color: #172554;
+    font-size: 15px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.profile-dropdown a:hover {
+    background: #f0f4ff;
+    color: #1d4ed8;
+}
+
+.logout-button {
+    background: #dc2626;
+}
+
+.logout-button:hover {
+    background: #b91c1c;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .top-navigation {
+        padding: 12px 15px;
+    }
+
+    .profile-button,
+    .logout-button {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}
 </style>
 
 </head>
+
+<!-- TOP NAVIGATION BAR -->
+<div class="top-navigation">
+
+    <div class="profile-menu-container">
+        <button class="profile-button" onclick="toggleProfileMenu()">
+            <i class="fa fa-user-circle"></i>
+            Profile
+            <i class="fa fa-chevron-down"></i>
+        </button>
+
+        <div class="profile-dropdown" id="profileDropdown">
+            <a href="championship-profile.html">
+                <i class="fa fa-user"></i>
+                My Profile
+            </a>
+
+            <a href="championship-results.html">
+                <i class="fa fa-chart-bar"></i>
+                Result
+            </a>
+        </div>
+    </div>
+
+    <button class="logout-button" onclick="logoutParticipant()">
+        <i class="fa fa-sign-out-alt"></i>
+        Logout
+    </button>
+
+</div>
 
 <body>
 
@@ -249,6 +373,29 @@ async function loadParticipantDashboard() {
 }
 
 loadParticipantDashboard();
+
+/* ================= PROFILE MENU ================= */
+
+function toggleProfileMenu() {
+
+    const dropdown = document.getElementById("profileDropdown");
+
+    dropdown.classList.toggle("show");
+
+}
+
+
+/* ================= LOGOUT ================= */
+
+function logoutParticipant() {
+
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("participantToken");
+
+    window.location.href = "championship-login.html";
+
+}
 
 </script>
 </body>
