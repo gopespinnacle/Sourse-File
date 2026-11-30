@@ -827,6 +827,91 @@ async function loadParticipantDetails() {
     }
 }
 
+/* ================= CHECK PREVIOUS SUBMISSION ================= */
+
+async function checkAbacusTestStatus() {
+
+    const token = localStorage.getItem("token");
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/api/championship-abacus/status",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to check test status.");
+        }
+
+        if (data.alreadySubmitted) {
+            showAlreadySubmittedMessage();
+        }
+
+    } catch (error) {
+
+        console.error("Test status check error:", error);
+
+    }
+}
+
+
+function showAlreadySubmittedMessage() {
+
+    const startArea = document.querySelector(".start-area");
+
+    if (!startArea) return;
+
+    startArea.innerHTML = `
+        <div style="
+            background:#e7f5e9;
+            border:3px solid #31834b;
+            border-radius:20px;
+            padding:25px 20px;
+            color:#205d34;
+            text-align:center;
+        ">
+
+            <div style="
+                font-size:45px;
+                margin-bottom:15px;
+            ">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <h2 style="
+                margin:0 0 12px;
+                font-size:25px;
+            ">
+                Test Already Submitted
+            </h2>
+
+            <p style="
+                font-size:18px;
+                line-height:1.6;
+                margin:0;
+            ">
+                You have already submitted your Abacus test.
+                You cannot attempt it again.
+            </p>
+
+        </div>
+    `;
+
+    const loadingMessage = document.getElementById("loadingMessage");
+
+    if (loadingMessage) {
+        loadingMessage.textContent = "";
+    }
+}
+
 
 /* ================= ABACUS TEST ENGINE ================= */
 
@@ -868,11 +953,18 @@ async function startAbacusTest() {
 
         const data = await response.json();
 
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || "Unable to start test."
-            );
-        }
+if (data.alreadySubmitted) {
+
+    showAlreadySubmittedMessage();
+
+    return;
+}
+
+if (!response.ok || !data.success) {
+    throw new Error(
+        data.message || "Unable to start test."
+    );
+}
 
         if (!data.attemptId) {
             throw new Error("Test attempt ID was not received.");
@@ -1370,7 +1462,16 @@ document.getElementById("startButton").addEventListener(
     startAbacusTest
 );
 
-loadParticipantDetails();
+
+async function initializeAbacusPage() {
+
+    await loadParticipantDetails();
+
+    await checkAbacusTestStatus();
+
+}
+
+initializeAbacusPage();
 
 </script>
 
