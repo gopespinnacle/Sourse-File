@@ -1147,17 +1147,12 @@ function updateAbacusTimerDisplay() {
 
 async function submitAbacusNext() {
 
-    if (abacusTestFinished || abacusSubmitting) return;
-
-    abacusSubmitting = true;
+    if (abacusTestFinished) return;
 
     const button = document.getElementById("nextAbacusButton");
     const answerInput = document.getElementById("abacusAnswer");
 
-    if (!button || !answerInput) {
-        abacusSubmitting = false;
-        return;
-    }
+    if (!button || !answerInput) return;
 
     button.disabled = true;
     button.textContent = "Saving...";
@@ -1190,26 +1185,23 @@ async function submitAbacusNext() {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-
             throw new Error(
                 data.message || "Unable to save answer."
             );
-
         }
 
         if (data.testFinished) {
-
-            abacusSubmitting = false;
             await finishAbacusTest();
             return;
-
         }
 
-        await loadAbacusQuestion();
+        // INSTANTLY DISPLAY THE NEXT QUESTION
+        displayAbacusQuestion(data);
+
+        // Keep the existing server-based countdown running
+        updateAbacusTimerDisplay();
 
     } catch (error) {
-
-        console.error("Answer submission error:", error);
 
         alert(error.message);
 
@@ -1218,14 +1210,9 @@ async function submitAbacusNext() {
             button.textContent = "Lock Answer & Next";
         }
 
-    } finally {
-
-        abacusSubmitting = false;
-
     }
 
 }
-
 
 /* ================= FINISH TEST ================= */
 
