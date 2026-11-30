@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Profile | Pinnacle Star Championship</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5fc;
+    color: #172554;
+}
+
+.topbar {
+    background: linear-gradient(135deg, #101044, #1c4589);
+    color: white;
+    padding: 18px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.back-btn {
+    background: white;
+    color: #172554;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.profile-header {
+    background: linear-gradient(135deg, #101044, #1c4589);
+    color: white;
+    padding: 35px 25px;
+    border-radius: 22px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-icon {
+    width: 100px;
+    height: 100px;
+    background: white;
+    color: #1c4589;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+    margin: auto auto 20px;
+}
+
+.profile-header h1 {
+    margin: 0 0 10px;
+}
+
+.profile-header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    margin-top: 0;
+    border-bottom: 2px solid #f1b52b;
+    padding-bottom: 12px;
+    font-size: 20px;
+}
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-row:last-child {
+    border-bottom: none;
+}
+
+.profile-row span {
+    color: #64748b;
+}
+
+.profile-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.loading {
+    text-align: center;
+    padding: 50px;
+    color: #64748b;
+}
+
+.error {
+    text-align: center;
+    padding: 30px;
+    background: white;
+    border-radius: 18px;
+    color: #b91c1c;
+}
+
+@media(max-width:600px) {
+
+    .container {
+        padding: 12px;
+        margin-top: 20px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar h2 {
+        font-size: 16px;
+    }
+
+    .profile-row {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .profile-row strong {
+        text-align: left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+
+    <h2>
+        <i class="fa fa-user-circle"></i>
+        My Profile
+    </h2>
+
+    <button class="back-btn" onclick="history.back()">
+        <i class="fa fa-arrow-left"></i> Back
+    </button>
+
+</div>
+
+<div class="container">
+
+    <div id="profileContent">
+
+        <div class="loading">
+            <i class="fa fa-spinner fa-spin"></i>
+            Loading profile...
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+
+async function loadMyProfile() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+
+        showError("Please log in to view your profile.");
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/api/championship/participant/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || "Unable to load profile."
+            );
+
+        }
+
+        const participant = data.participant || data.user || data;
+
+        displayProfile(participant);
+
+    } catch (error) {
+
+        showError(error.message);
+
+    }
+}
+
+
+function displayProfile(p) {
+
+    const name =
+        p.name ||
+        p.participantName ||
+        p.studentName ||
+        "Participant";
+
+    const participantId =
+        p.studentId ||
+        p.participantId ||
+        "--";
+
+    const grade =
+        p.grade ||
+        p.class ||
+        "--";
+
+    const email =
+        p.email ||
+        p.parentEmail ||
+        "--";
+
+    const phone =
+        p.mobile ||
+        p.phone ||
+        p.mobileNumber ||
+        p.parentMobile ||
+        "--";
+
+    const competitions = Array.isArray(p.competitions)
+        ? p.competitions
+        : [];
+
+    document.getElementById("profileContent").innerHTML = `
+
+        <div class="profile-header">
+
+            <div class="profile-icon">
+                <i class="fa fa-user"></i>
+            </div>
+
+            <h1>${escapeHTML(name)}</h1>
+
+            <p>
+                ${escapeHTML(String(participantId))}
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h2>
+                <i class="fa fa-id-card"></i>
+                Personal Details
+            </h2>
+
+            <div class="profile-row">
+                <span>Participant Name</span>
+                <strong>${escapeHTML(name)}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Participant ID</span>
+                <strong>${escapeHTML(String(participantId))}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Grade</span>
+                <strong>${escapeHTML(String(grade))}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Email</span>
+                <strong>${escapeHTML(String(email))}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Contact Number</span>
+                <strong>${escapeHTML(String(phone))}</strong>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>
+                <i class="fa fa-trophy"></i>
+                Registered Competitions
+            </h2>
+
+            ${
+                competitions.length
+                ?
+                competitions.map(c => `
+                    <div class="profile-row">
+                        <span>${escapeHTML(
+                            typeof c === "string"
+                            ? c
+                            : c.name || c.competition || "Competition"
+                        )}</span>
+                        <strong>Registered</strong>
+                    </div>
+                `).join("")
+                :
+                `
+                    <div class="profile-row">
+                        <span>Competition</span>
+                        <strong>View Dashboard</strong>
+                    </div>
+                `
+            }
+
+        </div>
+
+    `;
+}
+
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+function showError(message) {
+
+    document.getElementById("profileContent").innerHTML = `
+
+        <div class="error">
+
+            <i class="fa fa-exclamation-circle"
+               style="font-size:40px"></i>
+
+            <h2>Profile Unavailable</h2>
+
+            <p>${escapeHTML(message)}</p>
+
+        </div>
+
+    `;
+
+}
+
+
+loadMyProfile();
+
+</script>
+
+</body>
+</html>
