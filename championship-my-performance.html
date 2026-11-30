@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Performance | Pinnacle Star Championship</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fc;
+    color: #172554;
+}
+
+.topbar {
+    background: linear-gradient(135deg, #101044, #1c4589);
+    color: white;
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.back-btn {
+    background: white;
+    color: #172554;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    margin-bottom: 8px;
+    font-size: 30px;
+}
+
+.heading p {
+    color: #64748b;
+    margin: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.card .icon {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 15px;
+    margin: 0 0 10px;
+}
+
+.value {
+    font-size: 35px;
+    font-weight: bold;
+    color: #172554;
+}
+
+.hero {
+    background: linear-gradient(135deg, #101044, #1c4589);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.hero h2 {
+    margin-top: 0;
+}
+
+.hero .score {
+    font-size: 45px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.progress-container {
+    background: rgba(255,255,255,0.25);
+    height: 14px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-bar {
+    background: #22c55e;
+    height: 100%;
+    width: 0%;
+    transition: width 0.8s ease;
+}
+
+.details {
+    margin-top: 25px;
+}
+
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e7eb;
+    gap: 15px;
+}
+
+.loading {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 18px;
+    color: #64748b;
+}
+
+.error {
+    background: white;
+    padding: 30px;
+    text-align: center;
+    border-radius: 18px;
+    color: #b91c1c;
+}
+
+@media(max-width: 750px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .heading h1 {
+        font-size: 24px;
+    }
+
+    .value {
+        font-size: 28px;
+    }
+}
+
+@media(max-width: 480px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar h2 {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <h2><i class="fa fa-chart-line"></i> My Performance</h2>
+
+    <button class="back-btn" onclick="history.back()">
+        <i class="fa fa-arrow-left"></i> Back
+    </button>
+</div>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>My Abacus Performance</h1>
+        <p>Review your performance in Pinnacle Star Championship.</p>
+    </div>
+
+    <div id="content">
+        <div class="loading">
+            <i class="fa fa-spinner fa-spin"></i>
+            Loading your performance...
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+
+async function loadMyPerformance() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        document.getElementById("content").innerHTML = `
+            <div class="error">
+                <h2>Login Required</h2>
+                <p>Please log in to view your performance.</p>
+            </div>
+        `;
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/api/championship-abacus/my-performance",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load performance.");
+        }
+
+        displayPerformance(data.performance);
+
+    } catch (error) {
+
+        document.getElementById("content").innerHTML = `
+            <div class="error">
+                <i class="fa fa-exclamation-circle" style="font-size:40px"></i>
+                <h2>Performance Unavailable</h2>
+                <p>${error.message}</p>
+            </div>
+        `;
+
+    }
+}
+
+
+function displayPerformance(p) {
+
+    const accuracy = Number(p.accuracy) || 0;
+
+    document.getElementById("content").innerHTML = `
+
+        <div class="hero">
+
+            <h2><i class="fa fa-trophy"></i> Level 1 Performance</h2>
+
+            <div class="score">
+                ${p.totalMarks} / ${p.totalQuestions}
+            </div>
+
+            <p>
+                Accuracy: ${accuracy}%
+            </p>
+
+            <div class="progress-container">
+                <div class="progress-bar" style="width:${accuracy}%"></div>
+            </div>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="card">
+                <div class="icon" style="color:#16a34a">
+                    <i class="fa fa-check-circle"></i>
+                </div>
+                <h3>Correct Answers</h3>
+                <div class="value">${p.correctCount}</div>
+            </div>
+
+            <div class="card">
+                <div class="icon" style="color:#dc2626">
+                    <i class="fa fa-times-circle"></i>
+                </div>
+                <h3>Wrong Answers</h3>
+                <div class="value">${p.wrongCount}</div>
+            </div>
+
+            <div class="card">
+                <div class="icon" style="color:#f59e0b">
+                    <i class="fa fa-circle-question"></i>
+                </div>
+                <h3>Unanswered</h3>
+                <div class="value">${p.unansweredCount}</div>
+            </div>
+
+            <div class="card">
+                <div class="icon" style="color:#2563eb">
+                    <i class="fa fa-bullseye"></i>
+                </div>
+                <h3>Accuracy</h3>
+                <div class="value">${accuracy}%</div>
+            </div>
+
+            <div class="card">
+                <div class="icon" style="color:#7c3aed">
+                    <i class="fa fa-clock"></i>
+                </div>
+                <h3>Time Taken</h3>
+                <div class="value">${p.durationFormatted || "--"}</div>
+            </div>
+
+            <div class="card">
+                <div class="icon" style="color:#0891b2">
+                    <i class="fa fa-medal"></i>
+                </div>
+                <h3>Total Marks</h3>
+                <div class="value">${p.totalMarks}</div>
+            </div>
+
+        </div>
+
+        <div class="card details">
+
+            <h2><i class="fa fa-user"></i> Test Details</h2>
+
+            <div class="details-row">
+                <span>Participant ID</span>
+                <strong>${p.participantId || "--"}</strong>
+            </div>
+
+            <div class="details-row">
+                <span>Test Level</span>
+                <strong>${p.level || "--"}</strong>
+            </div>
+
+            <div class="details-row">
+                <span>Total Questions</span>
+                <strong>${p.totalQuestions}</strong>
+            </div>
+
+            <div class="details-row">
+                <span>Test Status</span>
+                <strong>${p.status === "timedOut" ? "Timed Out" : "Completed"}</strong>
+            </div>
+
+            <div class="details-row">
+                <span>Completed On</span>
+                <strong>${p.endTime ? new Date(p.endTime).toLocaleString() : "--"}</strong>
+            </div>
+
+        </div>
+
+    `;
+}
+
+loadMyPerformance();
+
+</script>
+
+</body>
+</html>
