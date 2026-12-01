@@ -390,6 +390,12 @@ color:white;
 
 }
 
+
+#adminTable { min-width:1000px; }
+#adminTable th { background:#123a63; }
+#adminManagementSection h1 { margin-bottom:18px; }
+@media screen and (max-width:768px){ #adminTable { min-width:900px; } }
+
 </style>
 </head>
 
@@ -472,6 +478,25 @@ function closeFounderMenu() {
 
 <div class="main-content">
 
+<!-- ADMIN MANAGEMENT SECTION (added above Teachers Management) -->
+<section id="adminManagementSection" style="margin-bottom:35px;">
+  <h1 style="color:#123a63;">Admins Management</h1>
+  <div style="margin-bottom:15px;">
+    <button class="add-btn" onclick="window.location.href='founder-add-admin.html'"><i class="fa fa-plus"></i> Add Admin</button>
+    <button class="add-btn" onclick="loadAdmins()"><i class="fa fa-refresh"></i> Refresh Admin List</button>
+  </div>
+  <div class="filter-section">
+    <select id="adminNameFilter" onchange="filterAdmins()"><option value="">Filter by Admin Name</option></select>
+    <button class="add-btn" onclick="resetAdminFilter()">Reset</button>
+  </div>
+  <div style="overflow-x:auto;">
+    <table id="adminTable">
+      <thead><tr><th>Admin ID</th><th>Name</th><th>Role</th><th>Subjects</th><th>Language</th><th>Experience</th><th>Salary / Month</th><th>Sessions / Week</th><th>Salary / Session</th><th>Attendance</th><th>Meeting Link</th><th>Date</th></tr></thead>
+      <tbody><tr><td colspan="12">Loading admin list...</td></tr></tbody>
+    </table>
+  </div>
+  <p id="adminLoadMessage" style="color:#b45309;font-size:14px;"></p>
+</section>
 <h1>Teachers Management</h1>
 
 <button class="add-btn" onclick="window.location.href='founder-add-teacher.html'">
@@ -1432,6 +1457,48 @@ function applyFilter() {
     });
 }
 </script>
+
+<script>
+let adminsList = [];
+async function loadAdmins(){
+  const tbody=document.querySelector('#adminTable tbody');
+  const msg=document.getElementById('adminLoadMessage');
+  tbody.innerHTML='<tr><td colspan="12">Loading admin list...</td></tr>';
+  msg.textContent='';
+  try{
+    const token=localStorage.getItem('token');
+    const res=await fetch('https://academy-backend-eatl.onrender.com/api/founder/admins',{headers:{Authorization:'Bearer '+token}});
+    if(!res.ok) throw new Error('Admin API returned HTTP '+res.status);
+    const data=await res.json();
+    adminsList=data.admins || data.data || data.users || (Array.isArray(data)?data:[]);
+    renderAdmins();
+  }catch(err){
+    tbody.innerHTML='<tr><td colspan="12">Admin list could not be loaded.</td></tr>';
+    msg.textContent='The Admins Management section is visible, but the backend endpoint /api/founder/admins may not be implemented yet. '+err.message;
+  }
+}
+function renderAdmins(list=adminsList){
+  const tbody=document.querySelector('#adminTable tbody');
+  const filter=document.getElementById('adminNameFilter');
+  const selected=filter.value;
+  filter.innerHTML='<option value="">Filter by Admin Name</option>';
+  [...new Set(adminsList.map(a=>a.name).filter(Boolean))].forEach(n=>filter.innerHTML+=`<option value="${escapeAdminHtml(n)}">${escapeAdminHtml(n)}</option>`);
+  filter.value=selected;
+  tbody.innerHTML='';
+  if(!list.length){tbody.innerHTML='<tr><td colspan="12">No admin accounts found.</td></tr>';return;}
+  list.forEach(a=>{
+    const subjects=Array.isArray(a.subject)?a.subject.join(', '):(a.subject||a.subjects||'-');
+    const language=Array.isArray(a.language)?a.language.join(', '):(a.language||'-');
+    const date=a.createdAt?new Date(a.createdAt).toLocaleDateString():'-';
+    tbody.innerHTML+=`<tr><td>${escapeAdminHtml(a.adminId||a.teacherId||a._id||'-')}</td><td>${escapeAdminHtml(a.name||'-')}</td><td>${escapeAdminHtml(a.role||a.accountType||'Admin')}</td><td>${escapeAdminHtml(subjects)}</td><td>${escapeAdminHtml(language)}</td><td>${escapeAdminHtml(a.experience||'-')}</td><td>${a.salaryMonth?'₹ '+Number(a.salaryMonth).toLocaleString('en-IN'):'-'}</td><td>${a.sessionsWeek||'-'}</td><td>${a.salarySession?'₹ '+Number(a.salarySession).toLocaleString('en-IN'):'-'}</td><td>${a.attendanceDays||0}</td><td>${a.meetingLink?`<a href="${escapeAdminHtml(a.meetingLink)}" target="_blank" rel="noopener">Join</a>`:'-'}</td><td>${date}</td></tr>`;
+  });
+}
+function filterAdmins(){const n=document.getElementById('adminNameFilter').value;renderAdmins(n?adminsList.filter(a=>a.name===n):adminsList);}
+function resetAdminFilter(){document.getElementById('adminNameFilter').value='';renderAdmins(adminsList);}
+function escapeAdminHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+loadAdmins();
+</script>
+
 </body>
 </html>
 
