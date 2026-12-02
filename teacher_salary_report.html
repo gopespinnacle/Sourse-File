@@ -222,6 +222,19 @@
             background: #0d2d4d;
         }
 
+        /* ================= PAYSLIP FINISHED STATUS ================= */
+
+.download-btn.payslip-finished {
+    background: #9A7200 !important;
+    color: #ffffff !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+
+.download-btn.payslip-finished:hover {
+    background: #9A7200 !important;
+}
+
         /* ================= STATUS ================= */
 
         .loading {
@@ -1238,17 +1251,15 @@ function renderTeacherReport() {
             <td>
 
                 <button
-                    class="download-btn"
-                    onclick="sendPayslip(
-                        '${String(row.teacherId)
-                            .replace(/'/g, "\\'")}',
-                        this
-                    )"
-                >
-
-                    Send Pay Slip
-
-                </button>
+    class="download-btn"
+    data-teacher-id="${escapeHtml(row.teacherId)}"
+    onclick="sendPayslip(
+        '${String(row.teacherId).replace(/'/g, "\\'")}',
+        this
+    )"
+>
+    Send Pay Slip
+</button>
 
                 <button
                     type="button"
@@ -1264,7 +1275,21 @@ function renderTeacherReport() {
         `;
 
 
+               // Add the teacher row to the salary table
         tbody.appendChild(tr);
+
+
+        // Restore Finished status after page refresh
+        const payslipButton = tr.querySelector(
+            'button[data-teacher-id]'
+        );
+
+        if (isPayslipFinished(row.teacherId)) {
+            markPayslipFinished(
+                payslipButton,
+                row.teacherId
+            );
+        }
 
     });
 
@@ -1592,7 +1617,33 @@ function loadImageAsDataURL(src) {
 
 }
 
+/* =========================================================
+   PAYSLIP FINISHED STATUS
+========================================================= */
 
+function getPayslipStorageKey(teacherId) {
+    return `GPA_PAYSLIP_FINISHED_${getSelectedMonthText()}_${teacherId}`;
+}
+
+function isPayslipFinished(teacherId) {
+    return localStorage.getItem(
+        getPayslipStorageKey(teacherId)
+    ) === "true";
+}
+
+function markPayslipFinished(button, teacherId) {
+
+    localStorage.setItem(
+        getPayslipStorageKey(teacherId),
+        "true"
+    );
+
+    if (button) {
+        button.innerText = "Finished";
+        button.classList.add("payslip-finished");
+        button.disabled = true;
+    }
+}
 
 /* =========================================================
    DOWNLOAD PAY SLIP
@@ -2263,13 +2314,8 @@ doc.text(
                 `Salary payslip sent successfully to ${teacher.teacherName || teacher.teacherId} on WhatsApp.`
             );
 
-            if (button) {
-                button.innerText = "Sent";
-                button.disabled = false;
-                setTimeout(() => {
-                    button.innerText = originalButtonText;
-                }, 2500);
-            }
+            // Mark payslip as permanently Finished for this month
+markPayslipFinished(button, teacher.teacherId);
 
         } catch (sendError) {
             console.error("TEACHER PAYSLIP WHATSAPP ERROR:", sendError);
