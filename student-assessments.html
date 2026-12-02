@@ -335,15 +335,13 @@ button:disabled {
 const API_BASE = "https://academy-backend-eatl.onrender.com";
 const API = API_BASE + "/api/weekly-assessment";
 
-const token =
-    sessionStorage.getItem("token") ||
-    localStorage.getItem("token");
+// Use the existing Gopes Pinnacle Academy login system
 
-const role =
-    sessionStorage.getItem("role") ||
-    localStorage.getItem("role");
+const token = localStorage.getItem("token");
+const studentId = localStorage.getItem("studentId");
+const studentName = localStorage.getItem("studentName");
 
-if (!token || role !== "student") {
+if (!token || !studentId) {
     alert("Please login with your student account.");
     window.location.href = "student-login.html";
 }
