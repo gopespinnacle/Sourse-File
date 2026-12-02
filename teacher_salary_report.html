@@ -15,6 +15,7 @@
 
     <!-- jsPDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
 
@@ -241,6 +242,98 @@
             color: #777;
         }
 
+
+        /* ================= UPI PAYMENT MODAL ================= */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(10, 25, 45, .65);
+            padding: 18px;
+            overflow-y: auto;
+        }
+        .payment-modal-card {
+            width: 100%;
+            max-width: 460px;
+            margin: 35px auto;
+            padding: 25px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 15px 45px rgba(0,0,0,.22);
+            text-align: center;
+        }
+        .payment-modal-card h2 {
+            margin: 0 0 8px;
+            color: #12395f;
+        }
+        .payment-muted { color: #687789; font-size: 13px; }
+        .payment-amount {
+            margin: 16px 0;
+            color: #12395f;
+            font-size: 30px;
+            font-weight: 800;
+        }
+        #salaryQrCode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 230px;
+            margin: 16px auto;
+            padding: 12px;
+            width: fit-content;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            background: white;
+        }
+        #salaryQrCode img, #salaryQrCode canvas {
+            max-width: 220px;
+            height: auto;
+        }
+        .payment-detail {
+            padding: 10px 12px;
+            margin: 8px 0;
+            background: #f4f7fb;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+        .payment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .payment-actions a, .payment-actions button {
+            flex: 1;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 43px;
+            padding: 10px;
+            border: 0;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .upi-open-btn { background: #1769aa; color: #fff; }
+        .payment-close-btn { background: #e9eef4; color: #24384d; }
+        .payment-warning {
+            margin-top: 12px;
+            color: #8a5a00;
+            background: #fff8e6;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: left;
+        }
+        @media(max-width: 480px) {
+            .payment-modal-card { margin: 12px auto; padding: 20px 15px; }
+            .payment-actions { flex-direction: column; }
+        }
+
         /* ================= MOBILE ================= */
 
         @media(max-width: 700px) {
@@ -458,7 +551,34 @@
 
 </div>
 
+<!-- ================= TEACHER UPI PAYMENT MODAL ================= -->
+<div id="salaryPaymentModal" class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="payment-modal-card">
+        <h2 id="paymentModalTitle">Teacher Salary Payment</h2>
+        <div class="payment-muted" id="paymentTeacherName">Teacher</div>
+        <div class="payment-amount" id="paymentSalaryAmount">₹ 0</div>
+        <div class="payment-muted" id="paymentSalaryMonth"></div>
 
+        <div id="salaryQrCode" aria-label="UPI payment QR code"></div>
+
+        <div class="payment-detail">
+            <strong>Payee:</strong> <span id="paymentUpiName"></span>
+        </div>
+        <div class="payment-detail">
+            <strong>UPI ID:</strong> <span id="paymentUpiId"></span>
+        </div>
+
+        <div class="payment-actions">
+            <a id="openUpiPayment" class="upi-open-btn" href="#">Open UPI App</a>
+            <button type="button" class="payment-close-btn" onclick="closeSalaryPayment()">Close</button>
+        </div>
+
+        <div class="payment-warning">
+            Before entering your UPI PIN, verify the payee name and exact amount shown in Google Pay or your UPI app.
+            This QR only prepares the payment; it does not confirm that money has been transferred.
+        </div>
+    </div>
+</div>
 
 <script>
 
@@ -740,6 +860,8 @@ async function loadSalaryReport() {
 }
 
 let teacherIdMap = new Map();
+/* Teacher payment profile indexed by Academy Teacher ID */
+let teacherPaymentMap = new Map();
 
 async function loadTeacherIds() {
 
@@ -775,6 +897,7 @@ async function loadTeacherIds() {
         data;
 
     teacherIdMap.clear();
+    teacherPaymentMap.clear();
 
     teacherList.forEach(teacher => {
 
@@ -785,14 +908,17 @@ async function loadTeacherIds() {
                 ""
             );
 
+        const academyTeacherId = String(teacher.teacherId || "-");
+
         if (mongoId) {
+            teacherIdMap.set(mongoId, academyTeacherId);
 
-            teacherIdMap.set(
+            teacherPaymentMap.set(academyTeacherId, {
                 mongoId,
-                teacher.teacherId ||
-                "-"
-            );
-
+                upiId: String(teacher.upiId || "").trim(),
+                upiName: String(teacher.upiName || "").trim(),
+                upiVerified: Boolean(teacher.upiVerified)
+            });
         }
 
     });
@@ -874,6 +1000,9 @@ function buildTeacherReport(report) {
 
                         teacherId:
                             teacherId,
+
+                        teacherMongoId:
+                            teacherMongoId,
 
                         teacherName:
                             teacherName,
@@ -1120,6 +1249,15 @@ function renderTeacherReport() {
 
                 </button>
 
+                <button
+                    type="button"
+                    class="download-btn"
+                    style="background:#16834a;margin-top:6px;"
+                    onclick="openSalaryPayment('${String(row.teacherId).replace(/'/g, "\\'")}')"
+                >
+                    <i class="fa fa-qrcode"></i> Pay Now
+                </button>
+
             </td>
 
         `;
@@ -1176,6 +1314,89 @@ function renderTeacherReport() {
 
 }
 
+
+
+/* =========================================================
+   DYNAMIC TEACHER UPI PAYMENT QR
+========================================================= */
+
+function openSalaryPayment(teacherId) {
+    const teacher = salaryRows.find(
+        row => String(row.teacherId) === String(teacherId)
+    );
+
+    if (!teacher) {
+        alert("Teacher salary record not found for the selected month.");
+        return;
+    }
+
+    const paymentProfile = teacherPaymentMap.get(String(teacher.teacherId));
+
+    if (!paymentProfile || !paymentProfile.upiId || !paymentProfile.upiName) {
+        alert("UPI details are not saved for this teacher. Please update the teacher's UPI ID and account holder name first.");
+        return;
+    }
+
+    const amount = Number(teacher.totalSalary || 0);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("The salary amount must be greater than zero.");
+        return;
+    }
+
+    const params = new URLSearchParams({
+        pa: paymentProfile.upiId,
+        pn: paymentProfile.upiName,
+        am: amount.toFixed(2),
+        cu: "INR",
+        tn: `Gopes Pinnacle Academy salary ${getSelectedMonthText()} - ${teacher.teacherId}`
+    });
+
+    const upiUri = `upi://pay?${params.toString()}`;
+
+    document.getElementById("paymentTeacherName").textContent =
+        `${teacher.teacherName} (${teacher.teacherId})`;
+    document.getElementById("paymentSalaryAmount").textContent =
+        formatCurrency(amount);
+    document.getElementById("paymentSalaryMonth").textContent =
+        getSelectedMonthText();
+    document.getElementById("paymentUpiName").textContent =
+        paymentProfile.upiName;
+    document.getElementById("paymentUpiId").textContent =
+        paymentProfile.upiId;
+    document.getElementById("openUpiPayment").href = upiUri;
+
+    const qrContainer = document.getElementById("salaryQrCode");
+    qrContainer.innerHTML = "";
+
+    if (typeof QRCode === "undefined") {
+        alert("QR generator could not load. Please check your internet connection and refresh the page.");
+        return;
+    }
+
+    new QRCode(qrContainer, {
+        text: upiUri,
+        width: 220,
+        height: 220,
+        colorDark: "#12395f",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+    });
+
+    document.getElementById("salaryPaymentModal").style.display = "block";
+}
+
+function closeSalaryPayment() {
+    document.getElementById("salaryPaymentModal").style.display = "none";
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeSalaryPayment();
+});
+
+document.getElementById("salaryPaymentModal").addEventListener("click", function(event) {
+    if (event.target === this) closeSalaryPayment();
+});
 
 
 /* =========================================================
