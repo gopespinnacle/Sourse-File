@@ -605,7 +605,17 @@ function closeFounderMenu() {
 <input id="editWhatsapp" placeholder="Whatsapp">
 
 <input id="editMeetingLink" placeholder="Meeting Link">
-<br><br>
+
+<!-- TEACHER UPI PAYMENT DETAILS -->
+<div style="margin:18px 0 12px;padding:15px;background:#f3f7fc;border:1px solid #dce6f2;border-radius:10px;">
+    <h3 style="margin:0 0 12px;color:#123a63;font-size:16px;">UPI Payment Details</h3>
+    <label for="editUpiId" style="display:block;margin-bottom:6px;font-weight:600;">Teacher UPI ID</label>
+    <input id="editUpiId" type="text" placeholder="example@okaxis" autocomplete="off">
+    <label for="editUpiName" style="display:block;margin-bottom:6px;font-weight:600;">UPI Account Holder Name</label>
+    <input id="editUpiName" type="text" placeholder="Name shown in UPI account" autocomplete="off">
+    <small id="upiVerificationStatus" style="display:block;color:#64748b;margin-top:2px;">UPI details not verified</small>
+</div>
+<br>
 
 <button onclick="updateTeacher()">Save Teacher</button>
 <button onclick="closeModal()">Cancel</button>
@@ -638,6 +648,12 @@ document.getElementById("editSalarySession").value = t.salarySession || "";
 document.getElementById("editMobile").value = t.mobile || "";
 document.getElementById("editWhatsapp").value = t.whatsapp || "";
 document.getElementById("editMeetingLink").value = t.meetingLink || "";
+document.getElementById("editUpiId").value = t.upiId || "";
+document.getElementById("editUpiName").value = t.upiName || "";
+document.getElementById("upiVerificationStatus").textContent = t.upiVerified
+    ? "UPI details marked as verified"
+    : (t.upiId ? "UPI details not verified" : "No UPI details saved");
+document.getElementById("upiVerificationStatus").style.color = t.upiVerified ? "#15803d" : "#64748b";
 document.getElementById("editModal").style.display = "block";
 document.getElementById("editSalaryMonth").oninput = calculateSession;
 document.getElementById("editSalarySession").oninput = calculateMonth;
@@ -646,59 +662,90 @@ document.getElementById("editSessionsWeek").oninput = recalculateSalary;
 async function updateTeacher(){
 
 const token = localStorage.getItem("token");
+if (!token) {
+    alert("Your session has expired. Please log in again.");
+    return;
+}
 
-// ✅ ADD THIS BLOCK
 let selectedSubjects = [];
 document.querySelectorAll('#editSubjects .tag.active').forEach(tag=>{
-selectedSubjects.push(tag.innerText);
+    selectedSubjects.push(tag.innerText.trim());
 });
 
 let selectedECA = [];
 document.querySelectorAll('#editEca .tag.active').forEach(tag=>{
-selectedECA.push(tag.innerText);
+    selectedECA.push(tag.innerText.trim());
 });
 
 let selectedLanguages = [];
 document.querySelectorAll('#editLanguages .tag.active').forEach(tag=>{
-selectedLanguages.push(tag.innerText);
+    selectedLanguages.push(tag.innerText.trim());
 });
 
-await fetch(`https://academy-backend-eatl.onrender.com/api/founder/update-teacher/${editingTeacherId}`,{
+const saveButton = document.querySelector('#editModal .edit-modal-box button');
+saveButton.disabled = true;
+saveButton.textContent = "Saving...";
 
-method:"PUT",
+try {
+    // Save the existing teacher profile fields first.
+    const profileRes = await fetch(`https://academy-backend-eatl.onrender.com/api/founder/update-teacher/${editingTeacherId}`,{
+        method:"PUT",
+        headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+        },
+        body: JSON.stringify({
+            name: document.getElementById("editName").value,
+            subject: selectedSubjects,
+            eca: selectedECA,
+            language: selectedLanguages,
+            experience: document.getElementById("editExperience").value,
+            salaryMonth: document.getElementById("editSalaryMonth").value,
+            sessionsWeek: document.getElementById("editSessionsWeek").value,
+            salarySession: document.getElementById("editSalarySession").value,
+            mobile: document.getElementById("editMobile").value,
+            whatsapp: document.getElementById("editWhatsapp").value,
+            meetingLink: document.getElementById("editMeetingLink").value
+        })
+    });
 
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer " + token
-},
+    const profileData = await profileRes.json().catch(() => ({}));
+    if (!profileRes.ok) {
+        throw new Error(profileData.message || "Unable to update teacher profile.");
+    }
 
-body: JSON.stringify({
+    // Save UPI details through the dedicated founder-protected API.
+    const upiId = document.getElementById("editUpiId").value.trim();
+    const upiName = document.getElementById("editUpiName").value.trim();
 
-name: document.getElementById("editName").value,
+    const upiRes = await fetch(`https://academy-backend-eatl.onrender.com/api/founder/teacher/${editingTeacherId}/upi-details`,{
+        method:"PUT",
+        headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+        },
+        body: JSON.stringify({ upiId, upiName })
+    });
 
-// ✅ REPLACED HERE
-subject: selectedSubjects,
-eca: selectedECA,
-language: selectedLanguages,
+    const upiData = await upiRes.json().catch(() => ({}));
+    if (!upiRes.ok) {
+        throw new Error("Teacher profile was saved, but UPI details were not saved: " + (upiData.message || "Please try again."));
+    }
 
-experience: document.getElementById("editExperience").value,
-salaryMonth: document.getElementById("editSalaryMonth").value,
-sessionsWeek: document.getElementById("editSessionsWeek").value,
-salarySession: document.getElementById("editSalarySession").value,
-mobile: document.getElementById("editMobile").value,
-whatsapp: document.getElementById("editWhatsapp").value,
-meetingLink: document.getElementById("editMeetingLink").value
+    alert("Teacher profile and UPI details updated successfully.");
+    closeModal();
+    await loadTeachers();
 
-})
+} catch (error) {
+    console.error("UPDATE TEACHER ERROR:", error);
+    alert(error.message || "Unable to update teacher details.");
 
-});
-
-alert("Teacher Updated");
-
-closeModal();
-loadTeachers();
-
+} finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save Teacher";
 }
+}
+
 const workingDays = 5;
 
 function calculateSession(){
