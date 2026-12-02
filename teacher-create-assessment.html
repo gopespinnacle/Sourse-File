@@ -1,40 +1,108 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Create Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Weekly Assessment | Gopes Pinnacle Academy</title>
 
 <style>
+* { box-sizing: border-box; }
 
-body{
-font-family:Arial;
-background:#f4f7fb;
-margin:0;
-padding:40px;
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    margin: 0;
+    padding: 30px 15px;
+    color: #18334f;
 }
 
-.container{
-background:white;
-padding:30px;
-border-radius:10px;
-width:500px;
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    box-shadow: 0 5px 25px rgba(20,50,80,.08);
 }
 
-input{
-width:100%;
-padding:10px;
-margin:10px 0;
+h2 { margin-top: 0; color: #123a63; }
+
+.subtitle {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 25px;
 }
 
-button{
-padding:10px 20px;
-background:#123a63;
-color:white;
-border:none;
-border-radius:5px;
-cursor:pointer;
+label {
+    display: block;
+    font-weight: 600;
+    margin: 17px 0 7px;
+    font-size: 14px;
 }
 
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5deea;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #2876b8;
+}
+
+.info {
+    background: #edf5fc;
+    border-radius: 8px;
+    padding: 13px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #123a63;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 7px;
+    display: none;
+    font-size: 14px;
+}
+
+.success { background: #e6f7ed; color: #176b38; }
+.error { background: #fdecec; color: #a32929; }
+
+@media(max-width:600px) {
+    body { padding: 15px 10px; }
+    .container { padding: 22px 17px; }
+}
 </style>
 </head>
 
@@ -42,68 +110,469 @@ cursor:pointer;
 
 <div class="container">
 
-<h2>Create Assessment</h2>
+<h2>Create Weekly Assessment</h2>
+<p class="subtitle">
+Publish a weekly assessment to students mapped to your scheduled class.
+</p>
 
-<label>Title</label>
-<input id="title">
+<form id="assessmentForm">
 
-<label>Class</label>
-<input id="className">
+<label>Scheduled Class</label>
+<select id="scheduleId" required>
+    <option value="">Loading your schedules...</option>
+</select>
 
-<label>Subject</label>
-<input id="subject">
+<label>Activity Type</label>
+<select id="activityType" required disabled>
+    <option value="">Select activity type</option>
+    <option value="subject">Subject</option>
+    <option value="language">Language</option>
+    <option value="eca">ECA</option>
+</select>
 
-<label>Total Marks</label>
-<input id="totalMarks" type="number">
+<label>Subject / Activity</label>
+<select id="subject" required disabled>
+    <option value="">Select activity first</option>
+</select>
+
+<div class="info" id="classInfo">
+    Select a scheduled class to view its details and mapped students.
+</div>
+
+<label>Assessment Title</label>
+<input
+    type="text"
+    id="title"
+    placeholder="Example: Weekly Assessment - Chapter 3"
+    maxlength="150"
+    required
+>
+
+<label>Instructions</label>
+<textarea
+    id="instructions"
+    placeholder="Enter instructions for students..."
+    maxlength="5000"
+></textarea>
+
+<label>Maximum Marks</label>
+<input
+    type="number"
+    id="maxMarks"
+    min="1"
+    step="1"
+    placeholder="Example: 20"
+    required
+>
+
+<label>Assessment Date</label>
+<input type="date" id="assessmentDate" required>
+
+<label>Submission Deadline</label>
+<input type="datetime-local" id="deadline" required>
+
 <label>Upload Question Paper (PDF)</label>
-<input id="pdf" type="file">
-<label>Exam Duration (minutes)</label>
-<input id="duration" type="number">
+<input
+    type="file"
+    id="questionPaper"
+    accept="application/pdf,.pdf"
+    required
+>
 
-<label>Exam Start Time</label>
-<input id="startTime" type="datetime-local">
+<div class="info">
+    <strong>Important:</strong>
+    The question paper will be securely uploaded to cloud storage.
+    Only students mapped to the selected activity will receive this assessment.
+</div>
 
-<button onclick="createAssessment()">Create</button>
+<div id="message"></div>
 
+<button type="submit" id="publishButton">
+    Publish Weekly Assessment
+</button>
+
+</form>
 </div>
 
 <script>
 
+// ==================================================
+// CONFIGURATION
+// ==================================================
+
+const API_BASE = "https://academy-backend-jpup.onrender.com";
+const API = API_BASE + "/api/weekly-assessment";
+
 const token = sessionStorage.getItem("token");
 const role = sessionStorage.getItem("role");
 
+// ==================================================
+// AUTHENTICATION
+// ==================================================
+
 if (!token || role !== "teacher") {
-    alert("Please login first");
+    alert("Please login with your teacher account.");
     window.location.href = "teacher-login.html";
 }
 
-async function createAssessment(){
+// ==================================================
+// ELEMENTS
+// ==================================================
 
-const formData = new FormData();
+const scheduleSelect = document.getElementById("scheduleId");
+const activitySelect = document.getElementById("activityType");
+const subjectSelect = document.getElementById("subject");
+const classInfo = document.getElementById("classInfo");
+const form = document.getElementById("assessmentForm");
+const messageBox = document.getElementById("message");
+const publishButton = document.getElementById("publishButton");
 
-formData.append("title",document.getElementById("title").value);
-formData.append("className",document.getElementById("className").value);
-formData.append("subject",document.getElementById("subject").value);
-formData.append("totalMarks",document.getElementById("totalMarks").value);
-formData.append("examDuration",document.getElementById("duration").value);
-formData.append("examStartTime",document.getElementById("startTime").value);
-formData.append("pdf",document.getElementById("pdf").files[0]);
+let schedules = [];
 
-const res = await fetch(
-"https://academy-backend-eatl.onrender.com/api/auth/teacher/create-assessment",
-{
-method:"POST",
-headers:{
-"Authorization":"Bearer "+token
-},
-body:formData
-});
+// ==================================================
+// API HELPER
+// ==================================================
 
-const data = await res.json();
+async function apiRequest(url, options = {}) {
 
-alert(data.message);
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            Authorization: "Bearer " + token
+        }
+    });
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+// ==================================================
+// MESSAGE
+// ==================================================
+
+function showMessage(text, type) {
+
+    messageBox.textContent = text;
+    messageBox.className = type;
+    messageBox.style.display = "block";
 
 }
+
+// ==================================================
+// LOAD TEACHER SCHEDULES
+// ==================================================
+
+async function loadSchedules() {
+
+    try {
+
+        const data = await apiRequest(API + "/teacher/schedules");
+
+        schedules = data.schedules || [];
+
+        scheduleSelect.innerHTML =
+            '<option value="">Select scheduled class</option>';
+
+        schedules.forEach(schedule => {
+
+            const option = document.createElement("option");
+
+            option.value = schedule._id;
+
+            option.textContent =
+                `${schedule.className} | ${schedule.day} | ${schedule.startTime} - ${schedule.endTime}`;
+
+            scheduleSelect.appendChild(option);
+
+        });
+
+        if (!schedules.length) {
+
+            scheduleSelect.innerHTML =
+                '<option value="">No mapped schedules found</option>';
+
+        }
+
+    } catch (error) {
+
+        scheduleSelect.innerHTML =
+            '<option value="">Unable to load schedules</option>';
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// SELECTED SCHEDULE
+// ==================================================
+
+function getSelectedSchedule() {
+
+    return schedules.find(
+        schedule => schedule._id === scheduleSelect.value
+    );
+
+}
+
+// ==================================================
+// SCHEDULE CHANGE
+// ==================================================
+
+scheduleSelect.addEventListener("change", function () {
+
+    const schedule = getSelectedSchedule();
+
+    activitySelect.value = "";
+    subjectSelect.innerHTML =
+        '<option value="">Select activity first</option>';
+
+    activitySelect.disabled = !schedule;
+    subjectSelect.disabled = true;
+
+    if (!schedule) {
+
+        classInfo.textContent =
+            "Select a scheduled class to view its details.";
+
+        return;
+
+    }
+
+    const students = schedule.students || [];
+
+    classInfo.textContent =
+        `Class: ${schedule.className} | ` +
+        `Day: ${schedule.day} | ` +
+        `Time: ${schedule.startTime} - ${schedule.endTime} | ` +
+        `Mapped students: ${students.length}`;
+
+});
+
+// ==================================================
+// ACTIVITY TYPE CHANGE
+// ==================================================
+
+activitySelect.addEventListener("change", function () {
+
+    const schedule = getSelectedSchedule();
+
+    subjectSelect.innerHTML =
+        '<option value="">Select subject / activity</option>';
+
+    subjectSelect.disabled = true;
+
+    if (!schedule || !activitySelect.value) return;
+
+    const activities = schedule.activities || {};
+
+    let values = [];
+
+    if (activitySelect.value === "subject") {
+        values = activities.subjects || [];
+    }
+
+    if (activitySelect.value === "language") {
+        values = activities.languages || [];
+    }
+
+    if (activitySelect.value === "eca") {
+        values = activities.eca || [];
+    }
+
+    values.forEach(value => {
+
+        const option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = value;
+
+        subjectSelect.appendChild(option);
+
+    });
+
+    subjectSelect.disabled = values.length === 0;
+
+    if (!values.length) {
+
+        subjectSelect.innerHTML =
+            '<option value="">No activities available</option>';
+
+    }
+
+});
+
+// ==================================================
+// PDF VALIDATION
+// ==================================================
+
+document.getElementById("questionPaper")
+.addEventListener("change", function () {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const isPDF =
+        file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPDF) {
+
+        alert("Please select a PDF question paper.");
+        this.value = "";
+        return;
+
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+
+        alert("PDF must be 15 MB or smaller.");
+        this.value = "";
+
+    }
+
+});
+
+// ==================================================
+// PUBLISH ASSESSMENT
+// ==================================================
+
+form.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    messageBox.style.display = "none";
+
+    const schedule = getSelectedSchedule();
+
+    if (!schedule) {
+        showMessage("Please select a scheduled class.", "error");
+        return;
+    }
+
+    const file = document.getElementById("questionPaper").files[0];
+
+    if (!file) {
+        showMessage("Please upload the question paper PDF.", "error");
+        return;
+    }
+
+    const assessmentDate =
+        document.getElementById("assessmentDate").value;
+
+    const deadline =
+        document.getElementById("deadline").value;
+
+    if (!assessmentDate || !deadline) {
+        showMessage("Please enter the assessment date and deadline.", "error");
+        return;
+    }
+
+    if (new Date(deadline) < new Date(assessmentDate + "T00:00")) {
+        showMessage("Deadline cannot be before the assessment date.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+
+    // Names must match the backend route exactly.
+
+    formData.append("scheduleId", schedule._id);
+
+    formData.append(
+        "activityType",
+        activitySelect.value
+    );
+
+    formData.append(
+        "subject",
+        subjectSelect.value
+    );
+
+    formData.append(
+        "title",
+        document.getElementById("title").value.trim()
+    );
+
+    formData.append(
+        "instructions",
+        document.getElementById("instructions").value.trim()
+    );
+
+    formData.append(
+        "maxMarks",
+        document.getElementById("maxMarks").value
+    );
+
+    formData.append("assessmentDate", assessmentDate);
+
+    formData.append("deadline", deadline);
+
+    formData.append("questionPaper", file);
+
+    try {
+
+        publishButton.disabled = true;
+        publishButton.textContent = "Publishing...";
+
+        const data = await apiRequest(
+            API + "/teacher/assessments",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        showMessage(
+            data.message +
+            " Assigned to " +
+            data.assessment.recipientCount +
+            " students.",
+            "success"
+        );
+
+        form.reset();
+
+        activitySelect.disabled = true;
+        subjectSelect.disabled = true;
+
+        classInfo.textContent =
+            "Select a scheduled class to view its details.";
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    } finally {
+
+        publishButton.disabled = false;
+
+        publishButton.textContent =
+            "Publish Weekly Assessment";
+
+    }
+
+});
+
+// ==================================================
+// INITIALIZE
+// ==================================================
+
+loadSchedules();
 
 </script>
 
