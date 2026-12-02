@@ -1,151 +1,884 @@
-<!DOCTYPE html>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Student Assessments</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Weekly Assessments | Gopes Pinnacle Academy</title>
 
 <style>
+* { box-sizing: border-box; }
 
-body{
-font-family:Arial;
-background:#f4f7fb;
-padding:40px;
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    margin: 0;
+    padding: 30px;
+    color: #18334f;
 }
 
-table{
-width:100%;
-border-collapse:collapse;
-background:white;
+.container {
+    max-width: 1200px;
+    margin: auto;
 }
 
-th{
-background:#123a63;
-color:white;
-padding:10px;
+h2 {
+    color: #123a63;
+    margin: 0;
 }
 
-td{
-padding:10px;
-text-align:center;
-border-bottom:1px solid #eee;
+.subtitle {
+    color: #718096;
+    margin: 8px 0 22px;
+    font-size: 14px;
 }
 
-button{
-padding:6px 12px;
-background:#1a8f3a;
-color:white;
-border:none;
-border-radius:5px;
-cursor:pointer;
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
+.stat {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.stat small {
+    display: block;
+    color: #718096;
+    margin-bottom: 8px;
+}
+
+.stat strong {
+    color: #123a63;
+    font-size: 25px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    color: #123a63;
+    margin-top: 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #123a63;
+    color: white;
+    padding: 13px 10px;
+    font-size: 13px;
+}
+
+td {
+    padding: 13px 10px;
+    text-align: center;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #f8fbff;
+}
+
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-size: 12px;
+    margin: 3px;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #123a63;
+    color: white;
+}
+
+.green {
+    background: #168447;
+    color: white;
+}
+
+.blue {
+    background: #e6f1ff;
+    color: #155da0;
+}
+
+.grey {
+    background: #edf0f4;
+    color: #526171;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3d9;
+    color: #946000;
+}
+
+.submitted {
+    background: #e4f7eb;
+    color: #16733b;
+}
+
+.late {
+    background: #fde8e8;
+    color: #b32626;
+}
+
+.corrected {
+    background: #e8eaff;
+    color: #3949ab;
+}
+
+.viewed {
+    background: #e4f7eb;
+    color: #16733b;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+.message.success {
+    display: block;
+    background: #e6f7ed;
+    color: #176b38;
+}
+
+.message.error {
+    display: block;
+    background: #fdecec;
+    color: #a32929;
+}
+
+.empty {
+    padding: 35px;
+    text-align: center;
+    color: #718096;
+}
+
+.upload-box {
+    background: #f5f8fc;
+    border: 1px dashed #aebed0;
+    border-radius: 9px;
+    padding: 12px;
+    min-width: 220px;
+}
+
+.upload-box input {
+    width: 100%;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.file-hint {
+    font-size: 11px;
+    color: #718096;
+    margin-top: 5px;
+}
+
+.correction-box {
+    background: #edf5fc;
+    border-radius: 9px;
+    padding: 18px;
+    margin-top: 15px;
+    display: none;
+}
+
+.correction-box h4 {
+    color: #123a63;
+    margin-top: 0;
+}
+
+.marks {
+    font-size: 26px;
+    font-weight: bold;
+    color: #168447;
+}
+
+.remarks {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    color: #34495e;
+}
+
+@media(max-width:700px) {
+    body { padding: 15px; }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .panel { padding: 14px; }
+}
 </style>
-
 </head>
 
 <body>
 
-<h2>My Assessments</h2>
+<div class="container">
 
-<table>
+    <h2>My Weekly Assessments</h2>
 
-<thead>
-<tr>
-<th>Title</th>
-<th>Subject</th>
-<th>Question Paper</th>
-<th>Upload Answer</th>
-</tr>
-</thead>
+    <p class="subtitle">
+        View your assessments, download question papers and submit your answers.
+    </p>
 
-<tbody id="assessmentTable"></tbody>
+    <div id="message" class="message"></div>
 
-</table>
+    <div class="stats">
+
+        <div class="stat">
+            <small>Total Assessments</small>
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Pending Submissions</small>
+            <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Submitted Assessments</small>
+            <strong id="submittedCount">0</strong>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Assigned Assessments</h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Assessment Date</th>
+                        <th>Deadline</th>
+                        <th>Marks</th>
+                        <th>Status</th>
+                        <th>Question Paper</th>
+                        <th>Answer Submission</th>
+                    </tr>
+                </thead>
+
+                <tbody id="assessmentTable">
+                    <tr>
+                        <td colspan="10" class="empty">
+                            Loading assessments...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="panel" id="correctionPanel" style="display:none;">
+
+        <h3>Teacher's Correction & Feedback</h3>
+
+        <div id="correctionContent"></div>
+
+    </div>
+
+</div>
 
 <script>
 
-const token = localStorage.getItem("token");
+// ==================================================
+// CONFIGURATION
+// ==================================================
 
-async function loadAssessments(){
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+const API = API_BASE + "/api/weekly-assessment";
 
-const res = await fetch(
-"https://academy-backend-eatl.onrender.com/api/auth/student/assessments",
-{
-headers:{
-"Authorization":"Bearer "+token
+const token =
+    sessionStorage.getItem("token") ||
+    localStorage.getItem("token");
+
+const role =
+    sessionStorage.getItem("role") ||
+    localStorage.getItem("role");
+
+if (!token || role !== "student") {
+    alert("Please login with your student account.");
+    window.location.href = "student-login.html";
 }
-});
 
-const data = await res.json();
+// ==================================================
+// ELEMENTS
+// ==================================================
 
-const table = document.getElementById("assessmentTable");
+const assessmentTable =
+    document.getElementById("assessmentTable");
 
-table.innerHTML="";
+const messageBox =
+    document.getElementById("message");
 
-data.assessments.forEach(a=>{
+let assessments = [];
 
-table.innerHTML += `
+// ==================================================
+// API HELPER
+// ==================================================
 
-<tr>
+async function apiRequest(url, options = {}) {
 
-<td>${a.title}</td>
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            Authorization: "Bearer " + token
+        }
+    });
 
-<td>${a.subject}</td>
+    let data;
 
-<td>
-<a href="https://academy-backend-eatl.onrender.com/uploads/${a.questionPaper}" target="_blank">
-View PDF
-</a>
-</td>
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
 
-<td>
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
 
-<input type="file" id="file-${a._id}">
+    return data;
+}
 
-<button onclick="uploadAnswer('${a._id}')">
-Upload
-</button>
+// ==================================================
+// SAFE HTML
+// ==================================================
 
-</td>
+function escapeHTML(value) {
 
-</tr>
-
-`;
-
-});
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
 
 }
+
+// ==================================================
+// DATE FORMAT
+// ==================================================
+
+function formatDate(value) {
+
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "-";
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+function formatDateTime(value) {
+
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "-";
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+
+}
+
+// ==================================================
+// MESSAGE
+// ==================================================
+
+function showMessage(text, type) {
+
+    messageBox.textContent = text;
+    messageBox.className = "message " + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+// ==================================================
+// STATUS DISPLAY
+// ==================================================
+
+function statusClass(status) {
+
+    if (status === "Corrected") return "corrected";
+    if (status === "Viewed") return "viewed";
+    if (status === "Submitted" || status === "Under Correction") {
+        return "submitted";
+    }
+
+    return "pending";
+
+}
+
+// ==================================================
+// LOAD ASSESSMENTS
+// ==================================================
+
+async function loadAssessments() {
+
+    try {
+
+        const data = await apiRequest(
+            API + "/student/assessments"
+        );
+
+        assessments = data.assessments || [];
+
+        renderAssessments();
+
+    } catch (error) {
+
+        assessmentTable.innerHTML = `
+            <tr>
+                <td colspan="10" class="empty">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// RENDER ASSESSMENTS
+// ==================================================
+
+function renderAssessments() {
+
+    assessmentTable.innerHTML = "";
+
+    let pending = 0;
+    let submitted = 0;
+
+    if (!assessments.length) {
+
+        assessmentTable.innerHTML = `
+            <tr>
+                <td colspan="10" class="empty">
+                    No assessments have been assigned to you yet.
+                </td>
+            </tr>
+        `;
+
+    }
+
+    assessments.forEach(a => {
+
+        const isSubmitted =
+            ["Submitted", "Under Correction", "Corrected", "Viewed"]
+            .includes(a.status);
+
+        if (isSubmitted) submitted++;
+        else pending++;
+
+        const deadlineDate = a.deadline
+            ? new Date(a.deadline)
+            : null;
+
+        const isPastDeadline =
+            deadlineDate && Date.now() > deadlineDate.getTime();
+
+        const canUpload =
+            a.status === "Pending";
+
+        const uploadId = "files-" + a._id;
+
+        let statusText = a.status || "Pending";
+
+        if (a.isLate && a.status === "Submitted") {
+            statusText = "Submitted Late";
+        }
+
+        let uploadHTML = "";
+
+        if (canUpload) {
+
+            uploadHTML = `
+                <div class="upload-box">
+
+                    <input
+                        type="file"
+                        id="${uploadId}"
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                        multiple
+                    >
+
+                    <div class="file-hint">
+                        Maximum 10 files. PDF or images. 15 MB per file.
+                    </div>
+
+                    <button
+                        class="green"
+                        id="upload-${a._id}"
+                        onclick="uploadAnswer('${a._id}')">
+                        Submit Answer
+                    </button>
+
+                </div>
+            `;
+
+        } else {
+
+            uploadHTML = `
+                <span class="badge submitted">
+                    Answer submitted
+                </span>
+            `;
+
+        }
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+
+            <td>
+                <strong>${escapeHTML(a.title)}</strong>
+                ${a.instructions
+                    ? `<br><small>${escapeHTML(a.instructions)}</small>`
+                    : ""}
+            </td>
+
+            <td>${escapeHTML(a.className)}</td>
+
+            <td>${escapeHTML(a.subject)}</td>
+
+            <td>${escapeHTML(a.teacherName)}</td>
+
+            <td>${formatDate(a.assessmentDate)}</td>
+
+            <td>
+                ${formatDateTime(a.deadline)}
+                ${isPastDeadline && !isSubmitted
+                    ? '<br><span class="badge late">Deadline passed</span>'
+                    : ""}
+            </td>
+
+            <td>${escapeHTML(a.maxMarks)}</td>
+
+            <td>
+                <span class="badge ${statusClass(a.status)}">
+                    ${escapeHTML(statusText)}
+                </span>
+            </td>
+
+            <td>
+                <button class="blue"
+                    onclick="viewQuestionPaper('${a._id}')">
+                    View PDF
+                </button>
+            </td>
+
+            <td>
+                ${uploadHTML}
+                ${a.status === "Corrected" || a.status === "Viewed"
+                    ? `<button class="primary"
+                        onclick="viewCorrection('${a._id}')">
+                        View Marks
+                    </button>`
+                    : ""}
+            </td>
+
+        `;
+
+        assessmentTable.appendChild(tr);
+
+    });
+
+    document.getElementById("totalCount").textContent =
+        assessments.length;
+
+    document.getElementById("pendingCount").textContent =
+        pending;
+
+    document.getElementById("submittedCount").textContent =
+        submitted;
+
+}
+
+// ==================================================
+// VIEW QUESTION PAPER
+// ==================================================
+
+async function viewQuestionPaper(assessmentId) {
+
+    try {
+
+        const data = await apiRequest(
+            `${API}/student/assessments/${assessmentId}/question-url`
+        );
+
+        if (!data.url) {
+            throw new Error("Question paper URL was not returned.");
+        }
+
+        window.open(data.url, "_blank", "noopener");
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// UPLOAD ANSWER SHEETS
+// ==================================================
+
+async function uploadAnswer(assessmentId) {
+
+    const fileInput =
+        document.getElementById("files-" + assessmentId);
+
+    const button =
+        document.getElementById("upload-" + assessmentId);
+
+    const files = Array.from(fileInput.files || []);
+
+    if (!files.length) {
+        showMessage("Please select at least one answer sheet.", "error");
+        return;
+    }
+
+    if (files.length > 10) {
+        showMessage("You can upload a maximum of 10 files.", "error");
+        return;
+    }
+
+    const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    for (const file of files) {
+
+        const validExtension =
+            /\.(pdf|jpg|jpeg|png|webp)$/i.test(file.name);
+
+        if (!allowedTypes.includes(file.type) && !validExtension) {
+            showMessage(
+                "Only PDF, JPG, PNG and WEBP files are allowed.",
+                "error"
+            );
+            return;
+        }
+
+        if (file.size > 15 * 1024 * 1024) {
+            showMessage(
+                file.name + " exceeds the 15 MB file limit.",
+                "error"
+            );
+            return;
+        }
+
+    }
+
+    const formData = new FormData();
+
+    // Backend expects the exact field name: answerFiles
+
+    files.forEach(file => {
+        formData.append("answerFiles", file);
+    });
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        const data = await apiRequest(
+            `${API}/student/assessments/${assessmentId}/submit`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        showMessage(
+            data.message || "Answer sheet submitted successfully.",
+            "success"
+        );
+
+        await loadAssessments();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+        button.disabled = false;
+        button.textContent = "Submit Answer";
+
+    }
+
+}
+
+// ==================================================
+// VIEW CORRECTION AND MARKS
+// ==================================================
+
+async function viewCorrection(assessmentId) {
+
+    const panel =
+        document.getElementById("correctionPanel");
+
+    const content =
+        document.getElementById("correctionContent");
+
+    panel.style.display = "block";
+
+    content.innerHTML = "Loading teacher feedback...";
+
+    panel.scrollIntoView({
+        behavior: "smooth"
+    });
+
+    try {
+
+        const data = await apiRequest(
+            `${API}/student/assessments/${assessmentId}/correction`
+        );
+
+        const correction = data.correction;
+
+        content.innerHTML = `
+
+            <div class="marks">
+                ${escapeHTML(correction.marksObtained)}
+                /
+                ${escapeHTML(correction.maxMarks)}
+            </div>
+
+            <p><strong>Teacher's Remarks</strong></p>
+
+            <div class="remarks">
+                ${escapeHTML(correction.remarks || "No remarks provided.")}
+            </div>
+
+            <p>
+                <strong>Returned:</strong>
+                ${formatDateTime(correction.returnedAt)}
+            </p>
+
+            ${
+                correction.correctedPaperUrl
+                ? `
+                    <button class="primary"
+                        id="openCorrectedPaper">
+                        View Corrected PDF
+                    </button>
+                `
+                : `
+                    <p class="file-hint">
+                        No corrected PDF was uploaded. Your marks and remarks are available above.
+                    </p>
+                `
+            }
+
+        `;
+
+        if (correction.correctedPaperUrl) {
+
+            document.getElementById("openCorrectedPaper")
+                .addEventListener("click", function () {
+
+                    window.open(
+                        correction.correctedPaperUrl,
+                        "_blank",
+                        "noopener"
+                    );
+
+                });
+
+        }
+
+        await loadAssessments();
+
+    } catch (error) {
+
+        content.textContent = error.message;
+
+    }
+
+}
+
+// ==================================================
+// INITIALIZE
+// ==================================================
 
 loadAssessments();
 
-
-async function uploadAnswer(assessmentId){
-
-const fileInput = document.getElementById("file-"+assessmentId);
-
-const formData = new FormData();
-
-formData.append("assessmentId",assessmentId);
-formData.append("answer",fileInput.files[0]);
-
-await fetch(
-"https://academy-backend-eatl.onrender.com/api/auth/student/upload-answer",
-{
-method:"POST",
-headers:{
-"Authorization":"Bearer "+token
-},
-body:formData
-});
-
-alert("Answer uploaded");
-
-}
-
 </script>
-
-
 
 </body>
 </html>
