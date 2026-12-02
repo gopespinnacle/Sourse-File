@@ -1320,7 +1320,7 @@ function renderTeacherReport() {
    DYNAMIC TEACHER UPI PAYMENT QR
 ========================================================= */
 
-function openSalaryPayment(teacherId) {
+async function openSalaryPayment(teacherId) {
     const teacher = salaryRows.find(
         row => String(row.teacherId) === String(teacherId)
     );
@@ -1330,10 +1330,55 @@ function openSalaryPayment(teacherId) {
         return;
     }
 
-    const paymentProfile = teacherPaymentMap.get(String(teacher.teacherId));
+    // Fetch the full teacher profile directly by its MongoDB _id.
+    // Do not depend on /teachers list response to include UPI fields.
+    const token = localStorage.getItem("token");
 
-    if (!paymentProfile || !paymentProfile.upiId || !paymentProfile.upiName) {
-        alert("UPI details are not saved for this teacher. Please update the teacher's UPI ID and account holder name first.");
+    if (!teacher.teacherMongoId || teacher.teacherMongoId === "[object Object]") {
+        alert("Unable to identify this teacher's profile. Please refresh the salary report and try again.");
+        return;
+    }
+
+    let profileResponse;
+
+    try {
+        profileResponse = await fetch(
+            `${API_BASE}/api/founder/teacher/${encodeURIComponent(teacher.teacherMongoId)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+    } catch (error) {
+        console.error("TEACHER PROFILE FETCH ERROR:", error);
+        alert("Unable to connect to the server. Please try again.");
+        return;
+    }
+
+    let profileData = {};
+    try {
+        profileData = await profileResponse.json();
+    } catch (error) {
+        alert("The server returned an invalid teacher profile response.");
+        return;
+    }
+
+    if (!profileResponse.ok || !profileData.teacher) {
+        alert(profileData.message || "Unable to load this teacher's profile.");
+        return;
+    }
+
+    const profile = profileData.teacher;
+    const upiId = String(profile.upiId || "").trim();
+    const upiName = String(profile.upiName || "").trim();
+
+    if (!upiId || !upiName) {
+        alert(
+            `UPI details are missing for ${profile.name || teacher.teacherName} (${teacher.teacherId}). ` +
+            "Please save the UPI ID and account holder name in this exact teacher profile."
+        );
         return;
     }
 
@@ -1345,8 +1390,8 @@ function openSalaryPayment(teacherId) {
     }
 
     const params = new URLSearchParams({
-        pa: paymentProfile.upiId,
-        pn: paymentProfile.upiName,
+        pa: upiId,
+        pn: upiName,
         am: amount.toFixed(2),
         cu: "INR",
         tn: `Gopes Pinnacle Academy salary ${getSelectedMonthText()} - ${teacher.teacherId}`
@@ -1355,15 +1400,13 @@ function openSalaryPayment(teacherId) {
     const upiUri = `upi://pay?${params.toString()}`;
 
     document.getElementById("paymentTeacherName").textContent =
-        `${teacher.teacherName} (${teacher.teacherId})`;
+        `${profile.name || teacher.teacherName} (${teacher.teacherId})`;
     document.getElementById("paymentSalaryAmount").textContent =
         formatCurrency(amount);
     document.getElementById("paymentSalaryMonth").textContent =
         getSelectedMonthText();
-    document.getElementById("paymentUpiName").textContent =
-        paymentProfile.upiName;
-    document.getElementById("paymentUpiId").textContent =
-        paymentProfile.upiId;
+    document.getElementById("paymentUpiName").textContent = upiName;
+    document.getElementById("paymentUpiId").textContent = upiId;
     document.getElementById("openUpiPayment").href = upiUri;
 
     const qrContainer = document.getElementById("salaryQrCode");
@@ -1385,7 +1428,6 @@ function openSalaryPayment(teacherId) {
 
     document.getElementById("salaryPaymentModal").style.display = "block";
 }
-
 function closeSalaryPayment() {
     document.getElementById("salaryPaymentModal").style.display = "none";
 }
