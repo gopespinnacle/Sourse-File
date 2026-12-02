@@ -229,6 +229,21 @@ const publishButton = document.getElementById("publishButton");
 
 let schedules = [];
 
+// Convert 24-hour time to 12-hour AM/PM format
+function formatTime12Hour(time) {
+    if (!time) return "";
+
+    const parts = time.split(":");
+    let hours = parseInt(parts[0], 10);
+    const minutes = parts[1] || "00";
+
+    const period = hours >= 12 ? "PM" : "AM";
+
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+}
+
 // ==================================================
 // API HELPER
 // ==================================================
@@ -292,7 +307,7 @@ async function loadSchedules() {
             option.value = schedule._id;
 
             option.textContent =
-                `${schedule.className} | ${schedule.day} | ${schedule.startTime} - ${schedule.endTime}`;
+    `${schedule.className} | ${schedule.day} | ${formatTime12Hour(schedule.startTime)} - ${formatTime12Hour(schedule.endTime)}`;
 
             scheduleSelect.appendChild(option);
 
@@ -344,24 +359,35 @@ scheduleSelect.addEventListener("change", function () {
     subjectSelect.disabled = true;
 
     if (!schedule) {
-
         classInfo.textContent =
             "Select a scheduled class to view its details.";
-
         return;
-
     }
 
     const students = schedule.students || [];
 
+    const studentNames = students
+        .map(student => {
+            return (
+                student.name ||
+                student.studentName ||
+                student.student?.name ||
+                ""
+            );
+        })
+        .filter(Boolean);
+
+    const namesText = studentNames.length
+        ? studentNames.join(", ")
+        : "Names unavailable";
+
     classInfo.textContent =
         `Class: ${schedule.className} | ` +
         `Day: ${schedule.day} | ` +
-        `Time: ${schedule.startTime} - ${schedule.endTime} | ` +
-        `Mapped students: ${students.length}`;
+        `Time: ${formatTime12Hour(schedule.startTime)} - ${formatTime12Hour(schedule.endTime)} | ` +
+        `Mapped students: ${students.length} — ${namesText}`;
 
 });
-
 // ==================================================
 // ACTIVITY TYPE CHANGE
 // ==================================================
