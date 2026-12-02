@@ -1,202 +1,804 @@
-<!DOCTYPE html>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Teacher Assessments</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Weekly Assessments | Gopes Pinnacle Academy</title>
 
 <style>
+* { box-sizing: border-box; }
 
-body{
-font-family:Arial;
-background:#f4f7fb;
-margin:0;
-padding:40px;
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    margin: 0;
+    padding: 30px;
+    color: #18334f;
 }
 
-h2{
-margin-bottom:20px;
+.container {
+    max-width: 1250px;
+    margin: auto;
 }
 
-table{
-width:100%;
-border-collapse:collapse;
-background:white;
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-th{
-background:#123a63;
-color:white;
-padding:10px;
+h2 { margin: 0; color: #123a63; }
+
+.subtitle {
+    color: #718096;
+    margin-top: 7px;
+    font-size: 14px;
 }
 
-td{
-padding:10px;
-text-align:center;
-border-bottom:1px solid #eee;
+.primary-btn {
+    background: #123a63;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
 }
 
-button{
-padding:6px 12px;
-border:none;
-border-radius:5px;
-cursor:pointer;
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-.edit{
-background:#1f7ae0;
-color:white;
+.stat {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
 }
 
-.delete{
-background:#e03a3a;
-color:white;
+.stat small {
+    color: #718096;
+    display: block;
+    margin-bottom: 9px;
 }
 
-.send{
-background:#1a8f3a;
-color:white;
+.stat strong {
+    font-size: 25px;
+    color: #123a63;
 }
 
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    margin-top: 0;
+    color: #123a63;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+th {
+    background: #123a63;
+    color: white;
+    padding: 13px 10px;
+    text-align: center;
+    font-size: 13px;
+}
+
+td {
+    padding: 13px 10px;
+    text-align: center;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #f8fbff;
+}
+
+.btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin: 2px;
+}
+
+.view-btn {
+    background: #e6f1ff;
+    color: #155da0;
+}
+
+.details-btn {
+    background: #123a63;
+    color: white;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.published { background: #e4f7eb; color: #16733b; }
+.closed { background: #eeeeee; color: #555; }
+.pending { background: #fff3d9; color: #946000; }
+.submitted { background: #e4f7eb; color: #16733b; }
+.corrected { background: #e8eaff; color: #3949ab; }
+.late { background: #fde8e8; color: #b32626; }
+
+#message {
+    display: none;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.error {
+    display: block !important;
+    background: #fdecec;
+    color: #a32929;
+}
+
+.success {
+    display: block !important;
+    background: #e6f7ed;
+    color: #176b38;
+}
+
+#detailsPanel { display: none; }
+
+.student-row {
+    text-align: left;
+}
+
+.student-row strong {
+    color: #123a63;
+}
+
+.file-link {
+    color: #1769aa;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #718096;
+}
+
+@media(max-width:750px) {
+    body { padding: 15px; }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .panel { padding: 14px; }
+}
 </style>
-
 </head>
 
 <body>
 
-<h2>My Assessments</h2>
+<div class="container">
 
-<table>
+    <div class="header">
+        <div>
+            <h2>My Weekly Assessments</h2>
+            <div class="subtitle">
+                Manage published assessments and student submissions.
+            </div>
+        </div>
 
-<thead>
-<tr>
-<th>Title</th>
-<th>Class</th>
-<th>Subject</th>
-<th>PDF</th>
-<th>Edit</th>
-<th>Delete</th>
-<th>Send</th>
-</tr>
-</thead>
+        <a class="primary-btn" href="teacher-create-assessment.html">
+            + Create Assessment
+        </a>
+    </div>
 
-<tbody id="assessmentTable"></tbody>
+    <div id="message"></div>
 
-</table>
+    <div class="stats">
+
+        <div class="stat">
+            <small>Total Assessments</small>
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Total Students Assigned</small>
+            <strong id="assignedCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Total Submissions</small>
+            <strong id="submittedCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Pending Submissions</small>
+            <strong id="pendingCount">0</strong>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Published Assessments</h3>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Class</th>
+                        <th>Activity</th>
+                        <th>Assessment Date</th>
+                        <th>Deadline</th>
+                        <th>Marks</th>
+                        <th>Students</th>
+                        <th>Submitted</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="assessmentTable">
+                    <tr>
+                        <td colspan="11" class="empty">
+                            Loading assessments...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="panel" id="detailsPanel">
+
+        <h3 id="detailsTitle">Student Submissions</h3>
+
+        <div class="subtitle" id="detailsSubtitle"></div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Submission</th>
+                        <th>Submitted At</th>
+                        <th>Answer Sheets</th>
+                        <th>Correction</th>
+                        <th>Marks</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
 
 <script>
 
-const token = localStorage.getItem("token");
+// ==================================================
+// CONFIGURATION
+// ==================================================
 
-async function loadAssessments(){
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+const API = API_BASE + "/api/weekly-assessment";
 
-const res = await fetch(
-"https://academy-backend-eatl.onrender.com/api/auth/teacher/assessments",
-{
-headers:{
-"Authorization":"Bearer "+token
+const token =
+    sessionStorage.getItem("token") ||
+    localStorage.getItem("token");
+
+const role =
+    sessionStorage.getItem("role") ||
+    localStorage.getItem("role");
+
+if (!token || role !== "teacher") {
+    alert("Please login with your teacher account.");
+    window.location.href = "teacher-login.html";
 }
-});
 
-const data = await res.json();
+// ==================================================
+// ELEMENTS
+// ==================================================
 
-const table = document.getElementById("assessmentTable");
+const assessmentTable =
+    document.getElementById("assessmentTable");
 
-table.innerHTML="";
+const studentTable =
+    document.getElementById("studentTable");
 
-data.assessments.forEach(a=>{
+const detailsPanel =
+    document.getElementById("detailsPanel");
 
-let pdfLink = a.questionPaper
-? `<a href="https://academy-backend-eatl.onrender.com/uploads/${a.questionPaper}" target="_blank">View PDF</a>`
-: "No PDF";
+const messageBox =
+    document.getElementById("message");
 
-let sendButton = a.sentToStudents
-? "Sent"
-: `<button class="send" onclick="sendAssessment('${a._id}')">Send</button>`;
+let assessments = [];
 
-table.innerHTML += `
-<tr>
+// ==================================================
+// API HELPER
+// ==================================================
 
-<td>${a.title}</td>
+async function apiRequest(url, options = {}) {
 
-<td>${a.className}</td>
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            Authorization: "Bearer " + token
+        }
+    });
 
-<td>${a.subject}</td>
+    let data;
 
-<td>${pdfLink}</td>
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
 
-<td>
-<button class="edit" onclick="editAssessment('${a._id}')">
-Edit
-</button>
-</td>
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
 
-<td>
-<button class="delete" onclick="deleteAssessment('${a._id}')">
-Delete
-</button>
-</td>
+    return data;
+}
 
-<td>
-${sendButton}
-</td>
+// ==================================================
+// SAFE HTML
+// ==================================================
 
-</tr>
-`;
+function escapeHTML(value) {
 
-});
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
 
 }
+
+// ==================================================
+// DATE FORMAT
+// ==================================================
+
+function formatDate(value) {
+
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "-";
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+function formatDateTime(value) {
+
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "-";
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+
+}
+
+// ==================================================
+// MESSAGE
+// ==================================================
+
+function showMessage(text, type) {
+
+    messageBox.textContent = text;
+    messageBox.className = type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+// ==================================================
+// LOAD ASSESSMENTS
+// ==================================================
+
+async function loadAssessments() {
+
+    try {
+
+        const data = await apiRequest(
+            API + "/teacher/assessments"
+        );
+
+        assessments = data.assessments || [];
+
+        renderAssessments();
+
+    } catch (error) {
+
+        assessmentTable.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// RENDER ASSESSMENTS
+// ==================================================
+
+function renderAssessments() {
+
+    assessmentTable.innerHTML = "";
+
+    if (!assessments.length) {
+
+        assessmentTable.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    No weekly assessments published yet.
+                </td>
+            </tr>
+        `;
+
+    }
+
+    let totalAssigned = 0;
+    let totalSubmitted = 0;
+    let totalPending = 0;
+
+    assessments.forEach(a => {
+
+        const assigned = Number(a.recipientCount || 0);
+        const submitted = Number(a.submittedCount || 0);
+        const pending = Math.max(0, assigned - submitted);
+
+        totalAssigned += assigned;
+        totalSubmitted += submitted;
+        totalPending += pending;
+
+        const statusClass =
+            a.status === "Closed" ? "closed" : "published";
+
+        const statusText = a.status || "Published";
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td><strong>${escapeHTML(a.title)}</strong></td>
+
+            <td>${escapeHTML(a.className)}</td>
+
+            <td>${escapeHTML(a.subject)}</td>
+
+            <td>${formatDate(a.assessmentDate)}</td>
+
+            <td>${formatDateTime(a.deadline)}</td>
+
+            <td>${escapeHTML(a.maxMarks)}</td>
+
+            <td>${assigned}</td>
+
+            <td>
+                <span class="badge submitted">${submitted}</span>
+            </td>
+
+            <td>
+                <span class="badge pending">${pending}</span>
+            </td>
+
+            <td>
+                <span class="badge ${statusClass}">
+                    ${escapeHTML(statusText)}
+                </span>
+            </td>
+
+            <td>
+                <button class="btn view-btn"
+                    onclick="viewQuestionPaper('${a._id}')">
+                    Question PDF
+                </button>
+
+                <button class="btn details-btn"
+                    onclick="viewSubmissions('${a._id}')">
+                    Students
+                </button>
+            </td>
+        `;
+
+        assessmentTable.appendChild(tr);
+
+    });
+
+    document.getElementById("totalCount").textContent =
+        assessments.length;
+
+    document.getElementById("assignedCount").textContent =
+        totalAssigned;
+
+    document.getElementById("submittedCount").textContent =
+        totalSubmitted;
+
+    document.getElementById("pendingCount").textContent =
+        totalPending;
+
+}
+
+// ==================================================
+// VIEW QUESTION PAPER
+// ==================================================
+
+async function viewQuestionPaper(assessmentId) {
+
+    try {
+
+        const data = await apiRequest(
+            `${API}/teacher/assessments/${assessmentId}/question-url`
+        );
+
+        if (!data.url) {
+            throw new Error("Question paper URL was not returned.");
+        }
+
+        window.open(data.url, "_blank", "noopener");
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// VIEW STUDENT SUBMISSIONS
+// ==================================================
+
+async function viewSubmissions(assessmentId) {
+
+    detailsPanel.style.display = "block";
+
+    studentTable.innerHTML = `
+        <tr>
+            <td colspan="7" class="empty">
+                Loading student details...
+            </td>
+        </tr>
+    `;
+
+    detailsPanel.scrollIntoView({
+        behavior: "smooth"
+    });
+
+    try {
+
+        const data = await apiRequest(
+            `${API}/teacher/assessments/${assessmentId}/submissions`
+        );
+
+        const assessment = data.assessment;
+        const students = data.students || [];
+
+        document.getElementById("detailsTitle").textContent =
+            "Student Submissions — " + assessment.title;
+
+        document.getElementById("detailsSubtitle").textContent =
+            `${assessment.className} | ${assessment.subject} | Maximum Marks: ${assessment.maxMarks}`;
+
+        studentTable.innerHTML = "";
+
+        if (!students.length) {
+
+            studentTable.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No students found for this assessment.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        students.forEach(student => {
+
+            const submission = student.submission;
+            const correction = student.correction;
+
+            let submissionStatus = submission
+                ? submission.status
+                : "Pending";
+
+            let submissionClass = submission
+                ? "submitted"
+                : "pending";
+
+            if (submission?.isLate) {
+                submissionStatus = "Submitted Late";
+                submissionClass = "late";
+            }
+
+            let correctionText = correction
+                ? "Corrected"
+                : "Not Corrected";
+
+            let correctionClass = correction
+                ? "corrected"
+                : "pending";
+
+            let marks = correction
+                ? `${correction.marksObtained} / ${correction.maxMarks}`
+                : "-";
+
+            let filesHTML = "-";
+
+            if (submission && submission.files?.length) {
+
+                filesHTML = submission.files.map((file, index) => `
+                    <button class="btn view-btn"
+                        onclick="openAnswerFile(
+                            '${assessmentId}',
+                            '${student._id}',
+                            ${index}
+                        )">
+                        File ${index + 1}
+                    </button>
+                `).join("");
+
+            }
+
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td class="student-row">
+                    <strong>${escapeHTML(student.name)}</strong>
+                    ${student.grade
+                        ? `<br><small>${escapeHTML(student.grade)}</small>`
+                        : ""}
+                </td>
+
+                <td>${escapeHTML(student.studentId || "-")}</td>
+
+                <td>
+                    <span class="badge ${submissionClass}">
+                        ${escapeHTML(submissionStatus)}
+                    </span>
+                </td>
+
+                <td>${formatDateTime(submission?.submittedAt)}</td>
+
+                <td>${filesHTML}</td>
+
+                <td>
+                    <span class="badge ${correctionClass}">
+                        ${correctionText}
+                    </span>
+                </td>
+
+                <td><strong>${escapeHTML(marks)}</strong></td>
+            `;
+
+            studentTable.appendChild(tr);
+
+        });
+
+    } catch (error) {
+
+        studentTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// OPEN ANSWER FILE
+// ==================================================
+
+async function openAnswerFile(
+    assessmentId,
+    studentId,
+    fileIndex
+) {
+
+    try {
+
+        const data = await apiRequest(
+            `${API}/teacher/assessments/${assessmentId}/submissions/${studentId}/files/${fileIndex}`
+        );
+
+        if (!data.url) {
+            throw new Error("Answer file URL was not returned.");
+        }
+
+        window.open(data.url, "_blank", "noopener");
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+// ==================================================
+// INITIALIZE
+// ==================================================
 
 loadAssessments();
-
-
-async function deleteAssessment(id){
-
-if(!confirm("Delete this assessment?")) return;
-
-await fetch(
-`https://academy-backend-eatl.onrender.com/api/auth/teacher/delete-assessment/${id}`,
-{
-method:"DELETE",
-headers:{
-"Authorization":"Bearer "+token
-}
-});
-
-loadAssessments();
-
-}
-
-
-async function sendAssessment(id){
-
-await fetch(
-`https://academy-backend-eatl.onrender.com/api/auth/teacher/send-assessment/${id}`,
-{
-method:"PUT",
-headers:{
-"Authorization":"Bearer "+token
-}
-});
-
-alert("Assessment sent to students");
-
-loadAssessments();
-
-}
-
-
-function editAssessment(id){
-
-window.location.href =
-"teacher-create-assessment.html?id="+id;
-
-}
 
 </script>
-
-
 
 </body>
 </html>
