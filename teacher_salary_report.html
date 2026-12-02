@@ -1239,13 +1239,14 @@ function renderTeacherReport() {
 
                 <button
                     class="download-btn"
-                    onclick="downloadPayslip(
+                    onclick="sendPayslip(
                         '${String(row.teacherId)
-                            .replace(/'/g, "\\'")}'
+                            .replace(/'/g, "\\'")}',
+                        this
                     )"
                 >
 
-                    Download Pay Slip
+                    Send Pay Slip
 
                 </button>
 
@@ -1597,8 +1598,9 @@ function loadImageAsDataURL(src) {
    DOWNLOAD PAY SLIP
 ========================================================= */
 
-async function downloadPayslip(
-    teacherId
+async function sendPayslip(
+    teacherId,
+    button
 ) {
 
 
@@ -2207,30 +2209,77 @@ doc.text(
 
 
         /* =================================================
-           DOWNLOAD
+           SEND PAYSLIP PDF TO TEACHER THROUGH WHATSAPP
         ================================================= */
 
         const safeTeacherId =
-            String(
-                teacher.teacherId
-            )
-            .replace(
-                /[^a-zA-Z0-9_-]/g,
-                "_"
-            );
-
+            String(teacher.teacherId || "Teacher")
+                .replace(/[^a-zA-Z0-9_-]/g, "_");
 
         const safeMonth =
-            getSelectedMonthText()
-                .replace(
-                    /\s+/g,
-                    "_"
+            getSelectedMonthText().replace(/\s+/g, "_");
+
+        const fileName =
+            `${safeTeacherId}_Salary_${safeMonth}.pdf`;
+
+        const pdfBlob = doc.output("blob");
+        const formData = new FormData();
+
+        formData.append("payslip", pdfBlob, fileName);
+        formData.append("teacherId", String(teacher.teacherId));
+        formData.append("salaryMonth", String(getSelectedMonthText()));
+        formData.append("salaryAmount", String(Number(teacher.totalSalary || 0)));
+
+        const originalButtonText = button ? button.innerText : "Send Pay Slip";
+
+        try {
+            if (button) {
+                button.disabled = true;
+                button.innerText = "Sending...";
+            }
+
+            const token = localStorage.getItem("token");
+
+            const response = await fetch(
+                `${API_BASE}/api/founder/send-teacher-salary-payslip`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    },
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || "Unable to send the salary payslip."
                 );
+            }
 
+            alert(
+                `Salary payslip sent successfully to ${teacher.teacherName || teacher.teacherId} on WhatsApp.`
+            );
 
-        doc.save(
-            `${safeTeacherId}_Salary_${safeMonth}.pdf`
-        );
+            if (button) {
+                button.innerText = "Sent";
+                button.disabled = false;
+                setTimeout(() => {
+                    button.innerText = originalButtonText;
+                }, 2500);
+            }
+
+        } catch (sendError) {
+            console.error("TEACHER PAYSLIP WHATSAPP ERROR:", sendError);
+            alert(sendError.message || "Failed to send the salary payslip.");
+
+            if (button) {
+                button.disabled = false;
+                button.innerText = originalButtonText;
+            }
+        }
 
     }
 
