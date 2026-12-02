@@ -191,7 +191,7 @@
 
             border-collapse: collapse;
 
-            min-width: 850px;
+            min-width: 1050px;
 
         }
 
@@ -327,9 +327,51 @@
         }
 
         .download-btn:hover {
-
             background: #0f3152;
+        }
 
+        .whatsapp-btn {
+            border: none;
+            background: #168447;
+            color: white;
+            padding: 9px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .whatsapp-btn:hover { background: #116b39; }
+        .whatsapp-btn:disabled { opacity: .65; cursor: wait; }
+
+        .whatsapp-sent {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .whatsapp-not-sent {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .whatsapp-failed {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-weight: 600;
+            font-size: 12px;
         }
 
         tfoot td {
@@ -565,6 +607,10 @@
                         Action
                     </th>
 
+                    <th>
+                        WhatsApp Receipt Sent
+                    </th>
+
                 </tr>
 
             </thead>
@@ -577,7 +623,7 @@
                 <tr>
 
                     <td
-                        colspan="6"
+                        colspan="7"
                         class="loading"
                     >
                         Loading...
@@ -614,6 +660,7 @@
                     <td>
                         -
                     </td>
+                    <td>-</td>
 
                 </tr>
 
@@ -910,7 +957,7 @@ async function loadFeeReport() {
         <tr>
 
             <td
-                colspan="6"
+                colspan="7"
                 class="loading"
             >
 
@@ -988,7 +1035,7 @@ async function loadFeeReport() {
             <tr>
 
                 <td
-                    colspan="6"
+                    colspan="7"
                     class="error"
                 >
 
@@ -1366,10 +1413,10 @@ const teacherId =
         Number(student.feePaid || 0) > 0
         ? `
             <button
-                class="download-btn"
-                onclick="downloadFeeReceipt('${student.studentId}')"
+                class="whatsapp-btn"
+                onclick="sendFeeReceiptWhatsApp('${String(student.studentId).replace(/'/g, "\\'")}', this)"
             >
-                Download Fee Receipt
+                Send Receipt via WhatsApp
             </button>
         `
         : `
@@ -1397,6 +1444,14 @@ const teacherId =
 
 </td>
 
+            <td class="whatsapp-status-cell">
+                ${
+                    String(student.whatsappReceiptStatus || "").toLowerCase() === "sent" ||
+                    student.whatsappReceiptSent === true
+                    ? `<span class="whatsapp-sent">✓ Sent</span>`
+                    : `<span class="whatsapp-not-sent">Not Sent</span>`
+                }
+            </td>
 
         `;
 
@@ -1464,7 +1519,7 @@ document.getElementById(
             <tr>
 
                 <td
-                    colspan="6"
+                    colspan="7"
                     class="loading"
                 >
 
@@ -1525,7 +1580,7 @@ function showStudentFeeCallOptions(studentId) {
    PDF PLACEHOLDER
 ================================================= */
 
-async function downloadFeeReceipt(studentId) {
+async function sendFeeReceiptWhatsApp(studentId, button) {
 
     const student =
         currentFeeReport.find(
@@ -2235,9 +2290,64 @@ async function downloadFeeReceipt(studentId) {
         );
 
 
-    doc.save(
-        `${safeStudentId}_Fee_Receipt_${monthName}_${year}.pdf`
-    );
+    const fileName =
+        `${safeStudentId}_Fee_Receipt_${monthName}_${year}.pdf`;
+
+    // Send the generated PDF to the backend. The backend must use
+    // Meta WhatsApp Cloud API and the approved document template.
+    const pdfBlob = doc.output("blob");
+    const formData = new FormData();
+
+    formData.append("receipt", pdfBlob, fileName);
+    formData.append("studentId", String(student.studentId));
+    formData.append("month", String(month));
+    formData.append("year", String(year));
+
+    const originalButtonText = button ? button.innerText : "";
+
+    try {
+        if (button) {
+            button.disabled = true;
+            button.innerText = "Sending...";
+        }
+
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+            `${API_BASE}/api/founder/send-fee-receipt-whatsapp`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "WhatsApp receipt could not be sent."
+            );
+        }
+
+        // Update the in-memory report only after backend confirmation.
+        student.whatsappReceiptStatus = "sent";
+        student.whatsappReceiptSent = true;
+        student.whatsappReceiptSentAt = result.sentAt || new Date().toISOString();
+
+        alert("Fee receipt sent successfully to the parent's WhatsApp.");
+        applyStudentFilters();
+
+    } catch (error) {
+        console.error("WHATSAPP FEE RECEIPT ERROR:", error);
+        alert(error.message || "Failed to send the fee receipt on WhatsApp.");
+        if (button) {
+            button.disabled = false;
+            button.innerText = originalButtonText || "Send Receipt via WhatsApp";
+        }
+    }
 
 }
 document.getElementById(
