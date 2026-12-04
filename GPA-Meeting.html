@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA Meeting | Gopes Pinnacle Academy</title><link rel="stylesheet" href="GPA-Meeting.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<div class="brand"><div class="logo">GPA</div><div><strong>Gopes Pinnacle Academy</strong><small>LIVE CLASSROOM</small></div></div>
+<div class="class-meta"><span class="live-dot"></span><span>LIVE</span><strong>Mathematics · Quadratic Equations</strong><span class="timer" id="timer">00:00</span></div>
+<div class="top-actions"><button class="icon-btn" id="fullscreen" title="Fullscreen">⛶</button></div>
+</header>
+<main class="workspace">
+<section class="stage-area">
+<div class="stage">
+<div class="stage-placeholder" id="teacherStage">
+<video id="localVideo" autoplay playsinline muted></video>
+<div class="video-overlay" id="videoOverlay"><div class="avatar large">T</div><h2>Camera is off</h2><p>Turn on your camera to preview yourself</p></div>
+<div class="stage-label">LOCAL CAMERA PREVIEW</div>
+</div>
+<div class="stage-footer"><div><strong id="localName">You</strong><span class="sub"> · Local preview</span></div><span class="muted" id="deviceStatus">Camera & microphone not started</span></div>
+</div>
+<div class="tile-strip">
+<div class="tile"><div class="avatar">A</div><span>Admin 01</span><small>Placeholder</small></div>
+<div class="tile"><div class="avatar">F</div><span>Founder</span><small>Placeholder</small></div>
+<div class="tile"><div class="avatar">T</div><span>Teacher 02</span><small>Placeholder</small></div>
+<div class="tile"><div class="avatar">T</div><span>Teacher 03</span><small>Placeholder</small></div>
+<div class="tile tile-count"><div class="count">+112</div><span>Participants</span><small>Future room target</small></div>
+</div>
+<div class="controls">
+<button class="control" id="mic"><span class="control-icon">🎙</span><span>Mic</span></button>
+<button class="control" id="camera"><span class="control-icon">▣</span><span>Camera</span></button>
+<button class="control" id="startPreview"><span class="control-icon">▶</span><span>Start Preview</span></button>
+<button class="control"><span class="control-icon">▤</span><span>Share</span></button>
+<button class="control"><span class="control-icon">✎</span><span>Whiteboard</span></button>
+<button class="control" id="participantsToggle"><span class="control-icon">♙</span><span>People</span></button>
+<button class="control" id="chatToggle"><span class="control-icon">▰</span><span>Chat</span></button>
+<button class="control"><span class="control-icon">☰</span><span>More</span></button>
+<button class="leave" id="leave">End Preview</button>
+</div><p class="prototype-note">Phase 2 · Local device preview only · No remote participants</p>
+</section>
+<aside class="sidebar" id="sidebar">
+<div class="side-tabs"><button class="tab active" data-panel="people">People <b>116</b></button><button class="tab" data-panel="chat">Chat</button></div>
+<div class="panel" id="peoplePanel"><div class="people-summary"><div><strong>116</strong><small>Room capacity target</small></div><span class="pill">Architecture target</span></div>
+<div class="role-section"><h3>Founder <span>1</span></h3><div class="person"><div class="mini-avatar gold">F</div><div><strong>Founder</strong><small>Founder</small></div><span class="host-tag">Host</span></div></div>
+<div class="role-section"><h3>Admins <span>5</span></h3><div class="person"><div class="mini-avatar">A</div><div><strong>Admin group</strong><small>5 members · placeholders</small></div></div></div>
+<div class="role-section"><h3>Teachers <span>10</span></h3><div class="person"><div class="mini-avatar violet">T</div><div><strong>Teacher group</strong><small>10 members · placeholders</small></div></div></div>
+<div class="role-section"><h3>Students <span>100</span></h3><div class="person"><div class="mini-avatar blue">S</div><div><strong>Student group</strong><small>100 members · placeholders</small></div></div></div>
+<div class="capacity"><div class="capacity-top"><span>Target room size</span><strong>116</strong></div><div class="bar"><i></i></div><small>Target architecture. Not connected or load-tested.</small></div>
+</div>
+<div class="panel hidden" id="chatPanel"><div class="chat-empty"><div class="chat-symbol">▰</div><h3>Class chat</h3><p>Messaging will be connected in a later phase.</p></div><div class="chat-compose"><input placeholder="Chat not connected yet" disabled><button disabled>Send</button></div></div>
+</aside>
+</main></div><script src="GPA-Meeting.js"></script>
+</body></html>
