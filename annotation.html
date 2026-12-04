@@ -684,6 +684,25 @@ html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Ari
                 Join Class
             </button>
 
+            <button
+    id="gpaTestingButton"
+    type="button"
+    onclick="openGPATesting()"
+    style="
+        border:0;
+        border-radius:8px;
+        padding:11px 17px;
+        background:linear-gradient(135deg,#2563eb,#4338ca);
+        color:white;
+        font-size:13px;
+        font-weight:700;
+        cursor:pointer;
+        white-space:nowrap;
+    "
+>
+    🧪 Testing
+</button>
+
             <div id="annotationStatus">
 
                 <span
@@ -791,6 +810,29 @@ JOIN THE LOGGED-IN TEACHER'S GOOGLE MEET FROM ANNOTATION
 Uses the same backend endpoint as the existing Attend Class flow.
 ===========================================================
 */
+
+
+function openGPATesting() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    const periodId =
+        params.get("periodId") ||
+        sessionStorage.getItem("assignedPeriodId");
+
+    if (!periodId) {
+        alert("Period ID not found. Please reopen your assigned class.");
+        return;
+    }
+
+    const testUrl =
+        "GPA-Meeting.html?periodId=" +
+        encodeURIComponent(periodId) +
+        "&mode=test";
+
+    window.open(testUrl, "_blank");
+
+}
 async function joinClassFromAnnotation() {
     const button = document.getElementById("joinClassFromAnnotation");
     if (!button || button.disabled) return;

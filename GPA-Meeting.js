@@ -175,3 +175,72 @@ if (navigator.mediaDevices?.addEventListener) {
     loadDevices().catch(() => {});
   });
 }
+
+// =====================================
+// GPA WEBRTC — BACKEND CONNECTION
+// =====================================
+
+const GPA_API = "https://academy-backend-eatl.onrender.com";
+
+const gpaToken = sessionStorage.getItem("token");
+
+const meetingParams = new URLSearchParams(window.location.search);
+
+const periodId = meetingParams.get("periodId");
+const meetingMode = meetingParams.get("mode") || "live";
+
+if (!gpaToken) {
+    alert("Login session not found. Please log in again.");
+} else if (!periodId) {
+    alert("Period ID not found. Please reopen your class.");
+} else if (typeof io === "undefined") {
+    alert("Socket.IO failed to load. Please refresh the page.");
+} else {
+
+    const gpaSocket = io(`${GPA_API}/gpa-webrtc`, {
+        auth: {
+            token: gpaToken
+        },
+        transports: ["websocket"]
+    });
+
+    gpaSocket.on("connect", () => {
+        console.log("GPA WebRTC connected:", gpaSocket.id);
+
+        gpaSocket.emit(
+            "gpa:webrtc:join",
+            {
+                periodId: periodId,
+                mode: meetingMode
+            },
+            (response) => {
+                console.log("GPA Meeting Join Response:", response);
+
+                if (!response || !response.success) {
+                    console.error(
+                        "Meeting join failed:",
+                        response?.message || "Unknown error"
+                    );
+                    alert(
+                        response?.message ||
+                        "Unable to join the GPA meeting."
+                    );
+                    return;
+                }
+
+                console.log("Meeting room:", response.roomId);
+                console.log("Participants:", response.participants);
+            }
+        );
+    });
+
+    gpaSocket.on("connect_error", (error) => {
+        console.error("GPA WebRTC connection error:", error.message);
+    });
+
+    gpaSocket.on("disconnect", (reason) => {
+        console.log("GPA WebRTC disconnected:", reason);
+    });
+
+    window.gpaSocket = gpaSocket;
+}
