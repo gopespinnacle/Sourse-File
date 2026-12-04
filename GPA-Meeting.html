@@ -28,6 +28,22 @@
 <div class="tile"><div class="avatar">T</div><span>Teacher 03</span><small>Placeholder</small></div>
 <div class="tile tile-count"><div class="count">+112</div><span>Participants</span><small>Future room target</small></div>
 </div>
+
+<!-- Add this block immediately BEFORE <div class="controls"> in GPA-Meeting.html -->
+<div class="device-panel">
+  <div class="device-heading">
+    <strong>Camera & microphone settings</strong>
+    <button id="refreshDevices" type="button">Refresh devices</button>
+  </div>
+  <label>Camera
+    <select id="cameraSelect"><option value="">Start Preview to load cameras</option></select>
+  </label>
+  <label>Microphone
+    <select id="micSelect"><option value="">Start Preview to load microphones</option></select>
+  </label>
+  <span id="deviceMessage">Start Preview, then choose your webcam and microphone.</span>
+</div>
+
 <div class="controls">
 <button class="control" id="mic"><span class="control-icon">🎙</span><span>Mic</span></button>
 <button class="control" id="camera"><span class="control-icon">▣</span><span>Camera</span></button>
