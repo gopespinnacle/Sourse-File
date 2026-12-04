@@ -182,7 +182,9 @@ if (navigator.mediaDevices?.addEventListener) {
 
 const GPA_API = "https://academy-backend-eatl.onrender.com";
 
-const gpaToken = sessionStorage.getItem("token");
+const gpaToken =
+    sessionStorage.getItem("token") ||
+    localStorage.getItem("token");
 
 const meetingParams = new URLSearchParams(window.location.search);
 

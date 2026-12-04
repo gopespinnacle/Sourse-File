@@ -69,6 +69,25 @@ body {
 .join { background:green; color:white; }
 .disabled { background:gray; color:white; }
 
+/* WEBRTC TESTING BUTTON */
+.class-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.testing {
+    background: #2563eb;
+    color: white;
+    margin-right: 0;
+}
+
+.testing:hover {
+    background: #1d4ed8;
+}
+
 </style>
 </head>
 
@@ -91,8 +110,16 @@ body {
 
 <div class="card" id="classInfo"></div>
 
-<div class="card">
-<button class="btn join" onclick="joinClass()">Join Class</button>
+<div class="card class-actions">
+
+    <button class="btn join" onclick="joinClass()">
+        Join Class
+    </button>
+
+    <button class="btn testing" onclick="openGPATesting()">
+        <i class="fas fa-flask"></i> Test WebRTC
+    </button>
+
 </div>
 
 </div>
@@ -124,6 +151,23 @@ document.getElementById("classInfo").innerHTML = `
 📅 ${day}<br>
 ⏰ ${formatTime(startTime)} - ${formatTime(endTime)}
 `;
+
+/* ================= GPA WEBRTC TESTING ================= */
+
+function openGPATesting() {
+
+    if (!periodId) {
+        alert("Period ID not found. Please reopen your class.");
+        return;
+    }
+
+    const testUrl =
+        "GPA-Meeting.html?periodId=" +
+        encodeURIComponent(periodId) +
+        "&mode=test";
+
+    window.open(testUrl, "_blank");
+}
 
 /* ================= JOIN CLASS ================= */
 
