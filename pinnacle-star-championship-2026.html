@@ -850,7 +850,7 @@ input[type="file"] {
                         <label class="competition-name" for="science">
                             Science Intellectual Hunt
                         </label>
-                        <span class="fee">₹199</span>
+                        <span class="fee">₹249</span>
                     </div>
 
                     <div class="category" id="scienceCategory" hidden>
@@ -876,7 +876,7 @@ input[type="file"] {
                         <label class="competition-name" for="abacus">
                             Global Abacus Challenge
                         </label>
-                        <span class="fee">₹199</span>
+                        <span class="fee">₹249</span>
                     </div>
 
                     <div class="category" id="abacusCategory" hidden>
@@ -894,6 +894,32 @@ input[type="file"] {
         <option value="Level 8">Level 8</option>
     </select>
 </div>
+                </div>
+
+                <div class="competition">
+                    <div class="competition-top">
+                        <input type="checkbox" class="competition-check"
+                            id="drawing" value="Drawing">
+                        <label class="competition-name" for="drawing">
+                            Creative Arts Challenge
+                        </label>
+                        <span class="fee">₹249</span>
+                    </div>
+
+                    <div class="category" id="drawingCategory" hidden>
+                        <label for="drawingGrade">Category / Grade</label>
+                        <select id="drawingGrade">
+                            <option value="">Select Grade</option>
+                            <option>Grade 1</option>
+                            <option>Grade 2</option>
+                            <option>Grade 3</option>
+                            <option>Grade 4</option>
+                            <option>Grade 5</option>
+                            <option>Grade 6</option>
+                            <option>Grade 7</option>
+                            <option>Grade 8</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="step-actions">
@@ -1187,8 +1213,9 @@ input[type="file"] {
         if (currentRegistrationStep === 3) {
             const scienceSelected = document.getElementById("science").checked;
             const abacusSelected = document.getElementById("abacus").checked;
+            const drawingSelected = document.getElementById("drawing").checked;
 
-            if (!scienceSelected && !abacusSelected) {
+            if (!scienceSelected && !abacusSelected && !drawingSelected) {
                 alert("Please select at least one competition.");
                 return false;
             }
@@ -1222,16 +1249,19 @@ input[type="file"] {
 
     showRegistrationStep(1);
 
-    const competitionFee = 199;
+    const competitionFee = 249;
 
     const scienceCheckbox = document.getElementById("science");
     const abacusCheckbox = document.getElementById("abacus");
+    const drawingCheckbox = document.getElementById("drawing");
 
     const scienceCategory = document.getElementById("scienceCategory");
     const abacusCategory = document.getElementById("abacusCategory");
+    const drawingCategory = document.getElementById("drawingCategory");
 
     const scienceGrade = document.getElementById("scienceGrade");
     const abacusLevel = document.getElementById("abacusLevel");
+    const drawingGrade = document.getElementById("drawingGrade");
 
     const totalAmount = document.getElementById("totalAmount");
     const totalDescription = document.getElementById("totalDescription");
@@ -1346,11 +1376,16 @@ openUpiPayment.addEventListener("click", function() {
         abacusCategory.hidden = !abacusCheckbox.checked;
         abacusLevel.required = abacusCheckbox.checked;
 
+        // Show or hide Creative Arts category
+        drawingCategory.hidden = !drawingCheckbox.checked;
+        drawingGrade.required = drawingCheckbox.checked;
+
         // Calculate total
         let count = 0;
 
         if (scienceCheckbox.checked) count++;
         if (abacusCheckbox.checked) count++;
+        if (drawingCheckbox.checked) count++;
 
         const total = count * competitionFee;
 
@@ -1359,12 +1394,13 @@ openUpiPayment.addEventListener("click", function() {
         totalDescription.textContent =
             count === 0
                 ? "Select competitions to calculate the fee."
-                : count + " competition(s) selected × ₹199";
+                : count + " competition(s) selected × ₹249";
                 updateUpiPayment();
     }
 
     scienceCheckbox.addEventListener("change", updateCompetitionSelection);
     abacusCheckbox.addEventListener("change", updateCompetitionSelection);
+    drawingCheckbox.addEventListener("change", updateCompetitionSelection);
 
     // Initial calculation
     updateCompetitionSelection();
@@ -1379,7 +1415,7 @@ document.getElementById("championshipForm")
         const form = this;
         const submitButton = form.querySelector(".submit-btn");
 
-        if (!scienceCheckbox.checked && !abacusCheckbox.checked) {
+        if (!scienceCheckbox.checked && !abacusCheckbox.checked && !drawingCheckbox.checked) {
             alert("Please select at least one competition.");
             return;
         }
@@ -1398,6 +1434,13 @@ document.getElementById("championshipForm")
             competitions.push({
                 competition: "Abacus",
                 category: abacusLevel.value
+            });
+        }
+
+        if (drawingCheckbox.checked) {
+            competitions.push({
+                competition: "Drawing",
+                category: drawingGrade.value
             });
         }
 
@@ -1455,7 +1498,7 @@ document.getElementById("championshipForm")
         } finally {
 
             submitButton.disabled = false;
-            submitButton.textContent = "Continue to Payment";
+            submitButton.innerHTML = 'Submit Registration <i class="fa-solid fa-check"></i>';
 
         }
 
