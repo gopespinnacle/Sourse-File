@@ -251,11 +251,11 @@ body {
 
 .container {
     position: relative;
-    width: min(1450px, 96%);
+    width: min(1180px, 96%);
     margin: -30px auto 55px;
     padding: 0;
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     align-items: start;
     gap: 25px;
     background: transparent;
@@ -273,27 +273,32 @@ body {
 }
 
 .academy-showcase {
+    width: 100%;
+    max-width: 420px;
     min-width: 0;
     align-self: start;
+    justify-self: center;
 }
 
-/* Promotional image slideshow */
+/* Compact promotional image slideshow */
 .promo-slideshow {
     position: relative;
     width: 100%;
+    max-width: 420px;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 18px;
     background: #ffffff;
-    box-shadow: 0 20px 55px rgba(16,27,61,.12);
+    box-shadow: 0 14px 38px rgba(16,27,61,.10);
     border: 1px solid #e7eaf1;
 }
 
 .promo-slideshow img {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 760px;
+    height: 450px;
+    max-height: 450px;
     object-fit: contain;
+    background: #ffffff;
     opacity: 1;
     transition: opacity .35s ease;
 }
@@ -339,6 +344,29 @@ body {
 
     #championshipForm {
         padding: 23px 17px;
+    }
+
+    .academy-showcase,
+    .promo-slideshow {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .promo-slideshow img {
+        height: 450px;
+        max-height: 450px;
+    }
+}
+
+@media(max-width:480px) {
+    .promo-slideshow,
+    .academy-showcase {
+        max-width: 100%;
+    }
+
+    .promo-slideshow img {
+        height: 380px;
+        max-height: 380px;
     }
 }
 
