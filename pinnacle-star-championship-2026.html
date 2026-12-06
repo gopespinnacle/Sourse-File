@@ -274,97 +274,61 @@ body {
 
 .academy-showcase {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+    align-self: start;
 }
 
-.flyer-card {
-    padding: 25px;
-    border-radius: 18px;
+/* Promotional image slideshow */
+.promo-slideshow {
+    position: relative;
+    width: 100%;
     overflow: hidden;
-    box-shadow: 0 12px 30px rgba(16,27,61,.09);
-}
-
-.flyer-card h2 {
-    font-size: 21px;
-    margin-bottom: 12px;
-}
-
-.flyer-card p {
-    line-height: 1.8;
-    font-size: 14px;
-}
-
-.flyer-academic {
-    background: linear-gradient(135deg,#101b3d,#294b82);
-    color: white;
-}
-
-.flyer-academic h2,
-.flyer-teaching h2 {
-    color: #f8e5ad;
-}
-
-.flyer-languages {
-    background: #fff9ed;
-    border: 1px solid #f0dfb8;
-    color: #493719;
-}
-
-.flyer-eca {
-    background: #edf3ff;
-    border: 1px solid #dce6fa;
-    color: #1b3260;
-}
-
-.flyer-teaching {
-    background: linear-gradient(135deg,#101b3d,#203967);
-    color: white;
-}
-
-.flyer-tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 15px;
-}
-
-.flyer-tag {
-    display: inline-block;
-    padding: 8px 12px;
     border-radius: 20px;
-    background: rgba(255,255,255,.14);
-    font-size: 12px;
-    font-weight: 600;
+    background: #ffffff;
+    box-shadow: 0 20px 55px rgba(16,27,61,.12);
+    border: 1px solid #e7eaf1;
 }
 
-.flyer-languages .flyer-tag,
-.flyer-eca .flyer-tag {
-    background: white;
-    border: 1px solid rgba(30,50,90,.12);
-}
-
-.classroom-visual {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-top: 18px;
-}
-
-.classroom-tile {
-    min-height: 85px;
-    padding: 13px;
-    border-radius: 12px;
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.16);
-    text-align: center;
-}
-
-.classroom-tile strong {
+.promo-slideshow img {
     display: block;
-    margin-top: 7px;
-    font-size: 12px;
+    width: 100%;
+    height: auto;
+    max-height: 760px;
+    object-fit: contain;
+    opacity: 1;
+    transition: opacity .35s ease;
+}
+
+.promo-slideshow img.is-changing {
+    opacity: .15;
+}
+
+.promo-slide-indicators {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.promo-slide-indicators span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(16,27,61,.35);
+}
+
+.promo-slide-indicators span.active {
+    width: 24px;
+    border-radius: 8px;
+    background: #e0b64f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .promo-slideshow img { transition: none; }
 }
 
 @media(max-width:900px) {
@@ -583,6 +547,81 @@ input[type="file"] {
     font-size: 13px;
 }
 
+
+/* FOUR-STEP REGISTRATION WIZARD */
+.step-progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 30px;
+}
+.step-progress-item {
+    text-align: center;
+    color: #8a93a5;
+    font-size: 12px;
+    font-weight: 700;
+}
+.step-progress-item span {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 7px;
+    border-radius: 50%;
+    background: #edf0f6;
+    color: #68738a;
+}
+.step-progress-item.active,
+.step-progress-item.completed {
+    color: var(--psc-navy);
+}
+.step-progress-item.active span,
+.step-progress-item.completed span {
+    background: var(--psc-gold);
+    color: #101b3d;
+}
+.form-step[hidden] {
+    display: none !important;
+}
+.step-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+.step-actions button {
+    min-height: 52px;
+    flex: 1;
+    border: 0;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.step-back {
+    background: #edf0f6;
+    color: var(--psc-navy);
+}
+.step-next {
+    background: linear-gradient(110deg,#b8892e,#e4bd62);
+    color: #101b3d;
+}
+@media(max-width: 420px) {
+    .step-progress {
+        gap: 3px;
+    }
+    .step-progress-item {
+        font-size: 10px;
+    }
+    .step-progress-item span {
+        width: 28px;
+        height: 28px;
+    }
+    .step-actions {
+        gap: 8px;
+    }
+}
+
 /* MOBILE EXPERIENCE */
 
 @media(max-width:600px) {
@@ -643,7 +682,22 @@ input[type="file"] {
 
         <form id="championshipForm">
 
-            <section class="section">
+            <div class="step-progress" aria-label="Registration progress">
+                <div class="step-progress-item active" data-progress="1">
+                    <span>1</span>Parent
+                </div>
+                <div class="step-progress-item" data-progress="2">
+                    <span>2</span>Student
+                </div>
+                <div class="step-progress-item" data-progress="3">
+                    <span>3</span>Competitions
+                </div>
+                <div class="step-progress-item" data-progress="4">
+                    <span>4</span>Payment
+                </div>
+            </div>
+
+            <section class="section form-step" data-step="1">
                 <h2>Parent / Guardian Details</h2>
 
                 <div class="field">
@@ -665,9 +719,15 @@ input[type="file"] {
                     <input type="email" id="parentEmail"
                         name="parentEmail" placeholder="Parent email">
                 </div>
+
+                <div class="step-actions">
+                    <button type="button" class="step-next" data-next="2">
+                        Next: Student Details <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
             </section>
 
-            <section class="section">
+            <section class="section form-step" data-step="2" hidden>
                 <h2>Student Details</h2>
 
                 <div class="field">
@@ -702,9 +762,18 @@ input[type="file"] {
                     <input type="text" id="schoolName"
                         name="schoolName">
                 </div>
+
+                <div class="step-actions">
+                    <button type="button" class="step-back" data-back="1">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" class="step-next" data-next="3">
+                        Next: Choose Competitions <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
             </section>
 
-            <section class="section">
+            <section class="section form-step" data-step="3" hidden>
                 <h2>Choose Competitions</h2>
 
                 <div class="competition">
@@ -760,8 +829,17 @@ input[type="file"] {
 </div>
                 </div>
 
+                <div class="step-actions">
+                    <button type="button" class="step-back" data-back="2">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" class="step-next" data-next="4">
+                        Next: Payment Details <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
 
-<div class="section">
+<section class="section form-step" data-step="4" hidden>
     <h2>Payment Details</h2>
 
     <div class="competition">
@@ -883,128 +961,34 @@ input[type="file"] {
                         Select competitions to calculate the fee.
                     </p>
                 </div>
-            </section>
 
-            <button type="submit" class="submit-btn">
-                Continue to Payment
-            </button>
+            <div class="step-actions">
+                <button type="button" class="step-back" data-back="3">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+                <button type="submit" class="submit-btn">
+                    Submit Registration <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+            </section>
 
         </form>
 
 
-<!-- ACADEMY ADVERTISEMENT SHOWCASE -->
+<!-- ACADEMY PROMOTIONAL IMAGE SLIDESHOW -->
 <aside class="academy-showcase">
-
-    <!-- ACADEMIC PROGRAMMES -->
-    <div class="flyer-card flyer-academic">
-
-        <h2>🎓 Academic Excellence</h2>
-
-        <p>
-            Strong academic foundations with structured
-            teaching and individual attention.
-        </p>
-
-        <div class="flyer-tag-list">
-            <span class="flyer-tag">Science</span>
-            <span class="flyer-tag">Mathematics</span>
-            <span class="flyer-tag">CBSE</span>
-            <span class="flyer-tag">ICSE</span>
-            <span class="flyer-tag">School Academic Support</span>
+    <div class="promo-slideshow" id="promoSlideshow" aria-label="Gopes Pinnacle Academy promotional images">
+        <img id="promoSlideImage" src="1.png" alt="Gopes Pinnacle Academy promotional flyer 1">
+        <div class="promo-slide-indicators" id="promoSlideIndicators" aria-hidden="true">
+            <span class="active"></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
-
-        <p>
-            Academic programmes for school students,
-            with concept learning, revision and assessments.
-        </p>
-
     </div>
-
-
-    <!-- LANGUAGES -->
-    <div class="flyer-card flyer-languages">
-
-        <h2>🌍 Language & Communication</h2>
-
-        <p>
-            Build confidence in communication through
-            guided learning, speaking practice and vocabulary.
-        </p>
-
-        <div class="flyer-tag-list">
-            <span class="flyer-tag">Spoken English</span>
-        </div>
-
-    </div>
-
-
-    <!-- ECA AND SKILL DEVELOPMENT -->
-    <div class="flyer-card flyer-eca">
-
-        <h2>🏆 Beyond Academics</h2>
-
-        <p>
-            Discover creativity, confidence and
-            practical skills through enrichment programmes.
-        </p>
-
-        <div class="flyer-tag-list">
-            <span class="flyer-tag">Abacus</span>
-            <span class="flyer-tag">Drawing</span>
-            <span class="flyer-tag">Essay Writing</span>
-            <span class="flyer-tag">Vocal Activities</span>
-        </div>
-
-    </div>
-
-
-    <!-- LIVE ONLINE TEACHING -->
-    <div class="flyer-card flyer-teaching">
-
-        <h2>💻 Experience Our Live Classes</h2>
-
-        <p>
-            Interactive online learning with live teacher
-            interaction, student participation and
-            digital classroom tools.
-        </p>
-
-        <div class="classroom-visual">
-
-            <div class="classroom-tile">
-                <div style="font-size:30px;">👩‍🏫</div>
-                <strong>Live Teacher</strong>
-            </div>
-
-            <div class="classroom-tile">
-                <div style="font-size:30px;">👨‍🎓</div>
-                <strong>Student Interaction</strong>
-            </div>
-
-            <div class="classroom-tile">
-                <div style="font-size:30px;">🖥️</div>
-                <strong>Digital Whiteboard</strong>
-            </div>
-
-            <div class="classroom-tile">
-                <div style="font-size:30px;">📚</div>
-                <strong>Shared Learning</strong>
-            </div>
-
-        </div>
-
-        <div class="flyer-tag-list">
-            <span class="flyer-tag">One Teacher – One Student</span>
-            <span class="flyer-tag">Small Groups – Maximum 4</span>
-            <span class="flyer-tag">Daily Oral Tests</span>
-            <span class="flyer-tag">Homework Tracking</span>
-            <span class="flyer-tag">Weekly & Monthly Assessments</span>
-        </div>
-
-    </div>
-
 </aside>
-<!-- END ACADEMY ADVERTISEMENT SHOWCASE -->
+<!-- END ACADEMY PROMOTIONAL IMAGE SLIDESHOW -->
 
 
     </main>
@@ -1012,6 +996,144 @@ input[type="file"] {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
+    // Academy promotional slideshow: change every 4 seconds; pause on hover.
+    (function initPromoSlideshow() {
+        const slideshow = document.getElementById("promoSlideshow");
+        const slideImage = document.getElementById("promoSlideImage");
+        const indicators = document.querySelectorAll("#promoSlideIndicators span");
+
+        if (!slideshow || !slideImage) return;
+
+        // Keep 1.png to 5.png in the same folder as this HTML file.
+        const slides = ["1.png", "2.png", "3.png", "4.png", "5.png"];
+        let currentSlide = 0;
+        let slideshowTimer = null;
+        let isPaused = false;
+
+        // Preload the remaining images to make transitions smooth.
+        slides.slice(1).forEach(src => {
+            const image = new Image();
+            image.src = src;
+        });
+
+        function showSlide(index) {
+            currentSlide = index;
+            slideImage.classList.add("is-changing");
+
+            window.setTimeout(() => {
+                slideImage.src = slides[currentSlide];
+                slideImage.alt = "Gopes Pinnacle Academy promotional flyer " + (currentSlide + 1);
+                indicators.forEach((dot, dotIndex) => {
+                    dot.classList.toggle("active", dotIndex === currentSlide);
+                });
+                slideImage.classList.remove("is-changing");
+            }, 160);
+        }
+
+        function stopSlideshow() {
+            if (slideshowTimer) {
+                window.clearInterval(slideshowTimer);
+                slideshowTimer = null;
+            }
+        }
+
+        function startSlideshow() {
+            stopSlideshow();
+            if (isPaused) return;
+            slideshowTimer = window.setInterval(() => {
+                showSlide((currentSlide + 1) % slides.length);
+            }, 4000);
+        }
+
+        slideshow.addEventListener("mouseenter", () => {
+            isPaused = true;
+            stopSlideshow();
+        });
+
+        slideshow.addEventListener("mouseleave", () => {
+            isPaused = false;
+            startSlideshow();
+        });
+
+        // Pause while keyboard users focus the slideshow area, then resume on blur.
+        slideshow.addEventListener("focusin", () => {
+            isPaused = true;
+            stopSlideshow();
+        });
+
+        slideshow.addEventListener("focusout", () => {
+            isPaused = false;
+            startSlideshow();
+        });
+
+        startSlideshow();
+    })();
+
+    // Four-step registration navigation
+    let currentRegistrationStep = 1;
+
+    function showRegistrationStep(stepNumber) {
+        currentRegistrationStep = stepNumber;
+
+        document.querySelectorAll("#championshipForm .form-step").forEach(step => {
+            step.hidden = Number(step.dataset.step) !== stepNumber;
+        });
+
+        document.querySelectorAll(".step-progress-item").forEach(item => {
+            const itemStep = Number(item.dataset.progress);
+            item.classList.toggle("active", itemStep === stepNumber);
+            item.classList.toggle("completed", itemStep < stepNumber);
+        });
+
+        const formCard = document.getElementById("championshipForm");
+        formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function validateCurrentStep() {
+        const currentStep = document.querySelector(
+            '#championshipForm .form-step[data-step="' + currentRegistrationStep + '"]'
+        );
+
+        if (!currentStep) return false;
+
+        if (currentRegistrationStep === 3) {
+            const scienceSelected = document.getElementById("science").checked;
+            const abacusSelected = document.getElementById("abacus").checked;
+
+            if (!scienceSelected && !abacusSelected) {
+                alert("Please select at least one competition.");
+                return false;
+            }
+        }
+
+        const fields = currentStep.querySelectorAll("input, select, textarea");
+
+        for (const field of fields) {
+            if (!field.disabled && !field.checkValidity()) {
+                field.reportValidity();
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    document.querySelectorAll("#championshipForm [data-next]").forEach(button => {
+        button.addEventListener("click", () => {
+            if (validateCurrentStep()) {
+                showRegistrationStep(Number(button.dataset.next));
+            }
+        });
+    });
+
+    document.querySelectorAll("#championshipForm [data-back]").forEach(button => {
+        button.addEventListener("click", () => {
+            showRegistrationStep(Number(button.dataset.back));
+        });
+    });
+
+    showRegistrationStep(1);
+
     const competitionFee = 199;
 
     const scienceCheckbox = document.getElementById("science");
