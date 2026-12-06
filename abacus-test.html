@@ -813,8 +813,28 @@ async function loadParticipantDetails() {
 
         const participant = data.participant;
 
+        // Get participant's registered Abacus level
+const abacusCompetition = (participant.competitions || []).find(
+    item => item.competition === "Abacus"
+);
+
+if (!abacusCompetition || !abacusCompetition.category) {
+    throw new Error("Your registered Abacus level was not found.");
+}
+
+const registeredLevel = abacusCompetition.category;
+
+// Display registered level in both places
+document.getElementById("abacusLevelBadge").textContent =
+    registeredLevel;
+
+document.getElementById("abacusLevelValue").textContent =
+    registeredLevel;
+
         document.getElementById("participantId").textContent =
             participant.participantId || "-";
+
+
 
     } catch (error) {
         console.error("Participant loading error:", error);
