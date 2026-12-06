@@ -38,13 +38,21 @@ h1 {
     color: #173f83;
 }
 
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+select,
 input[type="file"] {
     width: 100%;
     padding: 15px;
-    border: 2px dashed #aab7d0;
+    border: 2px solid #aab7d0;
     border-radius: 12px;
-    margin: 20px 0;
+    margin: 12px 0;
     background: #f8faff;
+    font-size: 16px;
 }
 
 button {
@@ -85,9 +93,10 @@ button:disabled {
 
 .preview {
     background: #f5f7fc;
-    padding: 15px;
+    padding: 18px;
     border-radius: 10px;
     margin: 15px 0;
+    line-height: 1.8;
 }
 
 @media(max-width:600px) {
@@ -114,18 +123,32 @@ button:disabled {
             Abacus Question Import
         </h1>
 
-        <p>
-            Pinnacle Star Championship 2026
-        </p>
+        <p>Pinnacle Star Championship 2026</p>
 
         <p>
-            Import the Level 1 Abacus question bank into the database.
+            Import question banks for all eight Abacus levels.
         </p>
+
+        <label for="levelSelect">Select Abacus Level:</label>
+
+        <select id="levelSelect" onchange="updatePreview()">
+            <option value="Level 1">Level 1</option>
+            <option value="Level 2">Level 2</option>
+            <option value="Level 3">Level 3</option>
+            <option value="Level 4">Level 4</option>
+            <option value="Level 5">Level 5</option>
+            <option value="Level 6">Level 6</option>
+            <option value="Level 7">Level 7</option>
+            <option value="Level 8">Level 8</option>
+        </select>
 
         <div class="preview">
-            <strong>Level:</strong> Level 1<br>
-            <strong>Expected questions:</strong> 100<br>
-            <strong>File format:</strong> JSON
+            <strong>Selected Level:</strong>
+            <span id="selectedLevel">Level 1</span><br>
+
+            <strong>Expected Questions:</strong> 100<br>
+
+            <strong>File Format:</strong> JSON
         </div>
 
         <label for="jsonFile">
@@ -153,6 +176,14 @@ button:disabled {
 const API_BASE =
     "https://academy-backend-eatl.onrender.com/api/championship-abacus";
 
+function updatePreview() {
+
+    const level = document.getElementById("levelSelect").value;
+
+    document.getElementById("selectedLevel").textContent = level;
+
+}
+
 async function importQuestions() {
 
     const fileInput = document.getElementById("jsonFile");
@@ -163,6 +194,9 @@ async function importQuestions() {
     statusBox.className = "";
 
     const token = localStorage.getItem("token");
+
+    const selectedLevel =
+        document.getElementById("levelSelect").value;
 
     if (!token) {
         showStatus("Please login first.", false);
@@ -195,16 +229,20 @@ async function importQuestions() {
             !Array.isArray(payload.questions) ||
             payload.questions.length === 0
         ) {
-            throw new Error("The file does not contain a valid questions array.");
+            throw new Error(
+                "The file does not contain a valid questions array."
+            );
         }
 
         if (payload.questions.length !== 100) {
             throw new Error(
                 "Expected 100 questions, but found " +
-                payload.questions.length +
-                "."
+                payload.questions.length + "."
             );
         }
+
+        // Use the level selected by the founder
+        payload.level = selectedLevel;
 
         const response = await fetch(API_BASE + "/import", {
             method: "POST",
@@ -225,11 +263,14 @@ async function importQuestions() {
 
         showStatus(
             "Import successful!\n\n" +
-            "Questions in file: " + payload.questions.length +
+            "Selected Level: " + selectedLevel +
+            "\nQuestions in file: " + payload.questions.length +
             "\nNew questions: " + data.imported +
             "\nUpdated questions: " + data.updated,
             true
         );
+
+        fileInput.value = "";
 
     } catch (error) {
 
@@ -238,6 +279,7 @@ async function importQuestions() {
     } finally {
 
         importButton.disabled = false;
+
         importButton.innerHTML =
             '<i class="fa-solid fa-cloud-arrow-up"></i> Import Questions';
 
