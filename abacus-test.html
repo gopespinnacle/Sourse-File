@@ -339,6 +339,17 @@ body {
     filter: brightness(1.08);
 }
 
+.start-button:disabled {
+    background: linear-gradient(180deg, #c8c3a8, #99947c);
+    border-color: #817c65;
+    color: #514e40;
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+    filter: none;
+    box-shadow: none;
+}
+
 .start-button i {
     margin-right: 12px;
 }
@@ -756,7 +767,7 @@ body {
 
             <div class="start-area">
 
-                <button class="start-button" id="startButton">
+                <button class="start-button" id="startButton" disabled>
                     <i class="fa-solid fa-play"></i>
                     Start Test
                 </button>
@@ -849,9 +860,15 @@ document.getElementById("abacusLevelValue").textContent =
 
 /* ================= CHECK PREVIOUS SUBMISSION ================= */
 
+
 async function checkAbacusTestStatus() {
 
     const token = localStorage.getItem("token");
+    const button = document.getElementById("startButton");
+    const message = document.getElementById("loadingMessage");
+
+    button.disabled = true;
+    message.textContent = "Checking your Abacus test access...";
 
     try {
 
@@ -873,11 +890,26 @@ async function checkAbacusTestStatus() {
 
         if (data.alreadySubmitted) {
             showAlreadySubmittedMessage();
+            return;
         }
+
+        if (data.accessGranted !== true) {
+            button.disabled = true;
+            message.textContent =
+                "Your Abacus test access has not yet been granted by the Founder.";
+            return;
+        }
+
+        button.disabled = false;
+        message.textContent = "";
 
     } catch (error) {
 
         console.error("Test status check error:", error);
+
+        button.disabled = true;
+        message.textContent =
+            error.message || "Unable to verify your test access.";
 
     }
 }
@@ -999,17 +1031,21 @@ if (!response.ok || !data.success) {
 
         await loadAbacusQuestion();
 
+    
     } catch (error) {
 
         console.error("Start test error:", error);
 
         alert(error.message);
 
-        button.disabled = false;
         button.innerHTML =
             '<i class="fa-solid fa-play"></i> Start Test';
 
+        // Recheck the latest permission from the backend
+        await checkAbacusTestStatus();
+
     } finally {
+
 
         abacusSubmitting = false;
 

@@ -86,12 +86,41 @@
             Pinnacle Star Championship 2026
         </h1>
 
-        <h2>Participant Registrations</h2>
+        <!-- ABACUS TEST PERMISSION CONTROL -->
+<div class="registration-card" id="abacusPermissionSection">
 
-        <div id="registrationList">
-            Loading registrations...
-        </div>
+    <h2>
+        <i class="fa-solid fa-calculator"></i>
+        Abacus Test Permissions
+    </h2>
 
+    <p>
+        Manage test access for confirmed Abacus participants.
+    </p>
+
+    <button
+        type="button"
+        class="action-btn verify-btn"
+        id="grantAllAbacusBtn"
+        onclick="grantAllAbacusPermissions()">
+        Grant Test Access to All
+    </button>
+
+    <div id="abacusPermissionList">
+        Loading Abacus participants...
+    </div>
+
+    <div id="abacusPermissionMessage"
+     style="margin-top:12px;font-weight:bold;">
+</div>
+
+</div>
+
+<h2>Participant Registrations</h2>
+
+<div id="registrationList">
+    Loading registrations...
+</div>
     </div>
 
 
@@ -104,6 +133,221 @@ fetch("sidebar.html")
         document.getElementById("sidebar-container").innerHTML = html;
     });
 
+
+    // GRANT OR REVOKE INDIVIDUAL ABACUS TEST ACCESS
+async function updateAbacusPermission(registrationId, enabled) {
+
+    const token = localStorage.getItem("token");
+
+    const message = document.getElementById("abacusPermissionMessage");
+
+    const action = enabled ? "grant" : "revoke";
+
+    if (!confirm("Are you sure you want to " + action + " Abacus test access?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/registrations/" +
+            encodeURIComponent(registrationId) +
+            "/abacus-permission",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    enabled: enabled
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            message.textContent =
+                data.message || "Unable to update permission.";
+            message.style.color = "#dc2626";
+            return;
+        }
+
+        message.textContent = data.message;
+        message.style.color = "green";
+
+        await loadAbacusPermissions();
+
+    } catch (error) {
+
+        console.error("Abacus Permission Update Error:", error);
+
+        message.textContent = "Server connection failed.";
+        message.style.color = "#dc2626";
+
+    }
+}
+
+
+// GRANT ABACUS TEST ACCESS TO ALL ELIGIBLE PARTICIPANTS
+async function grantAllAbacusPermissions() {
+
+    const token = localStorage.getItem("token");
+
+    const message = document.getElementById("abacusPermissionMessage");
+
+    if (!confirm(
+        "Grant Abacus test access to ALL confirmed participants with verified payments?"
+    )) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/registrations/grant-all-abacus-permissions",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({})
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            message.textContent =
+                data.message || "Unable to grant access.";
+            message.style.color = "#dc2626";
+            return;
+        }
+
+        message.textContent =
+            data.message + " Updated participants: " + data.modifiedCount;
+
+        message.style.color = "green";
+
+        await loadAbacusPermissions();
+
+    } catch (error) {
+
+        console.error("Grant All Abacus Permission Error:", error);
+
+        message.textContent = "Server connection failed.";
+        message.style.color = "#dc2626";
+
+    }
+}
+
+// LOAD ELIGIBLE ABACUS PARTICIPANTS AND THEIR PERMISSIONS
+async function loadAbacusPermissions() {
+
+    const token = localStorage.getItem("token");
+    const container = document.getElementById("abacusPermissionList");
+
+    container.textContent = "Loading Abacus participants...";
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/registrations",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            container.textContent =
+                data.message || "Unable to load Abacus participants.";
+            return;
+        }
+
+        const eligibleParticipants = (data.registrations || []).filter(reg =>
+            reg.registrationStatus === "Confirmed" &&
+            reg.payment?.status === "Verified" &&
+            (reg.competitions || []).some(
+                item => item.competition === "Abacus"
+            )
+        );
+
+        container.innerHTML = "";
+
+        if (eligibleParticipants.length === 0) {
+            container.textContent =
+                "No confirmed Abacus participants found.";
+            return;
+        }
+
+        eligibleParticipants.forEach(reg => {
+
+            const abacusCompetition = reg.competitions.find(
+                item => item.competition === "Abacus"
+            );
+
+            const card = document.createElement("div");
+            card.className = "registration-card";
+
+            const name = document.createElement("h3");
+            name.textContent = reg.studentName || "Unnamed Participant";
+            card.appendChild(name);
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Participant ID: " + (reg.participantId || "-") +
+                " | Level: " + (abacusCompetition.category || "-");
+
+            card.appendChild(details);
+
+            const status = document.createElement("p");
+            status.textContent = reg.abacusTestPermission
+                ? "Test Access: Granted"
+                : "Test Access: Not Granted";
+
+            status.style.fontWeight = "bold";
+            status.style.color = reg.abacusTestPermission
+                ? "green"
+                : "#dc2626";
+
+            card.appendChild(status);
+
+            const button = document.createElement("button");
+            button.className = "action-btn " +
+                (reg.abacusTestPermission ? "reject-btn" : "verify-btn");
+
+            button.textContent = reg.abacusTestPermission
+                ? "Revoke Access"
+                : "Grant Access";
+
+            button.onclick = function () {
+                updateAbacusPermission(
+                    reg._id,
+                    !reg.abacusTestPermission
+                );
+            };
+
+            card.appendChild(button);
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Abacus Permission Loading Error:", error);
+
+        container.textContent =
+            "Unable to connect to the server.";
+
+    }
+}
 
 // Load Championship Registrations
 async function loadChampionshipRegistrations() {
@@ -385,6 +629,7 @@ async function rejectChampionshipPayment(registrationId) {
 
 
 loadChampionshipRegistrations();
+loadAbacusPermissions();
 
 </script>
 </body>
