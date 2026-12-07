@@ -973,7 +973,7 @@ input[type="file"] {
 <section class="section form-step" data-step="4" hidden>
     <h2>Payment Details</h2>
 
-    <div class="competition">
+    <div class="competition" id="upiDetailsBox">
         <h3>Pay using UPI</h3>
 
         <p><strong>UPI ID:</strong> svgopeka19@oksbi</p>
@@ -989,6 +989,25 @@ input[type="file"] {
             Copy UPI ID
         </button>
     </div>
+
+<div class="competition" id="bankTransferDetails" hidden>
+
+    <h3>Bank Transfer Details</h3>
+
+    <p><strong>Account Number:</strong> 35511200193</p>
+
+    <p><strong>Account Holder's Name:</strong> S Vishnu Gopeka</p>
+
+    <p><strong>Account Type:</strong> Savings Account</p>
+
+    <p><strong>Bank Name:</strong> State Bank of India (SBI)</p>
+
+    <p><strong>Bank Branch:</strong> BALASAMUDRAM</p>
+
+    <p><strong>IFSC Code:</strong> SBIN0007560</p>
+
+</div>
+
 
     <div class="field">
         <label for="paymentMethod">Payment Method *</label>
@@ -1309,6 +1328,9 @@ input[type="file"] {
 // UPI Payment Integration
 const paymentMethod = document.getElementById("paymentMethod");
 
+const upiDetailsBox = document.getElementById("upiDetailsBox");
+const bankTransferDetails = document.getElementById("bankTransferDetails");
+
 const upiPaymentBox = document.getElementById("upiPaymentBox");
 const upiPayAmount = document.getElementById("upiPayAmount");
 const openUpiPayment = document.getElementById("openUpiPayment");
@@ -1329,6 +1351,12 @@ function updateUpiPayment() {
     );
 
     const isUpi = paymentMethod.value === "UPI";
+
+    // Show the correct payment details based on selection
+upiDetailsBox.hidden = !isUpi;
+
+bankTransferDetails.hidden =
+    paymentMethod.value !== "Bank Transfer";
 
     // Existing UPI payment button
     upiPaymentBox.hidden =
