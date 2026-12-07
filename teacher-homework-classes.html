@@ -14,6 +14,54 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#
 .period-card{background:linear-gradient(135deg,#4f46e5,#3b82f6);color:white;padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer}.live{border-left:4px solid #00e676}.upcoming{border-left:4px solid #ffeb3b}.completed{border-left:4px solid #9e9e9e}.disabled{opacity:.65}
 .tracking-section{margin-top:28px;background:white;border-radius:12px;padding:18px;box-shadow:0 3px 12px #0f172a0c}.tracking-list{display:grid;gap:10px}.tracking-item{border:1px solid #dbe3ee;border-radius:9px;padding:12px}.tracking-item header{background:transparent;color:#0f172a;padding:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:4px 9px;font-size:12px}.muted{color:#64748b;font-size:13px}button{border:0;border-radius:7px;padding:9px 12px;background:#1e3a5f;color:white;cursor:pointer}
 @media(max-width:600px){.sidebar{display:none}.main{margin:0;padding:0;width:100%}.main::before{content:"Homework Classes";display:block;background:#0f172a;color:white;font-size:20px;font-weight:700;padding:18px}.main>h2{display:none}.timetable-container{display:flex;flex-direction:column;padding:16px}.day-column{min-height:0}.period-card{padding:14px 16px;min-height:76px}.tracking-section{margin:12px;padding:16px}}
+
+.homework-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    margin: 15px 0;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.filter-field select,
+.filter-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #0f172a;
+    font-family: inherit;
+}
+
+.homework-filters button {
+    height: 38px;
+    white-space: nowrap;
+}
+
+@media(max-width: 700px) {
+    .homework-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -27,8 +75,38 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#
 <div id="timetable"></div>
 <section id="homeworkTracking" class="tracking-section">
 <h2>Homework Tracking</h2>
+
 <p class="muted">Homework created by you, with class, subject, due date, and submission progress.</p>
-<div id="trackingList" class="tracking-list">Loading homework tracking…</div>
+
+<div class="homework-filters">
+    <div class="filter-field">
+        <label for="studentFilter">Student Name</label>
+        <select id="studentFilter">
+            <option value="">All Students</option>
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label for="dateFilter">Due Date</label>
+        <input type="date" id="dateFilter">
+    </div>
+
+    <div class="filter-field">
+        <label for="subjectFilter">Subject</label>
+        <select id="subjectFilter">
+            <option value="">All Subjects</option>
+        </select>
+    </div>
+
+    <button type="button" onclick="clearHomeworkFilters()">
+        Clear Filters
+    </button>
+</div>
+
+<div id="trackingList" class="tracking-list">
+    Loading homework tracking…
+</div>
+
 </section>
 </div>
 <script>
@@ -53,13 +131,240 @@ function renderGrid(schedule){
  days.forEach(day=>{const col=document.createElement("div");col.className="day-column";col.innerHTML=`<div class="day-header">${day}</div>`;
  grouped[day].forEach(s=>{const div=document.createElement("div");div.className="period-card "+getStatus(s.day,s.startTime,s.endTime);const subject=Array.isArray(s.subject)?s.subject.join(", "):(s.subject||"");div.innerHTML=`<div><b>${esc(s.className)}</b></div><div>📘 ${esc(subject||"General")}</div><div>⏰ ${esc(formatTime(s.startTime))} - ${esc(formatTime(s.endTime))}</div>`;div.onclick=()=>{sessionStorage.setItem("homeworkClass",s.className||"");sessionStorage.setItem("homeworkSubject",subject);sessionStorage.setItem("homeworkDay",s.day||"");sessionStorage.setItem("homeworkStartTime",s.startTime||"");sessionStorage.setItem("homeworkEndTime",s.endTime||"");sessionStorage.setItem("homeworkPeriodId",s._id||"");location.href="teacher-homework.html"};col.appendChild(div)});container.appendChild(col)});
 }
-async function loadTracking(){
- const box=document.getElementById("trackingList");
- try{const r=await fetch(API+"/api/homework-flow/teacher/assignments",{headers});const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||"Could not load tracking");
- if(!j.data.length){box.innerHTML='<p class="muted">No homework created yet.</p>';return}
- box.innerHTML=j.data.map(h=>`<article class="tracking-item"><header><strong>${esc(h.title)}</strong><span class="pill">${esc(h.status)}</span></header><p>${esc(h.className)} • ${esc(h.subject)} • Due ${esc(new Date(h.dueDate).toLocaleString())}</p><p class="muted">Submissions: ${h.submissionCount||0}/${(h.assignedStudents||[]).length} • Reviewed: ${h.reviewedCount||0}</p><button onclick="openHomework('${h.schedule}')">Create more for this class</button></article>`).join("");
- }catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`}
+
+let allTrackingHomework = [];
+
+function getStudentDetails(entry) {
+    const student = entry?.student || entry?.user || entry;
+
+    if (typeof entry === "string") {
+        return null;
+    }
+
+    const name =
+        entry?.studentName ||
+        entry?.name ||
+        student?.name ||
+        student?.fullName ||
+        student?.studentName ||
+        "";
+
+    const id =
+        student?._id ||
+        student?.id ||
+        entry?.studentId ||
+        entry?._id ||
+        "";
+
+    if (!name) return null;
+
+    return {
+        key: String(id || name).trim(),
+        name: String(name).trim()
+    };
 }
+
+function getHomeworkStudents(homework) {
+    return (homework.assignedStudents || [])
+        .map(getStudentDetails)
+        .filter(Boolean);
+}
+
+function getLocalDateKey(dateValue) {
+    if (!dateValue) return "";
+
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function populateHomeworkFilters() {
+    const studentSelect = document.getElementById("studentFilter");
+    const subjectSelect = document.getElementById("subjectFilter");
+
+    const oldStudent = studentSelect.value;
+    const oldSubject = subjectSelect.value;
+
+    const students = new Map();
+    const subjects = new Set();
+
+    allTrackingHomework.forEach(h => {
+        getHomeworkStudents(h).forEach(student => {
+            students.set(student.key, student.name);
+        });
+
+        if (Array.isArray(h.subject)) {
+            h.subject.forEach(s => {
+                if (s) subjects.add(String(s).trim());
+            });
+        } else if (h.subject) {
+            subjects.add(String(h.subject).trim());
+        }
+    });
+
+    studentSelect.innerHTML =
+        '<option value="">All Students</option>';
+
+    [...students.entries()]
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .forEach(([key, name]) => {
+            const option = document.createElement("option");
+            option.value = key;
+            option.textContent = name;
+            studentSelect.appendChild(option);
+        });
+
+    subjectSelect.innerHTML =
+        '<option value="">All Subjects</option>';
+
+    [...subjects].sort().forEach(subject => {
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+        subjectSelect.appendChild(option);
+    });
+
+    if ([...studentSelect.options].some(o => o.value === oldStudent)) {
+        studentSelect.value = oldStudent;
+    }
+
+    if ([...subjectSelect.options].some(o => o.value === oldSubject)) {
+        subjectSelect.value = oldSubject;
+    }
+}
+
+function renderFilteredHomework() {
+    const box = document.getElementById("trackingList");
+
+    const selectedStudent =
+        document.getElementById("studentFilter").value;
+
+    const selectedDate =
+        document.getElementById("dateFilter").value;
+
+    const selectedSubject =
+        document.getElementById("subjectFilter").value;
+
+    const filtered = allTrackingHomework.filter(h => {
+
+        // Student filter
+        if (selectedStudent) {
+            const students = getHomeworkStudents(h);
+
+            const matchesStudent = students.some(
+                s => s.key === selectedStudent
+            );
+
+            if (!matchesStudent) return false;
+        }
+
+        // Due date filter
+        if (selectedDate) {
+            if (getLocalDateKey(h.dueDate) !== selectedDate) {
+                return false;
+            }
+        }
+
+        // Subject filter
+        if (selectedSubject) {
+            const homeworkSubjects = Array.isArray(h.subject)
+                ? h.subject.map(s => String(s).trim())
+                : [String(h.subject || "").trim()];
+
+            if (!homeworkSubjects.includes(selectedSubject)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    if (!filtered.length) {
+        box.innerHTML =
+            '<p class="muted">No homework found for the selected filters.</p>';
+        return;
+    }
+
+    box.innerHTML = filtered.map(h => `
+        <article class="tracking-item">
+            <header>
+                <strong>${esc(h.title)}</strong>
+                <span class="pill">${esc(h.status)}</span>
+            </header>
+
+            <p>
+                ${esc(h.className)} •
+                ${esc(Array.isArray(h.subject)
+                    ? h.subject.join(", ")
+                    : h.subject)} •
+                Due ${esc(new Date(h.dueDate).toLocaleString())}
+            </p>
+
+            <p class="muted">
+                Submissions: ${h.submissionCount || 0}/${(h.assignedStudents || []).length}
+                • Reviewed: ${h.reviewedCount || 0}
+            </p>
+
+            <button onclick="openHomework('${esc(h.schedule)}')">
+                Create more for this class
+            </button>
+        </article>
+    `).join("");
+}
+
+async function loadTracking() {
+    const box = document.getElementById("trackingList");
+
+    try {
+        const r = await fetch(
+            API + "/api/homework-flow/teacher/assignments",
+            { headers }
+        );
+
+        const j = await r.json();
+
+        if (!r.ok || !j.success) {
+            throw new Error(j.message || "Could not load tracking");
+        }
+
+        allTrackingHomework = j.data || [];
+
+        if (!allTrackingHomework.length) {
+            box.innerHTML =
+                '<p class="muted">No homework created yet.</p>';
+            return;
+        }
+
+        populateHomeworkFilters();
+        renderFilteredHomework();
+
+    } catch (e) {
+        box.innerHTML = `<p>${esc(e.message)}</p>`;
+    }
+}
+
+function clearHomeworkFilters() {
+    document.getElementById("studentFilter").value = "";
+    document.getElementById("dateFilter").value = "";
+    document.getElementById("subjectFilter").value = "";
+
+    renderFilteredHomework();
+}
+
+// Automatically update the homework list
+document.getElementById("studentFilter")
+    .addEventListener("change", renderFilteredHomework);
+
+document.getElementById("dateFilter")
+    .addEventListener("change", renderFilteredHomework);
+
+document.getElementById("subjectFilter")
+    .addEventListener("change", renderFilteredHomework);
 
 async function openHomework(scheduleId) {
     try {
