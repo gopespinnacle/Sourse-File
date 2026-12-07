@@ -251,7 +251,9 @@
         <div id="abacusTestSection">
     <h2><i class="fa-solid fa-calculator"></i> Abacus Competition</h2>
 
-    <p>Get ready for your Abacus Level 1 online competition.</p>
+    <p id="abacusLevelDescription">
+    Loading your registered Abacus level...
+</p>
 
     <p>
         <strong>Test Duration:</strong> 30 Minutes
@@ -330,6 +332,24 @@ async function loadParticipantDashboard() {
 
         document.getElementById("grade").textContent =
             participant.grade || "-";
+
+            // Display the participant's registered Abacus level
+const abacusCompetition = (participant.competitions || []).find(
+    item => item.competition === "Abacus"
+);
+
+const abacusLevelDescription =
+    document.getElementById("abacusLevelDescription");
+
+if (abacusCompetition && abacusCompetition.category) {
+    abacusLevelDescription.textContent =
+        "Get ready for your Abacus " +
+        abacusCompetition.category +
+        " online competition.";
+} else {
+    abacusLevelDescription.textContent =
+        "Abacus competition registration not found.";
+}
 
         const competitionsContainer =
             document.getElementById("competitions");
