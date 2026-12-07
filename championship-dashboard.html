@@ -188,6 +188,100 @@
         font-size: 14px;
     }
 }
+
+
+/* =====================================
+   ROYAL BLUE CHAMPIONSHIP SIDE BANNERS
+===================================== */
+
+.side-banner {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 145px;
+    height: 440px;
+    padding: 75px 13px 25px;
+    text-align: center;
+    color: #ffe6a0;
+    background:
+        linear-gradient(90deg,
+            #092052,
+            #174a91 18%,
+            #102e69 50%,
+            #174a91 82%,
+            #092052);
+    border: 4px solid #d9ad45;
+    border-radius: 55px 55px 18px 18px;
+    box-shadow:
+        0 0 0 3px #8c6825,
+        0 8px 22px rgba(0,0,0,0.25),
+        inset 0 0 15px rgba(255,215,120,0.25);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.side-banner::before {
+    content: "✦";
+    position: absolute;
+    top: 18px;
+    font-size: 35px;
+    color: #f5d477;
+    text-shadow: 0 0 8px #d9ad45;
+}
+
+.side-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 115%;
+    height: 18px;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg, #8d6821, #ffe39a, #b88728, #ffe39a
+    );
+    border: 2px solid #f5d477;
+}
+
+.side-banner h3 {
+    color: #ffe6a0;
+    font-size: 17px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.side-banner p {
+    color: #fff5d7;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.side-banner .banner-highlight {
+    color: #ffdf75;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.left-banner {
+    left: 15px;
+}
+
+.right-banner {
+    right: 15px;
+}
+
+@media (max-width: 1350px) {
+    .side-banner {
+        display: none;
+    }
+}
+
 </style>
 
 </head>
@@ -232,6 +326,46 @@
 <body>
 
     <div id="dashboard">
+
+
+<!-- LEFT ROYAL BLUE WELCOME BANNER -->
+<div class="side-banner left-banner">
+    <h3>PINNACLE STAR CHAMPIONSHIP 2026</h3>
+
+    <p class="banner-highlight">
+        WELCOMES YOU!
+    </p>
+
+    <p>
+        Get Ready to Learn, Compete and Shine.
+    </p>
+
+    <p class="banner-highlight">
+        YOUR JOURNEY TO SUCCESS BEGINS HERE!
+    </p>
+</div>
+
+<!-- RIGHT ROYAL BLUE WISHES BANNER -->
+<div class="side-banner right-banner">
+    <h3>ALL THE BEST!</h3>
+
+    <p>Dear</p>
+
+    <p class="banner-highlight" id="bannerParticipantName">
+        Participant
+    </p>
+
+    <p>
+        Believe in Yourself. Give Your Best.
+    </p>
+
+    <p class="banner-highlight">
+        YOU HAVE WHAT IT TAKES TO BE A WINNER!
+    </p>
+
+    <p>Wishing You Success!</p>
+</div>
+
 
         <h1>Pinnacle Star Championship 2026</h1>
 
@@ -326,6 +460,10 @@ async function loadParticipantDashboard() {
 
         document.getElementById("studentName").textContent =
             participant.studentName || "-";
+
+            // Display participant name on the right-side banner
+document.getElementById("bannerParticipantName").textContent =
+    participant.studentName || "Participant";
 
         document.getElementById("participantId").textContent =
             participant.participantId || "-";
