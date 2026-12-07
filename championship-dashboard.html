@@ -240,195 +240,458 @@
 
 
 
-/* ==========================================
-   PINNACLE STAR CHAMPIONSHIP - PREMIUM UI
-========================================== */
+/* =========================================
+   PINNACLE STAR CHAMPIONSHIP 2026
+   ELITE PARTICIPANT DASHBOARD
+========================================= */
 
-body {
-    background:
-        radial-gradient(circle at 10% 10%, #e4eaff 0%, transparent 35%),
-        linear-gradient(135deg, #f4f6fc, #e9eef8);
-    color: #17264b;
-    font-family: "Segoe UI", Arial, sans-serif;
+:root {
+    --navy: #101d49;
+    --navy-light: #1c3970;
+    --gold: #c9a34c;
+    --gold-light: #f4e4b8;
+    --ivory: #fbfaf6;
+    --text: #17264b;
 }
 
-/* Main dashboard layout */
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at top, #ffffff 0%, transparent 65%),
+        linear-gradient(135deg, #eef1fa, #f8f6ef);
+}
+
+/* TOP NAVIGATION */
+
+.top-navigation {
+    min-height: 90px;
+    padding: 15px 35px;
+    margin: 0;
+    background: linear-gradient(110deg, #0b153b, #19386d, #0b153b);
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 5px 22px rgba(10, 25, 65, .2);
+}
+
+.top-navigation h1 {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    color: #f6e3ad;
+    text-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
+.profile-button {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(225,197,130,.7);
+    border-radius: 9px;
+}
+
+.profile-button:hover {
+    background: #263f70;
+}
+
+.logout-button {
+    background: linear-gradient(135deg, #b92332, #e13b42);
+    border-radius: 9px;
+}
+
+/* MAIN DASHBOARD */
 
 #dashboard {
-    max-width: 1100px;
+    max-width: 1080px;
     margin: 35px auto;
     padding: 25px;
 }
 
-/* Welcome message */
+/* WELCOME */
 
 #dashboard > p {
-    color: #172d63;
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    margin: 35px 0 28px;
+    color: var(--navy);
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: .3px;
     text-align: center;
+    margin: 35px 0;
 }
 
-/* Premium information cards */
+/* MAIN CARDS */
 
 #dashboard > div {
-    background: rgba(255,255,255,0.96);
-    padding: 30px;
-    margin: 24px 0;
+    background: rgba(255,255,255,.96);
+    border: 1px solid #e8dfc9;
+    border-top: 3px solid var(--gold);
     border-radius: 18px;
-    border: 1px solid #e0e6f2;
-    border-top: 4px solid #cba64b;
-    box-shadow: 0 10px 30px rgba(24,43,91,0.08);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    padding: 28px;
+    margin: 25px 0;
+    box-shadow: 0 10px 35px rgba(19,36,78,.075);
+    transition: .25s ease;
 }
 
 #dashboard > div:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 35px rgba(24,43,91,0.13);
+    box-shadow: 0 14px 38px rgba(19,36,78,.12);
+    transform: translateY(-2px);
 }
 
-/* Section headings */
+/* SECTION HEADINGS */
 
 #dashboard h2 {
-    color: #132b62;
+    color: var(--navy);
     font-size: 23px;
-    font-weight: 700;
-    padding-bottom: 15px;
+    font-weight: 750;
+    padding-bottom: 14px;
     margin-top: 0;
-    border-bottom: 2px solid #d6b45c;
-    letter-spacing: 0.2px;
+    border-bottom: 1px solid var(--gold);
 }
 
-/* General text */
+#dashboard h3 {
+    color: #17366f;
+    font-size: 19px;
+    font-weight: 750;
+}
 
 #dashboard p {
-    color: #465575;
-    font-size: 16px;
-    line-height: 1.9;
+    color: #56617b;
+    font-size: 15px;
+    line-height: 1.8;
 }
 
-/* Competition cards */
+/* REGISTERED COMPETITIONS */
 
 #competitions > div {
-    background: linear-gradient(120deg, #f7f9ff, #edf2fc);
-    border: 1px solid #dce4f3;
-    border-left: 5px solid #c9a348;
+    background: linear-gradient(115deg, #fffefa, #f1f4fc);
+    border: 1px solid #e5d4a5;
+    border-left: 5px solid var(--gold);
     border-radius: 13px;
-    padding: 20px 24px;
-    margin: 16px 0;
-    transition: 0.25s ease;
+    padding: 19px 22px;
+    margin: 15px 0;
+    transition: .25s ease;
 }
 
 #competitions > div:hover {
-    background: #edf2ff;
+    background: #f7f5ed;
     transform: translateX(4px);
-    box-shadow: 0 6px 18px rgba(30,55,110,0.08);
+    box-shadow: 0 7px 20px rgba(20,40,85,.08);
 }
 
 #competitions h3 {
-    color: #173675;
-    font-size: 19px;
-    font-weight: 700;
     margin-top: 0;
 }
 
-#competitions p {
-    color: #596783;
-    margin-bottom: 0;
+/* ABACUS COMPETITION */
+
+#abacusTestSection {
+    background:
+        linear-gradient(120deg, #101d49, #1b3971) !important;
+    border: 1px solid var(--gold) !important;
+    border-top: 4px solid #e1c16e !important;
+    color: white;
 }
 
-/* Abacus test button */
+#abacusTestSection h2 {
+    color: #f4dfaa;
+    border-bottom-color: rgba(225,193,110,.6);
+}
+
+#abacusTestSection p {
+    color: #edf0fa;
+}
+
+#abacusTestSection strong {
+    color: #f4d990;
+}
+
+/* ENTER TEST BUTTON */
 
 #startAbacusButton {
-    background: linear-gradient(120deg, #101d50, #2452a0) !important;
-    border: 1px solid #d6b45c !important;
-    border-radius: 12px !important;
+    background: linear-gradient(110deg, #d5ad55, #f3dda0) !important;
+    color: #10204c !important;
+    border: 1px solid #fff0c6 !important;
+    border-radius: 11px !important;
     padding: 17px 25px !important;
     font-size: 17px !important;
-    letter-spacing: 0.3px;
-    box-shadow: 0 7px 18px rgba(20,43,100,0.2);
-    transition: 0.25s ease;
+    font-weight: 800 !important;
+    letter-spacing: .3px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+    transition: .25s ease;
 }
 
 #startAbacusButton:hover {
-    background: linear-gradient(120deg, #1b3476, #3268ba) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(20,43,100,0.25);
+    background: linear-gradient(110deg, #e7c36e, #fff0c5) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.25);
 }
 
-/* Mobile layout */
+/* PROFILE DROPDOWN */
+
+.profile-dropdown {
+    border: 1px solid #e5d4a5;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.16);
+}
+
+.profile-dropdown a {
+    padding: 15px 18px;
+}
+
+.profile-dropdown a:hover {
+    background: #f7f3e8;
+    color: #17366f;
+}
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 700px) {
+
+    .top-navigation {
+        padding: 13px 15px;
+        gap: 12px;
+    }
+
+    .top-navigation h1 {
+        font-size: 19px;
+        padding: 14px 8px;
+        line-height: 1.4;
+    }
+
     #dashboard {
-        margin: 15px auto;
+        margin: 12px auto;
         padding: 12px;
     }
 
+    #dashboard > p {
+        font-size: 20px;
+        margin: 25px 0;
+    }
+
     #dashboard > div {
-        padding: 20px;
+        padding: 19px;
         margin: 17px 0;
         border-radius: 14px;
     }
 
     #dashboard h2 {
-        font-size: 20px;
-    }
-
-    #dashboard > p {
-        font-size: 18px;
+        font-size: 19px;
     }
 
     #competitions > div {
-        padding: 16px;
+        padding: 15px;
+    }
+
+    #startAbacusButton {
+        font-size: 15px !important;
+        padding: 15px !important;
     }
 }
 
+
+
+/* =========================================
+   HEADER: ACADEMY LOGO + CHAMPIONSHIP ART + PROFILE
+========================================= */
+
+.top-navigation {
+    width: 100%;
+    min-height: 112px;
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(300px, 2fr) minmax(150px, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 12px 32px;
+    margin: 0;
+    position: relative;
+    background: linear-gradient(110deg, #0b153b, #19386d, #0b153b);
+    border-bottom: 3px solid #c9a34c;
+    box-shadow: 0 5px 22px rgba(10, 25, 65, .2);
+}
+
+.academy-logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.academy-logo img {
+    display: block;
+    width: 190px;
+    max-width: 100%;
+    max-height: 78px;
+    object-fit: contain;
+}
+
+.championship-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 86px;
+}
+
+.championship-heading img {
+    display: block;
+    width: 550px;
+    max-width: 100%;
+    height: 105px;
+    object-fit: contain;
+
+   filter: drop-shadow(0 0 5px rgba(255, 215, 120, 0.35));
+}
+
+.profile-menu-container {
+    justify-self: end;
+    position: relative;
+    z-index: 10;
+}
+
+.profile-button {
+    white-space: nowrap;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(225,197,130,.7);
+    color: #fff;
+    border-radius: 9px;
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    left: auto;
+    min-width: 205px;
+    background: #fff;
+    border: 1px solid #e5d4a5;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.18);
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown a,
+.profile-dropdown .dropdown-logout {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 0;
+    background: #fff;
+    text-decoration: none;
+    color: #172554;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-dropdown a:hover {
+    background: #f7f3e8;
+    color: #17366f;
+}
+
+.profile-dropdown .dropdown-logout {
+    color: #b42332;
+    border-top: 1px solid #eee7d8;
+}
+
+.profile-dropdown .dropdown-logout:hover {
+    background: #fff1f1;
+    color: #991b1b;
+}
+
+@media (max-width: 700px) {
+    .top-navigation {
+        min-height: auto;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 12px 15px;
+    }
+
+    .academy-logo img {
+        width: 145px;
+        max-height: 58px;
+    }
+
+    .championship-heading {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        height: auto;
+        min-height: 55px;
+    }
+
+    .championship-heading img {
+        max-height: 62px;
+        max-width: 95%;
+    }
+
+    .profile-menu-container {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .profile-button {
+        padding: 10px 13px;
+        font-size: 14px;
+    }
+}
 
 </style>
 
 </head>
 
+<body>
+
 <!-- TOP NAVIGATION BAR -->
 <div class="top-navigation">
-    <h1>Pinnacle Star Championship 2026</h1>
+    <!-- Academy logo: keep logo.png inside the images folder -->
+    <a class="academy-logo" href="index.html" aria-label="Gopes Pinnacle Academy">
+        <img src="images/logo.png" alt="Gopes Pinnacle Academy">
+    </a>
+
+    <!-- Championship heading artwork: keep heading 1.png inside images folder -->
+    <div class="championship-heading">
+        <img src="images/heading%201.png" alt="Pinnacle Star Championship 2026">
+    </div>
 
     <div class="profile-menu-container">
-        <button class="profile-button" onclick="toggleProfileMenu()">
+        <button class="profile-button" type="button" onclick="toggleProfileMenu()">
             <i class="fa fa-user-circle"></i>
             Profile
             <i class="fa fa-chevron-down"></i>
         </button>
 
         <div class="profile-dropdown" id="profileDropdown">
+            <a href="championship-profile.html">
+                <i class="fa fa-user"></i>
+                My Profile
+            </a>
 
-    <a href="championship-profile.html">
-        <i class="fa fa-user"></i>
-        My Profile
-    </a>
+            <a href="championship-results.html">
+                <i class="fa fa-trophy"></i>
+                Result
+            </a>
 
-    <a href="championship-results.html">
-        <i class="fa fa-trophy"></i>
-        Result
-    </a>
+            <a href="championship-my-performance.html">
+                <i class="fa fa-chart-line"></i>
+                My Performance
+            </a>
 
-    <a href="championship-my-performance.html">
-        <i class="fa fa-chart-line"></i>
-        My Performance
-    </a>
-
-</div>
+            <button class="dropdown-logout" type="button" onclick="logoutParticipant()">
+                <i class="fa fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
     </div>
-
-    <button class="logout-button" onclick="logoutParticipant()">
-        <i class="fa fa-sign-out-alt"></i>
-        Logout
-    </button>
-
 </div>
-
-<body>
 
     <div id="dashboard">
 
@@ -655,10 +918,5 @@ function logoutParticipant() {
 }
 
 </script>
-</body>
-</html>
-
-
-
 </body>
 </html>
