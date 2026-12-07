@@ -297,6 +297,12 @@ document.addEventListener("selectionchange",()=>{saveRange();});
 document.getElementById("topicInput").addEventListener("input",updateMeta);
 document.getElementById("gradeSelect").addEventListener("change",updateMeta);
 
+function showStatus(message) {
+  const status = document.getElementById("status");
+  status.textContent = message;
+  status.style.display = "block";
+}
+
 function updateMeta(){
  const topic=document.getElementById("topicInput").value.trim()||"—";
  const grade=document.getElementById("gradeSelect").value||"—";
@@ -355,7 +361,6 @@ function fileToDataURL(file){return new Promise(resolve=>{const r=new FileReader
 
 
 async function handlePaste(e) {
-
     const clipboard = e.clipboardData;
     if (!clipboard) return;
 
@@ -364,101 +369,111 @@ async function handlePaste(e) {
     const html = clipboard.getData("text/html") || "";
     const plainText = clipboard.getData("text/plain") || "";
 
-    const imageFiles = Array.from(clipboard.items || [])
-        .filter(item =>
-            item.kind === "file" &&
-            item.type.startsWith("image/")
-        )
-        .map(item => item.getAsFile())
-        .filter(Boolean);
+    // Browsers may expose pasted images through items OR files.
+    const imageFiles = [];
+    const addImageFile = file => {
+        if (file && file.type && file.type.startsWith("image/") &&
+            !imageFiles.some(existing =>
+                existing.size === file.size &&
+                existing.type === file.type &&
+                existing.lastModified === file.lastModified
+            )) {
+            imageFiles.push(file);
+        }
+    };
+
+    Array.from(clipboard.items || []).forEach(item => {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+            addImageFile(item.getAsFile());
+        }
+    });
+    Array.from(clipboard.files || []).forEach(addImageFile);
 
     saveRange();
 
     try {
-
         if (html.trim()) {
-
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, "text/html");
-
             const pastedImages = Array.from(doc.querySelectorAll("img"));
+            let fileIndex = 0;
+            let removedLocalImages = 0;
 
-            // Embed actual clipboard image files into HTML images
-            for (let i = 0; i < pastedImages.length; i++) {
+            for (const pastedImage of pastedImages) {
+                const originalSrc = (pastedImage.getAttribute("src") || "").trim();
+                const isLocalReference =
+                    !originalSrc ||
+                    /^(file:|blob:|filesystem:)/i.test(originalSrc) ||
+                    /^[/\\]/.test(originalSrc);
 
-                if (imageFiles[i]) {
-                    const data = await fileToDataURL(imageFiles[i]);
-                    if (data) pastedImages[i].src = data;
+                // Office/desktop applications commonly paste file:/// paths.
+                // Those paths belong to the source computer and cannot be read
+                // by the browser page. Replace them with real clipboard files.
+                if (isLocalReference && fileIndex < imageFiles.length) {
+                    const data = await fileToDataURL(imageFiles[fileIndex++]);
+                    if (data) {
+                        pastedImage.setAttribute("src", data);
+                        pastedImage.removeAttribute("srcset");
+                        continue;
+                    }
                 }
-                else {
-                    const src = pastedImages[i].getAttribute("src");
 
-                    // Try embedding externally referenced images
-                    if (src && /^https?:\/\//i.test(src)) {
-                        try {
-                            const response = await fetch(src, {
-                                mode: "cors"
-                            });
+                if (isLocalReference) {
+                    pastedImage.remove();
+                    removedLocalImages++;
+                    continue;
+                }
 
-                            if (!response.ok) throw new Error("Image fetch failed");
-
-                            const blob = await response.blob();
-                            const data = await fileToDataURL(blob);
-
-                            if (data) pastedImages[i].src = data;
-
-                        } catch (error) {
-                            console.warn("External image could not be embedded:", src);
+                if (/^https?:\/\//i.test(originalSrc)) {
+                    try {
+                        const response = await fetch(originalSrc, { mode: "cors" });
+                        if (!response.ok) throw new Error("Image fetch failed");
+                        const blob = await response.blob();
+                        const data = await fileToDataURL(blob);
+                        if (data) {
+                            pastedImage.setAttribute("src", data);
+                            pastedImage.removeAttribute("srcset");
                         }
+                    } catch (error) {
+                        // Keep the original URL; image validation below will
+                        // report it clearly if the browser cannot load it.
+                        console.warn("External image could not be embedded:", originalSrc, error);
                     }
                 }
             }
 
-            // Insert any additional clipboard images not represented in HTML
-for (let i = pastedImages.length; i < imageFiles.length; i++) {
-
-    const data = await fileToDataURL(imageFiles[i]);
-
-    if (data) {
-        doc.body.appendChild(
-            Object.assign(document.createElement("img"), {
-                src: data,
-                alt: "Pasted image"
-            })
-        );
-    }
-}
-
-            // Insert the complete copied HTML content
-            focusEditor();
-
-            document.execCommand(
-                "insertHTML",
-                false,
-                doc.body.innerHTML
-            );
-
-        }
-        else if (imageFiles.length > 0) {
-
-            // Paste every copied image
-            for (const file of imageFiles) {
-
-                const data = await fileToDataURL(file);
-
-                if (data) insertImage(data);
+            // Include clipboard image files that were not represented in HTML.
+            while (fileIndex < imageFiles.length) {
+                const data = await fileToDataURL(imageFiles[fileIndex++]);
+                if (!data) continue;
+                const image = doc.createElement("img");
+                image.src = data;
+                image.alt = "Pasted image";
+                doc.body.appendChild(image);
             }
 
-        }
-        else if (plainText) {
+            focusEditor();
+            document.execCommand("insertHTML", false, doc.body.innerHTML);
 
+            if (removedLocalImages) {
+                showStatus(
+                    removedLocalImages +
+                    " image(s) in the copied content were only temporary computer paths. " +
+                    "They could not be embedded. Copy the actual image itself and paste it again, or use Insert > Picture."
+                );
+            }
+        } else if (imageFiles.length > 0) {
+            for (const file of imageFiles) {
+                const data = await fileToDataURL(file);
+                if (data) insertImage(data);
+            }
+        } else if (plainText) {
             focusEditor();
             document.execCommand("insertText", false, plainText);
-
         }
-
     } catch (error) {
         console.error("Clipboard paste error:", error);
+        alert("The pasted content could not be inserted. Please try copying the image itself or use Insert > Picture.");
     }
 
     setupExistingImages();
@@ -467,8 +482,7 @@ for (let i = pastedImages.length; i < imageFiles.length; i++) {
     buildPreview();
 }
 
-
-document.getElementById("editor").addEventListener("paste",handlePaste);
+document.getElementById("editor").addEventListener("paste", handlePaste);
 
 function setupExistingImages(){document.querySelectorAll("#editor img").forEach(img=>{if(img.closest(".image-box"))return;const box=document.createElement("span");box.className="image-box";box.contentEditable="false";box.style.width=Math.min(360,document.getElementById("editor").clientWidth)+"px";img.parentNode.insertBefore(box,img);box.appendChild(img);const h=document.createElement("span");h.className="image-resize-handle";const d=document.createElement("button");d.type="button";d.className="image-delete-button";d.textContent="×";box.append(h,d);setupImageBox(box);});}
 
@@ -580,30 +594,65 @@ function buildPreview(){
 
 
 async function waitForPreviewImages(root) {
-
     const images = Array.from(root.querySelectorAll("img"));
 
     for (const img of images) {
+        img.loading = "eager";
+
+        const src = (img.getAttribute("src") || "").trim();
+        if (!src || /^(file:|blob:|filesystem:)/i.test(src)) {
+            throw new Error(
+                "An image is still linked to a temporary local file. " +
+                "Please paste the actual image again or insert it using the Picture button."
+            );
+        }
 
         if (!img.complete) {
             await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    cleanup();
+                    reject(new Error("An image took too long to load."));
+                }, 15000);
 
-                img.onload = resolve;
+                const cleanup = () => {
+                    clearTimeout(timeout);
+                    img.removeEventListener("load", onLoad);
+                    img.removeEventListener("error", onError);
+                };
+                const onLoad = () => { cleanup(); resolve(); };
+                const onError = () => {
+                    cleanup();
+                    reject(new Error("A pasted image could not be loaded."));
+                };
 
-                img.onerror = () => reject(
-                    new Error("A pasted image could not be loaded.")
-                );
+                img.addEventListener("load", onLoad, { once: true });
+                img.addEventListener("error", onError, { once: true });
+
+                // Handle the case where the image completed between the
+                // initial check and listener registration.
+                if (img.complete) {
+                    cleanup();
+                    if (img.naturalWidth && img.naturalHeight) resolve();
+                    else reject(new Error("A pasted image could not be loaded."));
+                }
             });
         }
 
         if (!img.naturalWidth || !img.naturalHeight) {
             throw new Error(
-                "A pasted image is missing or could not be loaded. Please paste it again."
+                "An image is missing or could not be loaded. " +
+                "Please paste it again or use Insert > Picture."
             );
         }
 
-        if (img.decode) {
-            await img.decode();
+        if (typeof img.decode === "function") {
+            try {
+                await img.decode();
+            } catch (error) {
+                if (!img.naturalWidth || !img.naturalHeight) {
+                    throw new Error("An image could not be decoded for PDF generation.");
+                }
+            }
         }
     }
 }
@@ -635,7 +684,7 @@ await document.fonts.ready;
   }
   const safeTopic=topic.replace(/[^a-z0-9]+/gi,"_").replace(/^_|_$/g,"")||"Document";const safeGrade=grade.replace(/[^a-z0-9]+/gi,"_");
   pdf.save(`Gopes_Pinnacle_${documentType}_${safeGrade}_${safeTopic}.pdf`);status.textContent="PDF generated and downloaded successfully.";
- }catch(err){console.error("PDF GENERATION ERROR:",err);status.textContent="PDF generation failed.";alert("Unable to generate PDF. Please check the browser console.");}
+ }catch(err){console.error("PDF GENERATION ERROR:",err);status.textContent="PDF generation failed: "+(err.message||"Unknown error");alert("Unable to generate PDF. "+(err.message||"Please check the browser console."));}
  finally{btn.disabled=false;}
 }
 
