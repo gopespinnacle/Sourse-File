@@ -644,6 +644,87 @@ body {
     }
 }
 
+
+/* =====================================
+   COMPETITION ACTIVITY PREMIUM DESIGN
+===================================== */
+
+.competition-activity-card {
+    background: linear-gradient(120deg, #101d49, #1c3970);
+    color: white;
+    border: 1px solid #c9a34c;
+    border-top: 4px solid #e1c16e;
+    border-radius: 18px;
+    padding: 30px;
+    margin: 25px 0;
+    box-shadow: 0 10px 30px rgba(15, 35, 80, 0.15);
+}
+
+.competition-activity-card h2 {
+    color: #f4dfaa !important;
+    border-bottom: 1px solid #c9a34c !important;
+}
+
+.competition-activity-card p {
+    color: #ffffff !important;
+}
+
+.competition-activity-card h3 {
+    color: #f4dfaa;
+    margin-top: 25px;
+}
+
+.drawing-mark-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 10px;
+    background: rgba(255,255,255,.08);
+    color: white;
+}
+
+.drawing-mark-row strong {
+    color: #f4dfaa;
+    white-space: nowrap;
+}
+
+.drawing-total-marks {
+    text-align: right;
+    font-size: 20px !important;
+    font-weight: bold;
+    color: #f4dfaa !important;
+    border-top: 1px solid rgba(255,255,255,.25);
+    padding-top: 15px;
+}
+
+#competitionActivitySection #startAbacusButton {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #f4dfaa;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #d5ad55, #f3dda0);
+    color: #10204c;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .competition-activity-card {
+        padding: 20px;
+    }
+
+    .drawing-mark-row {
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+
 </style>
 
 </head>
@@ -712,7 +793,8 @@ body {
             <div id="competitions">Loading...</div>
         </div>
 
-        <div id="abacusTestSection">
+        <!-- COMPETITION-SPECIFIC ACTIVITY -->
+<div id="competitionActivitySection"></div>
     <h2><i class="fa-solid fa-calculator"></i> Abacus Competition</h2>
 
     <p id="abacusLevelDescription">
@@ -799,23 +881,75 @@ async function loadParticipantDashboard() {
         document.getElementById("grade").textContent =
             participant.grade || "-";
 
-            // Display the participant's registered Abacus level
-const abacusCompetition = (participant.competitions || []).find(
-    item => item.competition === "Abacus"
-);
+           
+// Display activity according to registered competitions
+const activityContainer = document.getElementById("competitionActivitySection");
 
-const abacusLevelDescription =
-    document.getElementById("abacusLevelDescription");
+activityContainer.innerHTML = "";
 
-if (abacusCompetition && abacusCompetition.category) {
-    abacusLevelDescription.textContent =
-        "Get ready for your Abacus " +
-        abacusCompetition.category +
-        " online competition.";
-} else {
-    abacusLevelDescription.textContent =
-        "Abacus competition registration not found.";
-}
+const registeredCompetitions = participant.competitions || [];
+
+registeredCompetitions.forEach(item => {
+
+    const competitionName = (item.competition || "").trim().toLowerCase();
+
+    const activityCard = document.createElement("div");
+    activityCard.className = "competition-activity-card";
+
+    if (competitionName === "abacus") {
+
+        activityCard.id = "abacusTestSection";
+
+        activityCard.innerHTML = `
+            <h2><i class="fa-solid fa-calculator"></i> Abacus Competition</h2>
+            <p id="abacusLevelDescription"></p>
+            <p><strong>Test Duration:</strong> 30 Minutes</p>
+            <p><strong>Total Questions:</strong> 100</p>
+            <button id="startAbacusButton" type="button">
+                <i class="fa-solid fa-play"></i> Enter Abacus Test
+            </button>
+        `;
+
+        activityCard.querySelector("#abacusLevelDescription").textContent =
+            "Get ready for your Abacus " + (item.category || "") + " online competition.";
+
+        activityCard.querySelector("#startAbacusButton").addEventListener("click", () => {
+            window.location.href = "abacus-test.html";
+        });
+
+    } else if (
+        competitionName === "drawing" ||
+        competitionName === "creative arts challenge"
+    ) {
+
+        activityCard.innerHTML = `
+            <h2><i class="fa-solid fa-palette"></i> Drawing Competition</h2>
+            <p><strong>Category:</strong> ${item.category || "-"}</p>
+            <p><strong>Competition Duration:</strong> 2 Hours</p>
+            <h3>Judging Criteria – Total 5 Marks</h3>
+            <div class="drawing-mark-row"><span>Creativity and Originality</span><strong>1 Mark</strong></div>
+            <div class="drawing-mark-row"><span>Theme Relevance</span><strong>1 Mark</strong></div>
+            <div class="drawing-mark-row"><span>Composition and Layout</span><strong>1 Mark</strong></div>
+            <div class="drawing-mark-row"><span>Colour Combination and Technique</span><strong>1 Mark</strong></div>
+            <div class="drawing-mark-row"><span>Neatness and Presentation</span><strong>1 Mark</strong></div>
+            <p class="drawing-total-marks">Total: 5 / 5 Marks</p>
+        `;
+
+    } else if (competitionName === "science intellectual hunt") {
+
+        activityCard.innerHTML = `
+            <h2><i class="fa-solid fa-flask"></i> Science Intellectual Hunt</h2>
+            <p><strong>Category:</strong> ${item.category || "-"}</p>
+            <p>Science competition details will be announced.</p>
+        `;
+
+    } else {
+        return;
+    }
+
+    activityContainer.appendChild(activityCard);
+});
+
 
         const competitionsContainer =
             document.getElementById("competitions");
