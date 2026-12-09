@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,11 +18,9 @@
 body{
     font-family:'Segoe UI',sans-serif;
     min-height:100vh;
-
     display:flex;
     justify-content:center;
     align-items:center;
-
     overflow:hidden;
 
     background:
@@ -74,71 +73,36 @@ body{
 }
 
 @keyframes move1{
-
-    0%{
-        transform:translateY(0px) rotate(0deg);
-    }
-
-    50%{
-        transform:translateY(30px) rotate(15deg);
-    }
-
-    100%{
-        transform:translateY(0px) rotate(0deg);
-    }
+    0%{transform:translateY(0px) rotate(0deg);}
+    50%{transform:translateY(30px) rotate(15deg);}
+    100%{transform:translateY(0px) rotate(0deg);}
 }
 
 @keyframes move2{
-
-    0%{
-        transform:translateY(0px);
-    }
-
-    50%{
-        transform:translateY(-25px);
-    }
-
-    100%{
-        transform:translateY(0px);
-    }
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-25px);}
+    100%{transform:translateY(0px);}
 }
 
 @keyframes move3{
-
-    0%{
-        transform:scale(1);
-    }
-
-    50%{
-        transform:scale(1.2);
-    }
-
-    100%{
-        transform:scale(1);
-    }
+    0%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+    100%{transform:scale(1);}
 }
 
 /* LOGIN CARD */
 
 .login-container{
-
     width:430px;
     max-width:92%;
-
     padding:50px 40px;
-
     border-radius:28px;
 
-    background:
-    rgba(255,255,255,0.08);
-
+    background:rgba(255,255,255,0.08);
     backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.12);
 
-    border:
-    1px solid rgba(255,255,255,0.12);
-
-    box-shadow:
-    0 20px 50px rgba(0,0,0,0.35);
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
 
     position:relative;
     z-index:10;
@@ -147,41 +111,33 @@ body{
 /* TITLE */
 
 h2{
-
     text-align:center;
-
     color:white;
-
     font-size:42px;
-
-    margin-bottom:40px;
-
+    margin-bottom:18px;
     font-weight:700;
+}
+
+.subtitle{
+    text-align:center;
+    color:rgba(255,255,255,0.75);
+    font-size:14px;
+    margin-bottom:35px;
 }
 
 /* INPUTS */
 
 input{
-
     width:100%;
-
     padding:18px;
-
     margin-bottom:22px;
-
     border:none;
-
     border-radius:14px;
 
-    background:
-    rgba(255,255,255,0.12);
-
+    background:rgba(255,255,255,0.12);
     color:white;
-
     font-size:15px;
-
     outline:none;
-
     transition:0.3s;
 }
 
@@ -190,50 +146,48 @@ input::placeholder{
 }
 
 input:focus{
-
-    background:
-    rgba(255,255,255,0.18);
-
-    box-shadow:
-    0 0 0 3px rgba(255,195,0,0.25);
+    background:rgba(255,255,255,0.18);
+    box-shadow:0 0 0 3px rgba(255,195,0,0.25);
 }
 
 /* BUTTON */
 
 button{
-
     width:100%;
-
     padding:18px;
-
     border:none;
-
     border-radius:14px;
 
-    background:
-    linear-gradient(
+    background:linear-gradient(
         90deg,
         #ffc300,
         #ffb703
     );
 
     color:black;
-
     font-size:18px;
-
     font-weight:bold;
-
     cursor:pointer;
-
     transition:0.3s;
 }
 
 button:hover{
-
     transform:translateY(-3px);
+    box-shadow:0 12px 25px rgba(255,195,0,0.35);
+}
 
-    box-shadow:
-    0 12px 25px rgba(255,195,0,0.35);
+button:disabled{
+    opacity:0.65;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.error-message{
+    color:#ffb4b4;
+    font-size:13px;
+    text-align:center;
+    margin-top:15px;
+    line-height:1.5;
 }
 
 /* MOBILE */
@@ -247,77 +201,198 @@ button:hover{
     h2{
         font-size:32px;
     }
+
 }
 
 </style>
 </head>
 
 <body>
+
 <div class="shape1"></div>
 <div class="shape2"></div>
 <div class="shape3"></div>
+
 <div class="login-container">
 
-<h2>Apply for Admission</h2>
+    <h2>Apply for Admission</h2>
 
-<input type="email" id="email" placeholder="USER ID">
+    <p class="subtitle">
+        Parent Admission Login
+    </p>
 
-<input type="password" id="password" placeholder="Password">
+    <form id="loginForm">
 
-<button onclick="login()">Login</button>
+        <input
+            type="text"
+            id="identifier"
+            placeholder="Login ID or Email Address"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" id="loginButton">
+            Login
+        </button>
+
+        <p id="errorMessage" class="error-message"></p>
+
+    </form>
+
 </div>
+
 
 <script>
 
+// ========================================
+// ADMISSION PARENT LOGIN
+// Supports Login ID and Email
+// ========================================
+
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    function(event){
+
+        event.preventDefault();
+
+        login();
+
+    }
+);
+
+
 async function login(){
 
-    const data = {
+    const identifier =
+        document.getElementById("identifier").value.trim();
 
-        email:
-        document.getElementById(
-            "email"
-        ).value,
+    const password =
+        document.getElementById("password").value;
 
-        password:
-        document.getElementById(
-            "password"
-        ).value
-    };
+    const loginButton =
+        document.getElementById("loginButton");
 
-    const res = await fetch(
+    const errorMessage =
+        document.getElementById("errorMessage");
 
-        "https://academy-backend-eatl.onrender.com/api/admission-account/login",
 
-        {
-            method:"POST",
+    errorMessage.textContent = "";
 
-            headers:{
-                "Content-Type":"application/json"
-            },
 
-            body:JSON.stringify(data)
+    if(!identifier || !password){
+
+        errorMessage.textContent =
+            "Please enter your Login ID or Email and Password.";
+
+        return;
+
+    }
+
+
+    loginButton.disabled = true;
+
+    loginButton.textContent = "Logging in...";
+
+
+    try{
+
+        const res = await fetch(
+
+            "https://academy-backend-eatl.onrender.com/api/admission-account/login",
+
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    identifier:identifier,
+
+                    password:password
+
+                })
+            }
+
+        );
+
+
+        const result = await res.json();
+
+
+        console.log("Admission login response:",result);
+
+
+        if(!res.ok || !result.success){
+
+            throw new Error(
+                result.message || "Invalid Login ID or Password."
+            );
+
         }
-    );
 
-    const result = await res.json();
 
-    console.log(result);
+        if(!result.token){
 
-    if(result.success){
+            throw new Error(
+                "Login succeeded but the server did not return a login token."
+            );
+
+        }
+
+
+        // SAVE ADMISSION LOGIN TOKEN
 
         localStorage.setItem(
             "admissionToken",
             result.token
         );
 
+
+        // SAVE PARENT LOGIN INFORMATION
+
+        if(result.user){
+
+            localStorage.setItem(
+                "admissionUser",
+                JSON.stringify(result.user)
+            );
+
+        }
+
+
+        // OPEN ADMISSION DASHBOARD
+
         window.location.href =
-        "admission-dashboard.html";
+            "admission-dashboard.html";
 
-    }else{
 
-        alert(result.message);
+    }catch(error){
+
+        console.error("Admission login error:",error);
+
+        errorMessage.textContent =
+            error.message || "Unable to login. Please try again.";
+
+
+    }finally{
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "Login";
 
     }
+
 }
 
 </script>

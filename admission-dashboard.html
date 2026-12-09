@@ -1755,6 +1755,126 @@ document.querySelectorAll(".plan-card").forEach(card=>{
 });
 }
 
+
+
+// ========================================
+// LOAD APPROVED ENQUIRY DETAILS
+// ========================================
+
+let admissionProfile = null;
+
+async function loadAdmissionProfile(){
+
+    const token = localStorage.getItem("admissionToken");
+
+    if(!token){
+        alert("Please login to continue.");
+        window.location.href = "admission-login.html";
+        return;
+    }
+
+    try{
+
+        const res = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/admission-account/profile",
+            {
+                method:"GET",
+                headers:{
+                    "Authorization":"Bearer " + token
+                }
+            }
+        );
+
+        const result = await res.json();
+
+        if(!res.ok || !result.success){
+            throw new Error(result.message || "Unable to load admission profile.");
+        }
+
+        admissionProfile = result;
+
+        const enquiry = result.enquiry;
+
+        if(!enquiry){
+            console.log("No linked enquiry found for this account.");
+            return;
+        }
+
+        // Prefill personal details
+        document.getElementById("studentName").value =
+            enquiry.studentName || "";
+
+        document.getElementById("parentName").value =
+            enquiry.parentName || "";
+
+        document.getElementById("parentMobile").value =
+            enquiry.mobile || "";
+
+        // Prefill grade
+        const gradeField = document.getElementById("grade");
+
+        if(enquiry.grade){
+            const gradeOption = Array.from(gradeField.options)
+                .find(option =>
+                    option.text.trim().toLowerCase() ===
+                    enquiry.grade.trim().toLowerCase()
+                );
+
+            if(gradeOption){
+                gradeField.value = gradeOption.value;
+            }
+        }
+
+        // Keep enquiry courses for checkbox matching
+        window.enquiryCoursesToPrefill = enquiry.courses || [];
+
+        // Match courses after database categories load
+        applyEnquiryCourses();
+
+        console.log("Admission enquiry details loaded:", enquiry);
+
+    }catch(error){
+
+        console.error("Admission profile error:", error);
+
+        alert("Unable to load your enquiry details: " + error.message);
+
+    }
+
+}
+
+
+// ========================================
+// PREFILL SUBJECT / ECA / LANGUAGE
+// ========================================
+
+function applyEnquiryCourses(){
+
+    const courses = window.enquiryCoursesToPrefill || [];
+
+    if(!courses.length) return;
+
+    const normalizedCourses = courses.map(course =>
+        String(course).trim().toLowerCase()
+    );
+
+    document.querySelectorAll(
+        '#subjectsContainer input[type="checkbox"],' +
+        '#ecaContainer input[type="checkbox"],' +
+        '#languageContainer input[type="checkbox"]'
+    ).forEach(checkbox => {
+
+        if(normalizedCourses.includes(
+            checkbox.value.trim().toLowerCase()
+        )){
+            checkbox.checked = true;
+        }
+
+    });
+
+}
+
+
 /* LOAD SUBJECTS FROM DATABASE */
 
 /* LOAD SUBJECTS, ECA AND LANGUAGES FROM DATABASE */
@@ -1836,7 +1956,9 @@ async function loadAdmissionCategories(){
     }
 
 }
-loadAdmissionCategories();
+loadAdmissionCategories().then(() => {
+    loadAdmissionProfile();
+});
 
 
 /* NEXT PAGE */
