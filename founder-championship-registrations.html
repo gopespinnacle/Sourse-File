@@ -116,6 +116,116 @@
 
 </div>
 
+
+<!-- DRAWING TOPIC MANAGEMENT -->
+<div class="registration-card" id="drawingTopicManagement">
+
+    <h2>
+        <i class="fa-solid fa-palette"></i>
+        Drawing Competition – Topic Management
+    </h2>
+
+    <p>
+        Assign a separate drawing topic and instructions for each grade.
+        Students will see the topic assigned to their registered grade.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
+
+        <!-- GRADE 5 -->
+        <div class="registration-card">
+            <h3>Grade 5 – Warli Art</h3>
+
+            <label>Drawing Topic</label>
+            <input type="text" id="drawingTopicGrade5"
+                   placeholder="Enter Grade 5 drawing topic"
+                   style="width:100%;padding:12px;margin:8px 0 15px;">
+
+            <label>Instructions</label>
+            <textarea id="drawingInstructionsGrade5"
+                      rows="4"
+                      placeholder="Enter instructions for Grade 5"
+                      style="width:100%;padding:12px;margin:8px 0 15px;"></textarea>
+
+            <button type="button" class="action-btn verify-btn"
+                    onclick="saveDrawingTopic(5)">
+                Save Grade 5 Topic
+            </button>
+        </div>
+
+        <!-- GRADE 6 -->
+        <div class="registration-card">
+            <h3>Grade 6 – Madhubani Art</h3>
+
+            <label>Drawing Topic</label>
+            <input type="text" id="drawingTopicGrade6"
+                   placeholder="Enter Grade 6 drawing topic"
+                   style="width:100%;padding:12px;margin:8px 0 15px;">
+
+            <label>Instructions</label>
+            <textarea id="drawingInstructionsGrade6"
+                      rows="4"
+                      placeholder="Enter instructions for Grade 6"
+                      style="width:100%;padding:12px;margin:8px 0 15px;"></textarea>
+
+            <button type="button" class="action-btn verify-btn"
+                    onclick="saveDrawingTopic(6)">
+                Save Grade 6 Topic
+            </button>
+        </div>
+
+        <!-- GRADE 7 -->
+        <div class="registration-card">
+            <h3>Grade 7 – Kalamkari Art</h3>
+
+            <label>Drawing Topic</label>
+            <input type="text" id="drawingTopicGrade7"
+                   placeholder="Enter Grade 7 drawing topic"
+                   style="width:100%;padding:12px;margin:8px 0 15px;">
+
+            <label>Instructions</label>
+            <textarea id="drawingInstructionsGrade7"
+                      rows="4"
+                      placeholder="Enter instructions for Grade 7"
+                      style="width:100%;padding:12px;margin:8px 0 15px;"></textarea>
+
+            <button type="button" class="action-btn verify-btn"
+                    onclick="saveDrawingTopic(7)">
+                Save Grade 7 Topic
+            </button>
+        </div>
+
+        <!-- GRADE 8 -->
+        <div class="registration-card">
+            <h3>Grade 8 – Surrealism Art</h3>
+
+            <label>Drawing Topic</label>
+            <input type="text" id="drawingTopicGrade8"
+                   placeholder="Enter Grade 8 drawing topic"
+                   style="width:100%;padding:12px;margin:8px 0 15px;">
+
+            <label>Instructions</label>
+            <textarea id="drawingInstructionsGrade8"
+                      rows="4"
+                      placeholder="Enter instructions for Grade 8"
+                      style="width:100%;padding:12px;margin:8px 0 15px;"></textarea>
+
+            <button type="button" class="action-btn verify-btn"
+                    onclick="saveDrawingTopic(8)">
+                Save Grade 8 Topic
+            </button>
+        </div>
+
+    </div>
+
+    <div id="drawingTopicMessage"
+         style="margin-top:15px;font-weight:bold;">
+    </div>
+
+</div>
+<!-- END DRAWING TOPIC MANAGEMENT -->
+
+
 <h2>Participant Registrations</h2>
 
 <div id="registrationList">
@@ -346,6 +456,155 @@ async function loadAbacusPermissions() {
         container.textContent =
             "Unable to connect to the server.";
 
+    }
+}
+
+
+// ==========================================
+// DRAWING TOPIC MANAGEMENT
+// ==========================================
+
+const drawingArtStyles = {
+    5: "Warli Art",
+    6: "Madhubani Art",
+    7: "Kalamkari Art",
+    8: "Surrealism Art"
+};
+
+
+// SAVE DRAWING TOPIC FOR A GRADE
+async function saveDrawingTopic(gradeNumber) {
+
+    const token = localStorage.getItem("token");
+
+    const message = document.getElementById("drawingTopicMessage");
+
+    const topicInput = document.getElementById(
+        "drawingTopicGrade" + gradeNumber
+    );
+
+    const instructionsInput = document.getElementById(
+        "drawingInstructionsGrade" + gradeNumber
+    );
+
+    const topicTitle = topicInput.value.trim();
+    const instructions = instructionsInput.value.trim();
+
+    if (!topicTitle || !instructions) {
+        message.textContent =
+            "Please enter both the drawing topic and instructions.";
+
+        message.style.color = "#dc2626";
+        return;
+    }
+
+    const grade = "Grade " + gradeNumber;
+
+    message.textContent = "Saving " + grade + " topic...";
+    message.style.color = "#172d63";
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/drawing-topics/" +
+            encodeURIComponent(grade),
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    artStyle: drawingArtStyles[gradeNumber],
+                    topicTitle: topicTitle,
+                    instructions: instructions
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            message.textContent =
+                data.message || "Unable to save drawing topic.";
+
+            message.style.color = "#dc2626";
+            return;
+        }
+
+        message.textContent = data.message;
+        message.style.color = "green";
+
+    } catch (error) {
+
+        console.error("Drawing Topic Save Error:", error);
+
+        message.textContent =
+            "Server connection failed. Please try again.";
+
+        message.style.color = "#dc2626";
+    }
+}
+
+
+// LOAD PREVIOUSLY SAVED DRAWING TOPICS
+async function loadDrawingTopics() {
+
+    const token = localStorage.getItem("token");
+
+    const message = document.getElementById("drawingTopicMessage");
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/drawing-topics",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            message.textContent =
+                data.message || "Unable to load drawing topics.";
+
+            message.style.color = "#dc2626";
+            return;
+        }
+
+        (data.topics || []).forEach(topic => {
+
+            const gradeNumber = Number(
+                String(topic.grade).replace("Grade ", "")
+            );
+
+            const topicInput = document.getElementById(
+                "drawingTopicGrade" + gradeNumber
+            );
+
+            const instructionsInput = document.getElementById(
+                "drawingInstructionsGrade" + gradeNumber
+            );
+
+            if (topicInput && instructionsInput) {
+                topicInput.value = topic.topicTitle || "";
+                instructionsInput.value = topic.instructions || "";
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error("Drawing Topic Loading Error:", error);
+
+        message.textContent =
+            "Unable to connect to the server.";
+
+        message.style.color = "#dc2626";
     }
 }
 
@@ -630,6 +889,7 @@ async function rejectChampionshipPayment(registrationId) {
 
 loadChampionshipRegistrations();
 loadAbacusPermissions();
+loadDrawingTopics();
 
 </script>
 </body>
