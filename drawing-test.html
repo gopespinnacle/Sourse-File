@@ -983,11 +983,74 @@ function setAssignedArtStyle(grade) {
     topicGrade.textContent = normalizedGrade + " Art Category";
 }
 
-/* PREVIEW DEFAULT ONLY.
-   Replace this with the real participant grade
-   when we connect the participant API. */
+/* =====================================
+   LOAD REAL PARTICIPANT DETAILS
+===================================== */
 
-setAssignedArtStyle("Grade 5");
+async function loadDrawingParticipant() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        alert("Please login first.");
+        window.location.href = "student-login.html";
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/participant/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load participant details.");
+        }
+
+        const participant = data.participant;
+
+        document.getElementById("studentName").textContent =
+            participant.studentName || "-";
+
+        document.getElementById("participantId").textContent =
+            participant.participantId || "-";
+
+        document.getElementById("studentGrade").textContent =
+            participant.grade || "-";
+
+        const drawingRegistration = (participant.competitions || []).find(
+            item => {
+                const name = (item.competition || "").trim().toLowerCase();
+
+                return name === "drawing" ||
+                       name === "creative arts challenge";
+            }
+        );
+
+        if (!drawingRegistration) {
+            alert("You are not registered for the Creative Arts Challenge.");
+            return;
+        }
+
+        setAssignedArtStyle(participant.grade);
+
+    } catch (error) {
+
+        console.error("Drawing Participant Error:", error);
+
+        alert(error.message || "Unable to load participant details.");
+    }
+}
+
+loadDrawingParticipant();
 
 /* =====================================
    ARTWORK IMAGE PREVIEW
