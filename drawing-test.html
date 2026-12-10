@@ -1,0 +1,1090 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Creative Arts Challenge | Pinnacle Star Championship 2026</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --maroon: #650d13;
+    --deep-maroon: #380509;
+    --gold: #d7a92e;
+    --bright-gold: #f4d77e;
+    --cream: #fff5df;
+    --ink: #481015;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at top, #fff9eb, #f2e4c9);
+}
+
+/* HEADER */
+
+.topbar {
+    min-height: 85px;
+    background: linear-gradient(110deg, #310407, #690e15, #350508);
+    border-bottom: 3px solid var(--gold);
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    color: #f7df9e;
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.brand small {
+    display: block;
+    font-family: Poppins, sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #fff0c4;
+}
+
+.championship-label {
+    color: #ffe4a0;
+    font-weight: 700;
+    text-align: right;
+    font-size: 16px;
+}
+
+/* HERO */
+
+.hero {
+    max-width: 1200px;
+    margin: 30px auto 22px;
+    padding: 0 20px;
+}
+
+.hero-panel {
+    background: radial-gradient(ellipse at top, #8e1c22, #57080d 70%, #360408);
+    border: 3px solid var(--gold);
+    border-radius: 25px;
+    padding: 35px 25px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 14px 35px rgba(65, 5, 10, .2);
+}
+
+.hero-decoration {
+    color: var(--bright-gold);
+    letter-spacing: 12px;
+    font-size: 17px;
+}
+
+.hero-panel h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(27px, 4vw, 46px);
+    margin: 12px 0;
+    color: #fff6df;
+}
+
+.hero-panel h2 {
+    font-family: 'Playfair Display', serif;
+    color: #ffdf7b;
+    font-size: clamp(22px, 3vw, 34px);
+    margin: 8px 0;
+    text-transform: uppercase;
+}
+
+.hero-panel p {
+    color: #ffefd0;
+    margin-bottom: 0;
+    letter-spacing: 1px;
+}
+
+/* MAIN */
+
+.main-container {
+    max-width: 1100px;
+    margin: 25px auto 60px;
+    padding: 0 20px;
+}
+
+.welcome-strip {
+    background: #fffaf0;
+    border: 1px solid #e8d5a5;
+    border-left: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 17px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.welcome-strip strong {
+    color: var(--maroon);
+}
+
+.student-info {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #70464a;
+}
+
+.section-card {
+    background: rgba(255,255,255,.96);
+    border: 1px solid #e5d2a3;
+    border-top: 4px solid var(--gold);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 9px 28px rgba(75, 13, 18, .08);
+}
+
+.section-heading {
+    font-family: 'Playfair Display', serif;
+    color: var(--maroon);
+    font-size: 24px;
+    margin: 0 0 20px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e6c76f;
+}
+
+.section-heading i {
+    color: #bd8c20;
+    margin-right: 8px;
+}
+
+/* TIMER */
+
+.timer-panel {
+    background: linear-gradient(120deg, #3c0509, #790f17);
+    border: 2px solid #e5bd55;
+    border-radius: 17px;
+    padding: 23px;
+    text-align: center;
+    color: white;
+}
+
+.timer-caption {
+    color: #ffdf8c;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+.timer {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 8vw, 66px);
+    font-weight: 800;
+    color: #ffe5a1;
+    margin: 8px 0;
+    letter-spacing: 4px;
+}
+
+.timer-note {
+    color: #fff0d1;
+    font-size: 12px;
+}
+
+/* ASSIGNED TOPIC - NEW DESIGN */
+
+.topic-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) 2px minmax(0, 1.35fr);
+    align-items: stretch;
+    gap: 28px;
+    background: linear-gradient(120deg, #fff8e8, #fff0d0);
+    border: 1px solid #e4c779;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.topic-art-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+}
+
+.assigned-art-image {
+    width: 100%;
+    height: 275px;
+    background: #f1dfb8;
+    border: 2px solid #d4aa48;
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.assigned-art-image svg {
+    width: 100%;
+    height: 100%;
+}
+
+.assigned-art-label {
+    font-family: 'Playfair Display', serif;
+    color: #650d13;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.topic-vertical-divider {
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        #c69b37 10%,
+        #c69b37 90%,
+        transparent
+    );
+}
+
+.topic-information {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.topic-tag {
+    display: inline-block;
+    background: var(--maroon);
+    color: #ffe8a8;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.topic-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--maroon);
+    font-size: 28px;
+    margin: 17px 0 8px;
+}
+
+.topic-description {
+    color: #75504a;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.grade-badge {
+    display: inline-block;
+    padding: 8px 15px;
+    background: #f5dfab;
+    border: 1px solid #d7b04d;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5d1014;
+    margin-top: 12px;
+}
+
+.topic-duration {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    margin-top: 23px;
+    background: #650d13;
+    border: 1px solid #d7ad4b;
+    border-radius: 10px;
+    color: #fff1ce;
+}
+
+.topic-duration i {
+    color: #f4d77e;
+    font-size: 23px;
+}
+
+.topic-duration strong {
+    margin-left: auto;
+    color: #ffdf8a;
+    font-size: 18px;
+}
+
+/* UPLOAD */
+
+.upload-area {
+    border: 2px dashed #c49a3b;
+    border-radius: 17px;
+    background: #fffaf0;
+    padding: 35px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.upload-area:hover {
+    background: #fff2d6;
+    border-color: var(--maroon);
+}
+
+.upload-icon {
+    font-size: 43px;
+    color: #a87919;
+    margin-bottom: 12px;
+}
+
+.upload-area h3 {
+    color: var(--maroon);
+    margin: 5px 0;
+}
+
+.upload-area p {
+    font-size: 12px;
+    color: #856b58;
+}
+
+.upload-button {
+    display: inline-block;
+    background: linear-gradient(110deg, #7c1018, #a72a2d);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+#artworkInput {
+    display: none;
+}
+
+.preview-container {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.preview-container img {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 12px;
+    border: 3px solid #d6ad48;
+    box-shadow: 0 5px 20px rgba(0,0,0,.12);
+}
+
+.file-details {
+    font-size: 13px;
+    color: #67434a;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* JUDGING CRITERIA */
+
+.criteria-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.criteria-item {
+    background: #fff8e9;
+    border: 1px solid #ead7a9;
+    padding: 13px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.criteria-item strong {
+    color: #8a5e0b;
+    white-space: nowrap;
+}
+
+.total-marks {
+    text-align: right;
+    color: var(--maroon);
+    font-weight: 800;
+    margin-top: 15px;
+}
+
+/* INSTRUCTIONS */
+
+.rules-list {
+    padding-left: 22px;
+    color: #64494a;
+    font-size: 13px;
+    line-height: 2;
+}
+
+/* SUBMISSION */
+
+.submit-button {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    border: 2px solid #e7c36a;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #690d14, #a21d25);
+    color: #fff4d7;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgba(83, 8, 14, .2);
+}
+
+.submit-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.status-message {
+    display: none;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+.footer {
+    background: #390509;
+    color: #f8df9b;
+    text-align: center;
+    padding: 23px 15px;
+    border-top: 3px solid var(--gold);
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+    .topic-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 16px;
+    }
+
+    .topic-vertical-divider {
+        width: 100%;
+        height: 2px;
+    }
+
+    .assigned-art-image {
+        max-width: 350px;
+        height: 230px;
+    }
+
+    .topic-information {
+        width: 100%;
+    }
+
+    .criteria-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .topbar {
+        padding: 12px 16px;
+    }
+
+    .brand {
+        font-size: 16px;
+    }
+
+    .championship-label {
+        font-size: 12px;
+    }
+
+    .hero {
+        margin-top: 16px;
+    }
+
+    .hero-panel {
+        padding: 25px 15px;
+    }
+
+    .main-container {
+        padding: 0 12px;
+    }
+
+    .section-card {
+        padding: 19px;
+    }
+
+    .welcome-strip {
+        display: block;
+    }
+
+    .student-info {
+        margin-top: 10px;
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        GOPES PINNACLE
+        <small>STRUCTURED ONLINE ACADEMY</small>
+    </div>
+
+    <div class="championship-label">
+        PINNACLE STAR<br>
+        CHAMPIONSHIP 2026
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-panel">
+        <div class="hero-decoration">✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+        <h1>PINNACLE STAR CHAMPIONSHIP 2026</h1>
+        <h2>Creative Arts Challenge</h2>
+        <p>IMAGINE • CREATE • EXPRESS • SHINE</p>
+        <div class="hero-decoration">✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+    </div>
+</section>
+
+<main class="main-container">
+
+    <!-- PARTICIPANT DETAILS -->
+
+    <div class="welcome-strip">
+        <div>
+            <strong>Welcome, <span id="studentName">Participant</span>!</strong>
+
+            <div class="student-info">
+                <span>
+                    Participant ID:
+                    <strong id="participantId">Loading...</strong>
+                </span>
+
+                <span>
+                    Grade:
+                    <strong id="studentGrade">Loading...</strong>
+                </span>
+            </div>
+        </div>
+
+        <span class="grade-badge" id="artCategoryBadge">
+            Creative Arts Participant
+        </span>
+    </div>
+
+    <!-- TIMER -->
+
+    <section class="section-card">
+
+        <h2 class="section-heading">
+            <i class="fa-solid fa-hourglass-half"></i>
+            Your Competition Time
+        </h2>
+
+        <div class="timer-panel">
+
+            <div class="timer-caption">Time Remaining</div>
+
+            <div class="timer" id="countdown">
+                02:00:00
+            </div>
+
+            <div class="timer-note">
+                Your drawing competition duration is 2 hours.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ASSIGNED TOPIC AND ART IMAGE -->
+
+    <section class="section-card">
+
+        <h2 class="section-heading">
+            <i class="fa-solid fa-palette"></i>
+            Your Assigned Drawing Topic
+        </h2>
+
+        <div class="topic-layout">
+
+            <!-- LEFT IMAGE -->
+
+            <div class="topic-art-column">
+
+                <div class="assigned-art-image" id="assignedArtImage">
+
+                    <!-- Grade 5 default illustration -->
+                    <svg id="warliArt" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+
+                        <rect width="200" height="180" fill="#783b25"/>
+
+                        <circle cx="100" cy="35" r="17"
+                            fill="none" stroke="#fff1d1" stroke-width="3"/>
+
+                        <path d="M100 15 V55 M80 35 H120 M86 21 L114 49 M114 21 L86 49"
+                            stroke="#fff1d1" stroke-width="2"/>
+
+                        <g stroke="#fff1d1" stroke-width="3" fill="none">
+
+                            <path d="M50 80 L50 110 M50 88 L32 103 M50 88 L68 103 M50 110 L35 140 M50 110 L65 140"/>
+
+                            <path d="M100 80 L100 110 M100 88 L82 103 M100 88 L118 103 M100 110 L85 140 M100 110 L115 140"/>
+
+                            <path d="M150 80 L150 110 M150 88 L132 103 M150 88 L168 103 M150 110 L135 140 M150 110 L165 140"/>
+
+                        </g>
+
+                        <g fill="#fff1d1">
+                            <circle cx="50" cy="68" r="8"/>
+                            <circle cx="100" cy="68" r="8"/>
+                            <circle cx="150" cy="68" r="8"/>
+                        </g>
+
+                        <path d="M15 155 L35 143 L55 155 L75 143 L95 155 L115 143 L135 155 L155 143 L175 155 L190 145"
+                            fill="none" stroke="#fff1d1" stroke-width="3"/>
+
+                        <path d="M15 165 H185" stroke="#fff1d1" stroke-width="2"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="assigned-art-label" id="assignedArtLabel">
+                    Grade 5 – Warli Art
+                </div>
+
+            </div>
+
+            <!-- VERTICAL GOLD LINE -->
+
+            <div class="topic-vertical-divider"></div>
+
+            <!-- RIGHT TOPIC INFORMATION -->
+
+            <div class="topic-information">
+
+                <span class="topic-tag">
+                    FOUNDER ASSIGNED TOPIC
+                </span>
+
+                <div class="topic-title" id="topicTitle">
+                    Waiting for your drawing topic
+                </div>
+
+                <div class="topic-description" id="topicDescription">
+                    Your Founder will publish the drawing topic for your
+                    registered grade. Read the topic and instructions
+                    carefully before beginning your artwork.
+                </div>
+
+                <span class="grade-badge" id="topicGrade">
+                    Grade-wise topic
+                </span>
+
+                <div class="topic-duration">
+
+                    <i class="fa-solid fa-clock"></i>
+
+                    <span>Competition Duration</span>
+
+                    <strong>2 Hours</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- UPLOAD ARTWORK -->
+
+    <section class="section-card">
+
+        <h2 class="section-heading">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            Upload Your Artwork
+        </h2>
+
+        <div class="upload-area">
+
+            <div class="upload-icon">
+                <i class="fa-solid fa-file-image"></i>
+            </div>
+
+            <h3>Submit Your Creative Artwork</h3>
+
+            <p>
+                Choose a clear photograph or scanned image of your completed drawing.
+            </p>
+
+            <p>Supported formats: JPG, JPEG, PNG</p>
+            <p>Maximum file size: 10 MB</p>
+
+            <label for="artworkInput" class="upload-button">
+                <i class="fa-solid fa-folder-open"></i>
+                Choose Artwork
+            </label>
+
+            <input
+                type="file"
+                id="artworkInput"
+                accept="image/jpeg,image/png"
+            >
+
+        </div>
+
+        <div class="preview-container" id="previewContainer">
+
+            <h3>Your Selected Artwork</h3>
+
+            <img id="artworkPreview" alt="Artwork preview">
+
+            <div class="file-details" id="fileDetails"></div>
+
+            <button type="button" id="removeArtwork" class="upload-button">
+                Remove Selected Image
+            </button>
+
+        </div>
+
+        <div class="status-message" id="uploadMessage"></div>
+
+    </section>
+
+    <!-- JUDGING CRITERIA -->
+
+    <section class="section-card">
+
+        <h2 class="section-heading">
+            <i class="fa-solid fa-award"></i>
+            Judging Criteria – 5 Marks
+        </h2>
+
+        <div class="criteria-grid">
+
+            <div class="criteria-item">
+                <span>Creativity and Originality</span>
+                <strong>1 Mark</strong>
+            </div>
+
+            <div class="criteria-item">
+                <span>Theme Relevance</span>
+                <strong>1 Mark</strong>
+            </div>
+
+            <div class="criteria-item">
+                <span>Composition and Layout</span>
+                <strong>1 Mark</strong>
+            </div>
+
+            <div class="criteria-item">
+                <span>Colour Combination and Technique</span>
+                <strong>1 Mark</strong>
+            </div>
+
+            <div class="criteria-item">
+                <span>Neatness and Presentation</span>
+                <strong>1 Mark</strong>
+            </div>
+
+        </div>
+
+        <div class="total-marks">
+            TOTAL: 5 MARKS
+        </div>
+
+    </section>
+
+    <!-- INSTRUCTIONS -->
+
+    <section class="section-card">
+
+        <h2 class="section-heading">
+            <i class="fa-solid fa-circle-info"></i>
+            Competition Instructions
+        </h2>
+
+        <ol class="rules-list">
+            <li>Complete your artwork according to the topic assigned to your grade.</li>
+            <li>Follow the art style specified for your registered grade.</li>
+            <li>Create your own original artwork.</li>
+            <li>Ensure your uploaded image is clear and fully visible.</li>
+            <li>Upload your completed artwork before the competition timer expires.</li>
+            <li>Check your selected image before submitting.</li>
+        </ol>
+
+    </section>
+
+    <!-- SUBMIT -->
+
+    <button type="button" class="submit-button" id="submitDrawing" disabled>
+
+        <i class="fa-solid fa-paper-plane"></i>
+        SUBMIT MY ARTWORK
+
+    </button>
+
+    <div class="status-message" id="submitMessage"></div>
+
+</main>
+
+<footer class="footer">
+
+    <strong>GOPES PINNACLE ACADEMY</strong>
+
+    <p>Pinnacle Star Championship 2026 • Creative Arts Challenge</p>
+
+    <p>www.gopespinnacle.com</p>
+
+</footer>
+
+<script>
+
+/* =====================================
+   GRADE-WISE ART ILLUSTRATIONS
+===================================== */
+
+const artIllustrations = {
+
+    "Grade 5": {
+        label: "Grade 5 – Warli Art",
+        svg: `
+        <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="180" fill="#783b25"/>
+            <circle cx="100" cy="35" r="17" fill="none" stroke="#fff1d1" stroke-width="3"/>
+            <path d="M100 15 V55 M80 35 H120 M86 21 L114 49 M114 21 L86 49" stroke="#fff1d1" stroke-width="2"/>
+            <g stroke="#fff1d1" stroke-width="3" fill="none">
+                <path d="M50 80 L50 110 M50 88 L32 103 M50 88 L68 103 M50 110 L35 140 M50 110 L65 140"/>
+                <path d="M100 80 L100 110 M100 88 L82 103 M100 88 L118 103 M100 110 L85 140 M100 110 L115 140"/>
+                <path d="M150 80 L150 110 M150 88 L132 103 M150 88 L168 103 M150 110 L135 140 M150 110 L165 140"/>
+            </g>
+            <g fill="#fff1d1">
+                <circle cx="50" cy="68" r="8"/>
+                <circle cx="100" cy="68" r="8"/>
+                <circle cx="150" cy="68" r="8"/>
+            </g>
+            <path d="M15 155 L35 143 L55 155 L75 143 L95 155 L115 143 L135 155 L155 143 L175 155 L190 145" fill="none" stroke="#fff1d1" stroke-width="3"/>
+        </svg>`
+    },
+
+    "Grade 6": {
+        label: "Grade 6 – Madhubani Art",
+        svg: `
+        <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="180" fill="#f6dca2"/>
+            <rect x="7" y="7" width="186" height="166" fill="none" stroke="#a13b26" stroke-width="5"/>
+            <path d="M22 88 Q55 25 100 88 Q145 150 178 88 Q145 25 100 88 Q55 150 22 88Z" fill="#e18b2f" stroke="#77331e" stroke-width="3"/>
+            <path d="M22 88 L8 65 L8 110Z M178 88 L192 65 L192 110Z" fill="#c53f26" stroke="#77331e" stroke-width="2"/>
+            <circle cx="100" cy="88" r="28" fill="#e8b43e" stroke="#77331e" stroke-width="3"/>
+            <circle cx="100" cy="88" r="7" fill="#27251e"/>
+            <path d="M80 88 Q100 65 120 88 M80 88 Q100 111 120 88" fill="none" stroke="#77331e" stroke-width="2"/>
+            <path d="M35 35 Q52 12 66 40 Q48 52 35 35Z" fill="#38834a" stroke="#22582e" stroke-width="2"/>
+            <path d="M135 140 Q153 115 171 145 Q150 160 135 140Z" fill="#38834a" stroke="#22582e" stroke-width="2"/>
+            <circle cx="40" cy="135" r="8" fill="#c7472b"/>
+            <circle cx="165" cy="42" r="8" fill="#c7472b"/>
+        </svg>`
+    },
+
+    "Grade 7": {
+        label: "Grade 7 – Kalamkari Art",
+        svg: `
+        <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="180" fill="#f3e2b8"/>
+            <path d="M100 155 C30 110 45 25 100 18 C155 25 170 110 100 155Z" fill="#e4a84b" stroke="#813b27" stroke-width="3"/>
+            <path d="M100 18 Q100 0 108 8 Q118 23 100 32" fill="#477647" stroke="#77331e" stroke-width="2"/>
+            <path d="M100 45 Q65 60 100 83 Q135 60 100 45Z" fill="#b73d2e" stroke="#77331e" stroke-width="2"/>
+            <path d="M100 85 Q65 100 100 125 Q135 100 100 85Z" fill="#2d714c" stroke="#77331e" stroke-width="2"/>
+            <g fill="#f9e6a8" stroke="#813b27" stroke-width="2">
+                <circle cx="100" cy="63" r="10"/>
+                <circle cx="100" cy="105" r="10"/>
+                <circle cx="74" cy="83" r="7"/>
+                <circle cx="126" cy="83" r="7"/>
+            </g>
+            <path d="M15 135 Q43 98 63 140 Q40 165 15 135Z M140 35 Q165 5 185 38 Q162 55 140 35Z" fill="#39764c" stroke="#77331e" stroke-width="2"/>
+        </svg>`
+    },
+
+    "Grade 8": {
+        label: "Grade 8 – Surrealism Art",
+        svg: `
+        <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="surrealSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#234f86"/>
+                    <stop offset="100%" stop-color="#f6a34c"/>
+                </linearGradient>
+            </defs>
+            <rect width="200" height="180" fill="url(#surrealSky)"/>
+            <circle cx="145" cy="38" r="22" fill="#ffd66b"/>
+            <path d="M0 145 Q40 115 85 145 Q140 110 200 145 V180 H0Z" fill="#334b3d"/>
+            <path d="M75 160 Q80 100 65 65 M75 100 Q45 68 45 45 M75 85 Q108 48 118 32 M70 73 Q65 32 85 18" fill="none" stroke="#312d27" stroke-width="8" stroke-linecap="round"/>
+            <path d="M42 46 Q30 17 55 24 Q70 4 84 25 Q104 11 111 37 Q91 54 42 46Z" fill="#252e3d"/>
+            <path d="M130 120 Q155 83 185 120 Q157 144 130 120Z" fill="#f7d1a0"/>
+            <circle cx="155" cy="116" r="6" fill="#6b2b34"/>
+        </svg>`
+    }
+
+};
+
+/* =====================================
+   SET ART STYLE FOR GRADE
+===================================== */
+
+function setAssignedArtStyle(grade) {
+
+    const normalizedGrade = String(grade || "").trim();
+
+    const style = artIllustrations[normalizedGrade];
+
+    const imageContainer = document.getElementById("assignedArtImage");
+    const labelContainer = document.getElementById("assignedArtLabel");
+    const badge = document.getElementById("artCategoryBadge");
+    const topicGrade = document.getElementById("topicGrade");
+
+    if (!style) {
+        imageContainer.innerHTML =
+            "<p>Art style not available for this grade.</p>";
+
+        labelContainer.textContent = "Art style not assigned";
+        return;
+    }
+
+    imageContainer.innerHTML = style.svg;
+    labelContainer.textContent = style.label;
+    badge.textContent = style.label;
+    topicGrade.textContent = normalizedGrade + " Art Category";
+}
+
+/* PREVIEW DEFAULT ONLY.
+   Replace this with the real participant grade
+   when we connect the participant API. */
+
+setAssignedArtStyle("Grade 5");
+
+/* =====================================
+   ARTWORK IMAGE PREVIEW
+===================================== */
+
+const artworkInput = document.getElementById("artworkInput");
+const previewContainer = document.getElementById("previewContainer");
+const artworkPreview = document.getElementById("artworkPreview");
+const fileDetails = document.getElementById("fileDetails");
+const submitButton = document.getElementById("submitDrawing");
+const uploadMessage = document.getElementById("uploadMessage");
+
+let selectedArtwork = null;
+let previewUrl = null;
+
+artworkInput.addEventListener("change", function () {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png"];
+
+    if (!allowedTypes.includes(file.type)) {
+        showUploadMessage("Please select a JPG or PNG image.", true);
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        showUploadMessage("The image must be smaller than 10 MB.", true);
+        this.value = "";
+        return;
+    }
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    selectedArtwork = file;
+    previewUrl = URL.createObjectURL(file);
+
+    artworkPreview.src = previewUrl;
+
+    fileDetails.textContent =
+        file.name + " • " +
+        (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+    previewContainer.style.display = "block";
+    submitButton.disabled = false;
+
+    showUploadMessage(
+        "Artwork selected successfully. Final submission will be enabled after the competition system is connected.",
+        false
+    );
+});
+
+document.getElementById("removeArtwork").addEventListener("click", function () {
+
+    artworkInput.value = "";
+    selectedArtwork = null;
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    artworkPreview.removeAttribute("src");
+
+    previewContainer.style.display = "none";
+    submitButton.disabled = true;
+    uploadMessage.style.display = "none";
+});
+
+function showUploadMessage(message, isError) {
+
+    uploadMessage.textContent = message;
+    uploadMessage.style.display = "block";
+
+    uploadMessage.style.background =
+        isError ? "#ffe1e1" : "#fff1cc";
+
+    uploadMessage.style.color =
+        isError ? "#8a1515" : "#684509";
+}
+
+/* PREVIEW ONLY - NO S3 SUBMISSION YET */
+
+submitButton.addEventListener("click", function () {
+
+    alert(
+        "The AWS S3 submission connection is not activated yet. Your image has only been previewed locally."
+    );
+
+});
+
+</script>
+
+</body>
+</html>
