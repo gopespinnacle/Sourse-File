@@ -153,6 +153,11 @@
             </button>
         </div>
 
+        <button type="button" class="action-btn reject-btn"
+        onclick="deleteDrawingTopic(5)">
+    Delete Grade 5 Topic
+</button>
+
         <!-- GRADE 6 -->
         <div class="registration-card">
             <h3>Grade 6 – Madhubani Art</h3>
@@ -545,6 +550,64 @@ async function saveDrawingTopic(gradeNumber) {
         message.style.color = "#dc2626";
     }
 }
+
+
+// DELETE DRAWING TOPIC
+async function deleteDrawingTopic(gradeNumber) {
+
+    const token = localStorage.getItem("token");
+    const message = document.getElementById("drawingTopicMessage");
+
+    const grade = "Grade " + gradeNumber;
+
+    if (!confirm(
+        "Are you sure you want to permanently delete the drawing topic for " +
+        grade + "?"
+    )) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/championship/founder/drawing-topics/" +
+            encodeURIComponent(grade),
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to delete topic.");
+        }
+
+        // Clear the Founder input fields
+        document.getElementById(
+            "drawingTopicGrade" + gradeNumber
+        ).value = "";
+
+        document.getElementById(
+            "drawingInstructionsGrade" + gradeNumber
+        ).value = "";
+
+        message.textContent = data.message;
+        message.style.color = "green";
+
+    } catch (error) {
+
+        console.error("Drawing Topic Delete Error:", error);
+
+        message.textContent = error.message;
+        message.style.color = "#dc2626";
+
+    }
+}
+
 
 
 // LOAD PREVIOUSLY SAVED DRAWING TOPICS
