@@ -842,10 +842,10 @@ function renderScienceQuestion() {
                 ${
                     scienceCurrentIndex < 39
                     ? `<button class="action-button"
-                        onclick="nextScienceQuestion()">
-                        Next
-                        <i class="fa-solid fa-arrow-right"></i>
-                       </button>`
+    onclick="nextScienceQuestion()">
+    Next
+    <i class="fa-solid fa-arrow-right"></i>
+</button>`
                     : `<button class="action-button submit-button"
                         onclick="confirmScienceSubmit()">
                         <i class="fa-solid fa-paper-plane"></i>
@@ -908,10 +908,29 @@ function goToScienceQuestion(index) {
 }
 
 function nextScienceQuestion() {
+
     if (scienceCurrentIndex < 39) {
         scienceCurrentIndex++;
         renderScienceQuestion();
+        return;
     }
+
+    // Question 40: reveal Submit button
+    const actions = document.querySelector(".question-actions");
+
+    actions.innerHTML = `
+        <button class="action-button"
+            onclick="previousScienceQuestion()">
+            <i class="fa-solid fa-arrow-left"></i>
+            Previous
+        </button>
+
+        <button class="action-button submit-button"
+            onclick="confirmScienceSubmit()">
+            <i class="fa-solid fa-paper-plane"></i>
+            Submit Test
+        </button>
+    `;
 }
 
 function previousScienceQuestion() {
