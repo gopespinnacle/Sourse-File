@@ -928,18 +928,53 @@ registeredCompetitions.forEach(item => {
                 window.location.href = "drawing-test.html";
             });
 
+    
     } else if (competitionName === "science intellectual hunt") {
 
-
         activityCard.innerHTML = `
-            <h2><i class="fa-solid fa-flask"></i> Science Intellectual Hunt</h2>
+            <h2>
+                <i class="fa-solid fa-flask"></i>
+                Science Intellectual Hunt
+            </h2>
+
             <p><strong>Category:</strong> ${item.category || "-"}</p>
-            <p>Science competition details will be announced.</p>
+
+            <p><strong>Competition Duration:</strong> 2 Hours</p>
+
+            <p>
+                Get ready to test your scientific knowledge,
+                logical thinking and problem-solving skills.
+            </p>
+
+            <button
+                type="button"
+                id="startScienceButton"
+                style="
+                    width:100%;
+                    margin-top:20px;
+                    padding:16px;
+                    border:1px solid #f4dfaa;
+                    border-radius:10px;
+                    background:linear-gradient(110deg,#d5ad55,#f3dda0);
+                    color:#10204c;
+                    font-size:17px;
+                    font-weight:bold;
+                    cursor:pointer;
+                ">
+                <i class="fa-solid fa-flask"></i>
+                Enter Science Competition
+            </button>
         `;
+
+        activityCard.querySelector("#startScienceButton")
+            .addEventListener("click", () => {
+                window.location.href = "science-test.html";
+            });
 
     } else {
         return;
     }
+
 
     activityContainer.appendChild(activityCard);
 });
