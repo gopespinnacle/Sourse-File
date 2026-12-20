@@ -176,6 +176,36 @@ body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
           </select>
         </div>
         <div id="sciencePaperStatus" class="message">Select a grade to manage its question paper.</div>
+        <div class="registration-card" style="background:#f8fafc;margin-top:18px;">
+    <h3><i class="fa-solid fa-file-pdf"></i> Upload Science Question Paper</h3>
+
+    <p class="section-description">
+        Upload one PDF containing all 40 questions, four options and the correct answer for the selected grade.
+    </p>
+
+    <label class="form-label" for="sciencePdfFile">
+        Select Question Paper PDF
+    </label>
+
+    <input
+        type="file"
+        id="sciencePdfFile"
+        class="form-control"
+        accept=".pdf,application/pdf"
+    >
+
+    <button
+        type="button"
+        class="action-btn primary-btn"
+        id="uploadSciencePdfBtn"
+        onclick="uploadScienceQuestionPDF()"
+    >
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        Upload and Extract Questions
+    </button>
+
+    <div id="sciencePdfMessage" class="message"></div>
+</div>
         <div id="scienceQuestionEditor"></div>
         <div class="toolbar">
           <button type="button" class="action-btn verify-btn" id="saveSciencePaperBtn" onclick="saveSciencePaper()" disabled><i class="fa-solid fa-floppy-disk"></i> Save Question Paper</button>
@@ -352,6 +382,91 @@ async function loadDrawingTopics(){
   }catch(error){setMessage("drawingTopicMessage",error.message||"Unable to connect to the server.");}
 }
 
+
+async function uploadScienceQuestionPDF() {
+
+    const grade = scienceGradeSelect.value;
+    const fileInput = document.getElementById("sciencePdfFile");
+    const message = document.getElementById("sciencePdfMessage");
+    const button = document.getElementById("uploadSciencePdfBtn");
+
+    if (!grade) {
+        message.textContent = "Please select a grade first.";
+        message.className = "message error";
+        return;
+    }
+
+    if (!fileInput.files.length) {
+        message.textContent = "Please select a PDF file.";
+        message.className = "message error";
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        message.textContent = "Only PDF files are allowed.";
+        message.className = "message error";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("paper", file);
+
+    button.disabled = true;
+    button.textContent = "Extracting Questions...";
+    message.textContent = "Uploading and extracting your 40 questions...";
+    message.className = "message";
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/founder/science-questions/" +
+            encodeURIComponent(grade) + "/upload-pdf",
+            {
+                method: "POST",
+                headers: authHeaders(),
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "PDF extraction failed.");
+        }
+
+        renderScienceEditor(data.questions);
+
+        message.textContent =
+            "Successfully extracted " + data.totalQuestions +
+            " questions. Please review them before saving.";
+
+        message.className = "message success";
+
+        document.getElementById("sciencePaperStatus").textContent =
+            grade + " – 40 questions extracted. Review before saving.";
+
+        document.getElementById("saveSciencePaperBtn").disabled = false;
+document.getElementById("publishSciencePaperBtn").disabled = true;
+document.getElementById("deleteSciencePaperBtn").disabled = !currentSciencePaperExists;
+
+currentSciencePaperPublished = false;
+
+    } catch (error) {
+
+        message.textContent = error.message || "Unable to upload PDF.";
+        message.className = "message error";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-cloud-arrow-up"></i> Upload and Extract Questions';
+    }
+}
+
+
 /* SCIENCE QUESTION PAPER MANAGEMENT */
 const scienceGradeSelect=document.getElementById("scienceGradeSelect");
 scienceGradeSelect.addEventListener("change",loadSciencePaper);
@@ -383,6 +498,9 @@ function renderScienceEditor(questions){
     card.appendChild(correct);editor.appendChild(card);
   });
 }
+
+
+
 function collectScienceQuestions(){
   return Array.from(document.querySelectorAll("#scienceQuestionEditor .question-card")).map(card=>{
     const selected=card.querySelector('input[type="radio"]:checked');
@@ -457,6 +575,9 @@ if (missingQuestions.length > 0) {
     setMessage("scienceQuestionMessage",data.message||"Science question paper saved successfully.",true);
   }catch(error){setMessage("scienceQuestionMessage",error.message||"Server connection failed.");}
 }
+
+
+
 async function publishSciencePaper(){
   const grade=scienceGradeSelect.value;if(!grade){setMessage("scienceQuestionMessage","Please select a grade.");return;}
   if(!currentSciencePaperExists){setMessage("scienceQuestionMessage","Save the 40-question paper before publishing.");return;}
