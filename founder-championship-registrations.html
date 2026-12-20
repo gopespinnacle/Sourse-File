@@ -10,7 +10,7 @@
 :root{--navy:#211f3a;--blue:#2c5788;--bright:#206dac;--pale:#eef4fb;--text:#263247;--muted:#6b7280;--line:#e3e8f0;--green:#15803d;--red:#dc2626}
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
-.main-content{padding:28px;max-width:1600px;margin:0 auto}
+.main-content{padding:28px;width:100%;max-width:none;margin:0}
 .page-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .page-header h1{margin:0;color:var(--navy);font-size:26px}
 .page-header p{margin:7px 0 0;color:var(--muted)}
@@ -62,7 +62,6 @@ body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
 </style>
 </head>
 <body class="dashboard-page">
-<div id="sidebar-container"></div>
 <main class="main-content">
   <header class="page-header">
     <div>
@@ -450,7 +449,6 @@ async function deleteSciencePaper(){
   }catch(error){setMessage("scienceQuestionMessage",error.message||"Server connection failed.");}
 }
 
-fetch("sidebar.html").then(r=>r.text()).then(html=>{document.getElementById("sidebar-container").innerHTML=html;}).catch(()=>{});
 loadChampionshipRegistrations();
 loadDrawingTopics();
 </script>
