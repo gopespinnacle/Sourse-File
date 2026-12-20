@@ -272,6 +272,9 @@ function showSubPanel(group,name,button){
   if (group === "permission" && name === "science") {
     loadSciencePermissions();
 }
+if (group === "result" && name === "drawing") {
+    loadDrawingResults();
+}
 }
 function setMessage(id,text,ok=false){
   const el=document.getElementById(id);if(!el)return;
@@ -535,6 +538,100 @@ async function loadSciencePermissions() {
     } catch (error) {
         container.textContent =
             error.message || "Unable to connect to the server.";
+    }
+}
+
+
+
+async function loadDrawingResults() {
+    const container = document.getElementById("result-drawing");
+
+    container.innerHTML =
+        '<div class="empty-state">Loading Drawing submissions...</div>';
+
+    try {
+        const response = await fetch(
+            API_BASE + "/founder/drawing-submissions",
+            { headers: authHeaders() }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load Drawing submissions."
+            );
+        }
+
+        const submissions = data.submissions || [];
+
+        container.innerHTML = "";
+
+        if (!submissions.length) {
+            container.innerHTML =
+                '<div class="empty-state">No Drawing artworks have been submitted yet.</div>';
+            return;
+        }
+
+        submissions.forEach(submission => {
+            const card = document.createElement("div");
+            card.className = "registration-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = submission.studentName || "Participant";
+            card.appendChild(heading);
+
+            const details = document.createElement("div");
+            details.className = "data-grid";
+
+            const items = [
+                ["Participant ID", submission.participantId],
+                ["Grade", submission.grade],
+                ["Art Style", submission.artStyle],
+                ["Topic", submission.topicTitle],
+                ["Submitted At", submission.submittedAt
+                    ? new Date(submission.submittedAt).toLocaleString()
+                    : "-"],
+                ["Status", submission.submissionStatus]
+            ];
+
+            items.forEach(([label, value]) => {
+                const item = document.createElement("div");
+                item.className = "info-item";
+
+                const strong = document.createElement("strong");
+                strong.textContent = label;
+
+                item.appendChild(strong);
+                item.appendChild(
+                    document.createTextNode(value || "-")
+                );
+
+                details.appendChild(item);
+            });
+
+            card.appendChild(details);
+
+            if (submission.artworkUrl) {
+                const link = document.createElement("a");
+                link.href = submission.artworkUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.className = "proof-btn";
+                link.style.marginTop = "14px";
+                link.textContent = "View Submitted Artwork";
+
+                card.appendChild(link);
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.innerHTML =
+            '<div class="empty-state">' +
+            escapeHtml(error.message || "Unable to load Drawing results.") +
+            '</div>';
     }
 }
 
