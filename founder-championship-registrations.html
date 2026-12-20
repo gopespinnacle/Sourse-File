@@ -300,6 +300,13 @@ function renderStudentLog(targetId,countId,competition){
     const details=[["Participant ID",reg.participantId],["Grade",reg.grade],["Parent Name",reg.parentName],["Parent Phone",reg.parentPhone],["Parent Email",reg.parentEmail],["School",reg.schoolName],["Category",comp.category],["Payment Status",reg.payment?.status],["Registration Status",reg.registrationStatus]];
     details.forEach(([label,value])=>{const item=document.createElement("div");item.className="info-item";const strong=document.createElement("strong");strong.textContent=label;item.appendChild(strong);item.appendChild(document.createTextNode(value||"-"));grid.appendChild(item);});
     card.appendChild(grid);
+
+    const deleteBtn = document.createElement("button");
+deleteBtn.type = "button";
+deleteBtn.className = "action-btn reject-btn";
+deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete Participant';
+deleteBtn.onclick = () => deleteChampionshipParticipant(reg._id);
+card.appendChild(deleteBtn);
     if(reg.payment?.paymentProofUrl){const a=document.createElement("a");a.href=reg.payment.paymentProofUrl;a.target="_blank";a.rel="noopener noreferrer";a.className="proof-btn";a.style.marginTop="14px";a.textContent="View Payment Proof";card.appendChild(a);}
     if(reg.payment?.status==="Pending"&&reg.registrationStatus==="Payment Pending"){
       const actions=document.createElement("div");actions.className="toolbar";
