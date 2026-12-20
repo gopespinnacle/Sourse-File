@@ -142,8 +142,32 @@ body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
       <div class="notice"><strong>Drawing Test Permissions:</strong> This section is ready in the new layout. The uploaded page does not currently contain a Drawing permission API, so access controls cannot be safely connected yet.</div>
     </div>
     <div class="panel" id="permission-science">
-      <div class="notice"><strong>Science Test Permissions:</strong> Science test access is currently controlled by the participant's confirmed registration, verified payment and published paper. A separate Founder permission API is not present in the current page/backend code supplied.</div>
+  <div class="registration-card">
+    <h3>
+      <i class="fa-solid fa-flask"></i>
+      Science Test Permissions
+    </h3>
+
+    <p class="section-description">
+      Grant or revoke access for confirmed Science participants with verified payments.
+    </p>
+
+    <button
+      type="button"
+      class="action-btn verify-btn"
+      onclick="grantAllSciencePermissions()"
+    >
+      <i class="fa-solid fa-unlock"></i>
+      Grant Test Access to All
+    </button>
+
+    <div id="sciencePermissionList">
+      Loading Science participants...
     </div>
+
+    <div id="sciencePermissionMessage" class="message"></div>
+  </div>
+</div>
   </section>
 
   <!-- TOPICS AND QUESTIONS -->
@@ -245,6 +269,9 @@ function showSubPanel(group,name,button){
   if(group==="topic"&&name==="science"&&!document.getElementById("scienceGradeSelect").value){
     document.getElementById("sciencePaperStatus").textContent="Select a grade to manage its question paper.";
   }
+  if (group === "permission" && name === "science") {
+    loadSciencePermissions();
+}
 }
 function setMessage(id,text,ok=false){
   const el=document.getElementById(id);if(!el)return;
@@ -349,6 +376,168 @@ async function loadAbacusPermissions(){
     });
   }catch(error){container.textContent=error.message||"Unable to connect to the server.";}
 }
+
+
+async function updateSciencePermission(registrationId, enabled) {
+    if (!confirm("Are you sure you want to " +
+        (enabled ? "grant" : "revoke") +
+        " Science test access?")) return;
+
+    try {
+        const response = await fetch(
+            API_BASE + "/founder/registrations/" +
+            encodeURIComponent(registrationId) +
+            "/science-permission",
+            {
+                method: "PUT",
+                headers: authHeaders(true),
+                body: JSON.stringify({ enabled })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to update permission.");
+        }
+
+        setMessage(
+            "sciencePermissionMessage",
+            data.message || "Permission updated.",
+            true
+        );
+
+        await loadSciencePermissions();
+
+    } catch (error) {
+        setMessage(
+            "sciencePermissionMessage",
+            error.message || "Server connection failed."
+        );
+    }
+}
+
+
+async function grantAllSciencePermissions() {
+    if (!confirm(
+        "Grant Science test access to ALL confirmed participants with verified payments?"
+    )) return;
+
+    try {
+        const response = await fetch(
+            API_BASE + "/founder/registrations/grant-all-science-permissions",
+            {
+                method: "PUT",
+                headers: authHeaders(true),
+                body: JSON.stringify({})
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to grant access.");
+        }
+
+        setMessage(
+            "sciencePermissionMessage",
+            (data.message || "Access granted.") +
+            " Updated participants: " + (data.modifiedCount ?? 0),
+            true
+        );
+
+        await loadSciencePermissions();
+
+    } catch (error) {
+        setMessage(
+            "sciencePermissionMessage",
+            error.message || "Server connection failed."
+        );
+    }
+}
+
+
+async function loadSciencePermissions() {
+    const container = document.getElementById("sciencePermissionList");
+
+    try {
+        const response = await fetch(
+            API_BASE + "/founder/registrations",
+            { headers: authHeaders() }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load Science participants.");
+        }
+
+        const eligible = (data.registrations || []).filter(reg =>
+            reg.registrationStatus === "Confirmed" &&
+            reg.payment?.status === "Verified" &&
+            (reg.competitions || []).some(
+                comp => comp.competition === "Science"
+            )
+        );
+
+        container.innerHTML = "";
+
+        if (!eligible.length) {
+            container.innerHTML =
+                '<div class="empty-state">No confirmed Science participants found.</div>';
+            return;
+        }
+
+        eligible.forEach(reg => {
+            const card = document.createElement("div");
+            card.className = "registration-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = reg.studentName || "Unnamed Participant";
+            card.appendChild(heading);
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Participant ID: " + (reg.participantId || "-") +
+                " | Grade: " + (reg.grade || "-");
+            card.appendChild(details);
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent = reg.scienceTestPermission
+                ? "Test Access: Granted"
+                : "Test Access: Not Granted";
+
+            status.style.color = reg.scienceTestPermission
+                ? "#15803d"
+                : "#dc2626";
+
+            card.appendChild(status);
+
+            const button = document.createElement("button");
+            button.className = "action-btn " +
+                (reg.scienceTestPermission ? "reject-btn" : "verify-btn");
+
+            button.textContent = reg.scienceTestPermission
+                ? "Revoke Access"
+                : "Grant Access";
+
+            button.onclick = () =>
+                updateSciencePermission(
+                    reg._id,
+                    !reg.scienceTestPermission
+                );
+
+            card.appendChild(button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent =
+            error.message || "Unable to connect to the server.";
+    }
+}
+
 const drawingArtStyles={5:"Warli Art",6:"Madhubani Art",7:"Kalamkari Art",8:"Surrealism Art"};
 async function saveDrawingTopic(gradeNumber){
   const topicTitle=document.getElementById("drawingTopicGrade"+gradeNumber).value.trim();
