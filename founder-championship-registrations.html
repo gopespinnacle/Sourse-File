@@ -412,9 +412,42 @@ async function loadSciencePaper(){
 async function saveSciencePaper(){
   const grade=scienceGradeSelect.value;if(!grade){setMessage("scienceQuestionMessage","Please select a grade.");return;}
   const questions=collectScienceQuestions();
-  if(questions.length!==40||questions.some(q=>!q.questionText||!q.options.A||!q.options.B||!q.options.C||!q.options.D||!q.correctOption)){
-    setMessage("scienceQuestionMessage","Complete all 40 questions, all four options and the correct answer for each question.");return;
-  }
+  const missingQuestions = [];
+
+questions.forEach((q, index) => {
+    const missing = [];
+
+    if (!q.questionText) missing.push("Question");
+    if (!q.options.A) missing.push("Option A");
+    if (!q.options.B) missing.push("Option B");
+    if (!q.options.C) missing.push("Option C");
+    if (!q.options.D) missing.push("Option D");
+    if (!q.correctOption) missing.push("Correct Answer");
+
+    if (missing.length > 0) {
+        missingQuestions.push(
+            "Question " + (index + 1) + ": " + missing.join(", ")
+        );
+    }
+});
+
+if (questions.length !== 40) {
+    missingQuestions.push(
+        "Expected 40 questions, found " + questions.length
+    );
+}
+
+if (missingQuestions.length > 0) {
+    setMessage(
+        "scienceQuestionMessage",
+        "Please complete the following:\n" +
+        missingQuestions.join("\n")
+    );
+    return;
+}
+ 
+ 
+ 
   try{
     const response=await fetch(API_BASE+"/founder/science-questions/"+encodeURIComponent(grade),{method:"PUT",headers:authHeaders(true),body:JSON.stringify({questions})});
     const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Unable to save Science paper.");
