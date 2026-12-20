@@ -929,47 +929,59 @@ registeredCompetitions.forEach(item => {
             });
 
     
-    } else if (competitionName === "science intellectual hunt") {
+    
+} else if (
+    competitionName === "science" ||
+    competitionName === "science intellectual hunt"
+) {
 
-        activityCard.innerHTML = `
-            <h2>
-                <i class="fa-solid fa-flask"></i>
-                Science Intellectual Hunt
-            </h2>
+    activityCard.id = "scienceTestSection";
 
-            <p><strong>Category:</strong> ${item.category || "-"}</p>
+    activityCard.innerHTML = `
+        <h2>
+            <i class="fa-solid fa-flask"></i>
+            Science Intellectual Hunt
+        </h2>
 
-            <p><strong>Competition Duration:</strong> 2 Hours</p>
+        <p id="scienceGradeDescription"></p>
 
-            <p>
-                Get ready to test your scientific knowledge,
-                logical thinking and problem-solving skills.
-            </p>
+        <p><strong>Test Duration:</strong> 30 Minutes</p>
 
-            <button
-                type="button"
-                id="startScienceButton"
-                style="
-                    width:100%;
-                    margin-top:20px;
-                    padding:16px;
-                    border:1px solid #f4dfaa;
-                    border-radius:10px;
-                    background:linear-gradient(110deg,#d5ad55,#f3dda0);
-                    color:#10204c;
-                    font-size:17px;
-                    font-weight:bold;
-                    cursor:pointer;
-                ">
-                <i class="fa-solid fa-flask"></i>
-                Enter Science Competition
-            </button>
-        `;
+        <p><strong>Total Questions:</strong> 40</p>
 
-        activityCard.querySelector("#startScienceButton")
-            .addEventListener("click", () => {
-                window.location.href = "science-test.html";
-            });
+        <p>
+            Get ready to test your scientific knowledge,
+            logical thinking and problem-solving skills.
+        </p>
+
+        <button
+            type="button"
+            id="startScienceButton"
+            style="
+                width:100%;
+                padding:16px;
+                border:1px solid #f4dfaa;
+                border-radius:10px;
+                background:linear-gradient(110deg,#d5ad55,#f3dda0);
+                color:#10204c;
+                font-size:17px;
+                font-weight:bold;
+                cursor:pointer;
+            ">
+            <i class="fa-solid fa-flask"></i>
+            Enter Science Test
+        </button>
+    `;
+
+    activityCard.querySelector("#scienceGradeDescription").textContent =
+        "Get ready for your Grade " + (item.category || participant.grade || "-") +
+        " Science Intellectual Hunt.";
+
+    activityCard.querySelector("#startScienceButton")
+        .addEventListener("click", () => {
+            window.location.href = "science-test.html";
+        });
+
 
     } else {
         return;
