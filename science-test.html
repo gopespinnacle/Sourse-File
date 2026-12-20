@@ -1,147 +1,1097 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Science Intellectual Hunt | Pinnacle Star Championship 2026</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
-:root{--navy:#101d49;--blue:#1c3970;--gold:#c9a34c;--pale:#f3f5fb;--ink:#17264b;--muted:#65718a;--line:#e2e7f0}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef1fa,#f8f6ef);font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(110deg,#0b153b,#19386d,#0b153b);border-bottom:3px solid var(--gold);color:#f6e3ad;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
-header h1{font:700 clamp(19px,3vw,27px) Georgia,serif;margin:0}header a{color:white;text-decoration:none;font-weight:700}
-main{max-width:1000px;margin:28px auto;padding:0 16px 40px}
-.intro,.test,.result{background:white;border:1px solid #e8dfc9;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #13244e12}
-h2,h3{color:var(--navy)}.intro p{color:var(--muted);line-height:1.6}
-button{font:inherit}.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:750;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}
-.primary{background:linear-gradient(110deg,#d5ad55,#f3dda0);color:#10204c;border:1px solid #e8d49e}.secondary{background:#e9edf5;color:var(--navy)}.submit{background:var(--navy);color:white}
-.test-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
-.timer{background:#fff5df;border:1px solid #e8cc83;color:#6e4b00;border-radius:10px;padding:10px 16px;font-weight:800;font-variant-numeric:tabular-nums}.timer.warn{background:#fff0f0;color:#b42332;border-color:#efb2b2}
-.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:18px 0 8px}.track{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#1c3970,#c9a34c)}
-.qbox{background:#fbfcff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-top:18px}.qtitle{margin:0 0 12px}.qtext{font-size:18px;line-height:1.65;font-weight:650;white-space:pre-wrap;margin:0 0 18px}
-.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #dce3ef;border-radius:10px;background:white;cursor:pointer}.option.selected{border:2px solid var(--blue);background:#eef4fc;padding:13px}.option input{margin-top:4px;accent-color:var(--blue)}.letter{font-weight:800;color:var(--navy);min-width:20px}
-.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.map{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}.dot{width:36px;height:36px;border:1px solid #d5dce8;border-radius:8px;background:white;font-weight:700;cursor:pointer}.dot.answered{background:#e8f5ed;border-color:#8bc6a0;color:#166534}.dot.current{outline:2px solid var(--blue);outline-offset:2px}
-.note{font-size:12px;color:var(--muted)}.message{display:none;padding:12px;border-radius:8px;margin-top:14px;line-height:1.5}.message.error{display:block;background:#fff0f0;color:#a51e1e}.message.info{display:block;background:#eef5ff;color:#214b7c}
-.result{text-align:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:14px}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
-.hidden{display:none!important}@media(max-width:600px){header{padding:15px}main{margin:15px auto}.intro,.test,.result{padding:16px}.qbox{padding:14px}.qtext{font-size:16px}.stats{grid-template-columns:1fr 1fr}.dot{width:32px;height:32px}}
+:root {
+    --olive-dark:#242500;
+    --olive:#414200;
+    --gold:#c99a12;
+    --gold-light:#f5d55e;
+    --cream:#fff7df;
+    --cream-dark:#f3e5b7;
+    --text:#292600;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:radial-gradient(circle at top,#575300,#262700 65%);
+    color:var(--text);
+    min-height:100vh;
+}
+
+.top-header {
+    width:100%;
+    min-height:78px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 5%;
+    background:linear-gradient(90deg,#252600,#414100,#252600);
+    border-bottom:2px solid #d9ad24;
+}
+
+.academy-brand img {
+    width:250px;
+    height:90px;
+    object-fit:contain;
+}
+
+.header-title img {
+    width:350px;
+    height:75px;
+    object-fit:contain;
+}
+
+.page-container {
+    max-width:1500px;
+    margin:auto;
+    padding:35px 4%;
+}
+
+.main-grid {
+    display:grid;
+    grid-template-columns:1fr 1.1fr;
+    gap:35px;
+    align-items:center;
+}
+
+.welcome-panel {
+    text-align:center;
+    color:#f9e8a3;
+    padding:30px 20px;
+}
+
+.crown {
+    font-size:75px;
+    color:#f2c43b;
+    margin-bottom:10px;
+    text-shadow:0 0 20px #d6a52b;
+}
+
+.welcome-script {
+    font-family:Georgia,serif;
+    font-style:italic;
+    font-size:43px;
+    margin:0 0 10px;
+    color:#fff2bd;
+}
+
+.championship-title-image {
+    display:flex;
+    justify-content:center;
+    margin:15px auto;
+}
+
+.championship-title-image img {
+    width:750px;
+    max-width:100%;
+    height:180px;
+    object-fit:contain;
+}
+
+.gold-divider {
+    color:#e4bd40;
+    margin:18px 0;
+    letter-spacing:8px;
+    font-size:24px;
+}
+
+.science-ribbon {
+    margin:20px auto 10px;
+    max-width:540px;
+    background:linear-gradient(180deg,#ffdf6b,#c9900b,#e4b839);
+    color:#302600;
+    padding:15px;
+    font-family:Georgia,serif;
+    font-size:35px;
+    font-weight:bold;
+    border:2px solid #ffe38a;
+    box-shadow:0 8px 20px rgba(0,0,0,.3);
+    border-radius:12px;
+}
+
+.grade-badge {
+    display:inline-block;
+    margin-top:12px;
+    padding:12px 35px;
+    border:3px solid #d8a91d;
+    border-radius:35px;
+    color:#ffe9a4;
+    font-family:Georgia,serif;
+    font-size:30px;
+    font-weight:bold;
+    background:rgba(0,0,0,.25);
+}
+
+.science-illustration {
+    margin:25px auto 0;
+    font-size:170px;
+    color:#e8b82e;
+    filter:drop-shadow(0 10px 12px rgba(0,0,0,.4));
+}
+
+.info-card {
+    background:linear-gradient(135deg,#fff9e7,#f5e3ad,#fff6d8);
+    border:3px solid #d6a624;
+    border-radius:30px;
+    padding:35px;
+    box-shadow:0 15px 45px rgba(0,0,0,.35),
+               inset 0 0 0 5px rgba(255,255,255,.3);
+}
+
+.info-heading {
+    text-align:center;
+    margin:-5px auto 30px;
+}
+
+.info-heading h2 {
+    display:inline-block;
+    background:linear-gradient(180deg,#5a5800,#323300);
+    color:#fff3c7;
+    padding:13px 45px;
+    border-radius:50px;
+    border:2px solid #d4a51d;
+    font-family:Georgia,serif;
+    font-size:30px;
+    margin:0;
+}
+
+.metrics {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    border-bottom:1px solid #d8bc65;
+    padding-bottom:25px;
+    margin-bottom:25px;
+}
+
+.metric {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+}
+
+.metric:first-child {
+    border-right:1px solid #cda849;
+}
+
+.metric-icon {
+    font-size:48px;
+    color:#a17b12;
+}
+
+.metric-number {
+    font-size:55px;
+    font-weight:bold;
+    color:#353400;
+}
+
+.metric-label {
+    font-size:20px;
+}
+
+.detail-row {
+    display:grid;
+    grid-template-columns:60px 1fr 1fr;
+    align-items:center;
+    gap:15px;
+    padding:18px 8px;
+    border-bottom:1px solid #d8bc65;
+}
+
+.detail-icon {
+    font-size:30px;
+    color:#a17b12;
+    text-align:center;
+}
+
+.detail-label,.detail-value {
+    font-size:18px;
+}
+
+.detail-value {
+    font-weight:bold;
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.participant-id {
+    background:#f0d17b;
+    border-radius:12px;
+    padding:12px;
+}
+
+.start-area {
+    text-align:center;
+    margin-top:30px;
+}
+
+.start-button {
+    width:100%;
+    max-width:530px;
+    padding:22px 25px;
+    border:3px solid #b7860a;
+    border-radius:70px;
+    background:linear-gradient(180deg,#ffdf65,#dca316,#b98106);
+    color:#302500;
+    font-family:Georgia,serif;
+    font-size:32px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 8px 15px rgba(0,0,0,.25);
+}
+
+.start-button:disabled {
+    background:linear-gradient(180deg,#c8c3a8,#99947c);
+    border-color:#817c65;
+    color:#514e40;
+    cursor:not-allowed;
+    box-shadow:none;
+}
+
+.start-note {
+    color:#655000;
+    font-size:14px;
+    margin-top:15px;
+}
+
+.loading-text {
+    color:#6b5200;
+    text-align:center;
+    margin-top:15px;
+}
+
+.error-message {
+    background:#fde8e8;
+    color:#8b2020;
+    padding:12px;
+    border-radius:10px;
+    margin-top:15px;
+    text-align:center;
+}
+
+.question-card {
+    max-width:1100px;
+    margin:auto;
+    background:var(--cream);
+    border:4px solid #d6a624;
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 15px 40px rgba(0,0,0,.3);
+}
+
+.test-top {
+    background:var(--olive);
+    color:#fff3c7;
+    padding:16px;
+    border-radius:40px;
+    text-align:center;
+    font-family:Georgia,serif;
+    font-size:23px;
+    font-weight:bold;
+}
+
+.test-status {
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:25px 0;
+}
+
+.status-pill {
+    background:var(--cream-dark);
+    padding:13px 20px;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+.timer-pill {
+    background:var(--olive);
+    color:#ffdf65;
+    font-size:23px;
+}
+
+.question-text {
+    font-size:25px;
+    font-weight:bold;
+    line-height:1.6;
+    margin:25px 0;
+    color:#353400;
+}
+
+.option-label {
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:16px;
+    margin:12px 0;
+    background:#fffdf4;
+    border:2px solid #d8bc65;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.option-label:has(input:checked) {
+    background:#f5e3ad;
+    border-color:#a17b12;
+}
+
+.option-label input {
+    width:20px;
+    height:20px;
+    accent-color:#786000;
+}
+
+.question-navigation {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:25px 0;
+}
+
+.question-number {
+    width:42px;
+    height:42px;
+    border:1px solid #b99a43;
+    background:#fffdf4;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.question-number.answered {
+    background:#d9bd64;
+}
+
+.question-number.current {
+    background:var(--olive);
+    color:white;
+    border:2px solid #d6a624;
+}
+
+.question-actions {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.action-button {
+    border:0;
+    border-radius:30px;
+    padding:14px 25px;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(#ffdf65,#dca316);
+    color:#302500;
+}
+
+.action-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.submit-button {
+    background:linear-gradient(#5a5800,#323300);
+    color:#fff3c7;
+    border:2px solid #d4a51d;
+}
+
+.result-card {
+    max-width:800px;
+    margin:30px auto;
+    background:var(--cream);
+    border:4px solid #d6a624;
+    border-radius:25px;
+    padding:40px;
+    text-align:center;
+}
+
+.result-card i {
+    font-size:65px;
+    color:#c99a12;
+}
+
+@media(max-width:900px) {
+    .main-grid { grid-template-columns:1fr; gap:10px; }
+    .welcome-panel { padding:15px 10px; }
+    .crown { font-size:55px; }
+    .welcome-script { font-size:30px; }
+    .science-ribbon { font-size:29px; }
+    .grade-badge { font-size:24px; }
+    .science-illustration { font-size:120px; }
+    .info-card { padding:25px 18px; }
+    .metric-number { font-size:42px; }
+}
+
+@media(max-width:600px) {
+    .top-header { min-height:65px; padding:8px 4%; }
+    .academy-brand img { width:180px; height:65px; }
+    .header-title { display:none; }
+    .page-container { padding:15px 12px 30px; }
+    .welcome-script { font-size:26px; }
+    .science-ribbon { font-size:24px; }
+    .grade-badge { font-size:21px; }
+    .info-card { padding:20px 13px; border-radius:22px; }
+    .info-heading h2 { font-size:22px; padding:11px 20px; }
+    .metric { gap:8px; }
+    .metric-icon { font-size:28px; }
+    .metric-number { font-size:34px; }
+    .metric-label { font-size:14px; }
+    .detail-row { grid-template-columns:35px 1fr; gap:8px; }
+    .detail-value { grid-column:2; text-align:left; font-size:16px; }
+    .start-button { font-size:24px; padding:18px 12px; }
+    .question-card { padding:18px 12px; }
+    .question-text { font-size:20px; }
+    .option-label { font-size:16px; }
+    .test-top { font-size:17px; }
+}
 </style>
 </head>
+
 <body>
-<header><h1><i class="fa-solid fa-flask"></i> Science Intellectual Hunt</h1><a href="championship-dashboard.html"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></header>
-<main>
-<section class="intro" id="intro">
-<h2>Welcome to the Science Competition</h2>
-<p id="gradeText">Your registered grade will appear here.</p>
-<p><strong>Duration:</strong> 30 Minutes &nbsp; | &nbsp; <strong>Total Questions:</strong> 40</p>
-<p>Read each question carefully. Select one answer and use the question numbers to move between questions. You can change answers before submitting. The test submits automatically when time expires.</p>
-<div id="startMessage" class="message"></div>
-<button class="btn primary" id="startBtn" onclick="startTest()"><i class="fa-solid fa-play"></i> Start Science Test</button>
-</section>
-<section class="test hidden" id="test">
-<div class="test-head"><h2><i class="fa-solid fa-book-open"></i> Science Question Paper</h2><div class="timer" id="timer">30:00</div></div>
-<div class="meta"><span id="counter">Question 1 of 40</span><span id="answered">0 of 40 answered</span></div>
-<div class="track"><div class="fill" id="progress"></div></div>
-<div class="qbox"><h3 class="qtitle" id="qtitle">Question 1</h3><p class="qtext" id="qtext"></p><div class="options" id="options"></div></div>
-<div class="actions"><button class="btn secondary" id="prev" onclick="move(-1)"> <i class="fa-solid fa-chevron-left"></i> Previous</button><button class="btn primary" id="next" onclick="move(1)">Next <i class="fa-solid fa-chevron-right"></i></button><button class="btn submit" id="submit" onclick="confirmSubmit()">Submit Test</button></div>
-<div class="map" id="map"></div><p class="note">Green question numbers have a saved answer. Select any number to revisit that question.</p>
-<div id="testMessage" class="message"></div>
-</section>
-<section class="result hidden" id="result">
-<div style="font-size:40px;color:#c9a34c"><i class="fa-solid fa-award"></i></div><h2>Science Test Submitted</h2><p id="resultMessage">Your attempt has been recorded.</p>
-<div class="stats">
-<div class="stat"><strong id="score">—</strong><span>Score</span></div>
-<div class="stat"><strong id="correct">—</strong><span>Correct</span></div>
-<div class="stat"><strong id="incorrect">—</strong><span>Incorrect</span></div>
-<div class="stat"><strong id="unanswered">—</strong><span>Unanswered</span></div>
-<div class="stat"><strong>40</strong><span>Total Questions</span></div>
-<div class="stat"><strong id="duration">—</strong><span>Time Used</span></div>
-</div><a class="btn primary" href="championship-dashboard.html">Return to Dashboard</a>
-</section>
+
+<header class="top-header">
+    <div class="academy-brand">
+        <img src="images/logo.png" alt="Gopes Pinnacle Academy">
+    </div>
+
+    <div class="header-title">
+        <img src="images/heading%202.png"
+             alt="Pinnacle Star Championship 2026">
+    </div>
+</header>
+
+<main class="page-container" id="pageContainer">
+
+    <div class="main-grid">
+
+        <section class="welcome-panel">
+
+            <div class="crown">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+
+            <p class="welcome-script">Welcome to</p>
+
+            <div class="championship-title-image">
+                <img src="images/heading%202.png"
+                     alt="Pinnacle Star Championship 2026">
+            </div>
+
+            <div class="gold-divider">
+                ───── ✦ ★ ✦ ─────
+            </div>
+
+            <div class="science-ribbon">
+                Science Intellectual Hunt
+            </div>
+
+            <div class="grade-badge" id="scienceGradeBadge">
+                Loading...
+            </div>
+
+            <div class="science-illustration">
+                <i class="fa-solid fa-flask"></i>
+            </div>
+
+        </section>
+
+        <section class="info-card">
+
+            <div class="info-heading">
+                <h2>Test Information</h2>
+            </div>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <i class="fa-solid fa-list-ol metric-icon"></i>
+                    <div>
+                        <div class="metric-number">40</div>
+                        <div class="metric-label">Questions</div>
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <i class="fa-solid fa-stopwatch metric-icon"></i>
+                    <div>
+                        <div class="metric-number">30</div>
+                        <div class="metric-label">Minutes</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="details-list">
+
+                <div class="detail-row">
+                    <i class="fa-solid fa-user detail-icon"></i>
+                    <div class="detail-label">Participant ID</div>
+                    <div class="detail-value participant-id"
+                         id="participantId">Loading...</div>
+                </div>
+
+                <div class="detail-row">
+                    <i class="fa-solid fa-graduation-cap detail-icon"></i>
+                    <div class="detail-label">Competition</div>
+                    <div class="detail-value">Science</div>
+                </div>
+
+                <div class="detail-row">
+                    <i class="fa-solid fa-layer-group detail-icon"></i>
+                    <div class="detail-label">Registered Grade</div>
+                    <div class="detail-value" id="scienceGradeValue">
+                        Loading...
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="start-area">
+                <button class="start-button" id="startButton" disabled>
+                    <i class="fa-solid fa-play"></i>
+                    Start Test
+                </button>
+
+                <div class="start-note">
+                    Make sure you are ready before starting.
+                    The timer will begin once the test starts.
+                </div>
+            </div>
+
+            <div id="loadingMessage" class="loading-text"></div>
+
+        </section>
+
+    </div>
+
 </main>
+
 <script>
-const API="https://academy-backend-eatl.onrender.com/api/championship";
-const TOTAL=40, LIMIT=1800;
-let attemptId=null, questions=[], answers={}, index=0, seconds=LIMIT, clock=null, busy=false, finished=false;
+const API_BASE = "https://academy-backend-eatl.onrender.com";
 
-function token(){return localStorage.getItem("token")||localStorage.getItem("participantToken")}
-function headers(json=false){const h={Authorization:"Bearer "+token()};if(json)h["Content-Type"]="application/json";return h}
-function message(id,text,type="info"){const el=document.getElementById(id);el.textContent=text;el.className="message "+type}
-function clearMessage(id){const el=document.getElementById(id);el.textContent="";el.className="message"}
-async function responseData(response){const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("Unexpected server response. Confirm that the latest Science backend is deployed.")}if(!response.ok||!data.success)throw new Error(data.message||"Request failed.");return data}
+let scienceAttemptId = null;
+let scienceQuestions = [];
+let scienceAnswers = {};
+let scienceRemainingSeconds = 1800;
+let scienceTimerInterval = null;
+let scienceCurrentIndex = 0;
+let scienceTestFinished = false;
+let scienceSubmitting = false;
 
-function normalizeQuestion(q){
-  const opts=q.options||{};
-  let values=Array.isArray(opts)?opts.map(x=>typeof x==="string"?x:(x.text??x.value??x.label??"")):["A","B","C","D"].map(k=>opts[k]??"");
-  return {id:String(q.questionId||q._id||q.id||""),text:q.questionText||"",options:values.slice(0,4).map(String),saved:q.selectedOption||q.answer||""};
-}
-function extractQuestions(data){const list=data.questions||data.attempt?.questions||data.test?.questions;return Array.isArray(list)?list.map(normalizeQuestion):[]}
+const token = localStorage.getItem("token");
 
-async function startTest(){
-  const btn=document.getElementById("startBtn");if(!token()){location.href="student-login.html";return}
-  btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Preparing test...';clearMessage("startMessage");
-  try{
-    const res=await fetch(API+"/participant/science-test/start",{method:"POST",headers:headers(true),body:JSON.stringify({})});
-    const data=await responseData(res);
-    attemptId=data.attemptId||data.attempt?._id;
-    questions=extractQuestions(data);
-    seconds=Number(data.remainingSeconds??data.durationSeconds??LIMIT);
-    if(!attemptId)throw new Error("The server did not return an attempt ID.");
-    if(questions.length!==TOTAL)throw new Error("The server returned "+questions.length+" questions. A complete 40-question paper is required.");
-    (data.answers||data.attempt?.answers||[]).forEach(a=>{if(a.questionId)answers[String(a.questionId)]=a.selectedOption||""});
-    questions.forEach(q=>{if(q.id&&q.saved)answers[q.id]=q.saved});
-    document.getElementById("intro").classList.add("hidden");document.getElementById("test").classList.remove("hidden");
-    buildMap();render();startClock();
-  }catch(e){message("startMessage",e.message,"error");btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-play"></i> Start Science Test'}
+async function apiRequest(url, options = {}) {
+    const response = await fetch(API_BASE + url, {
+        ...options,
+        headers: {
+            ...(options.body ? {"Content-Type":"application/json"} : {}),
+            "Authorization":"Bearer " + token,
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
 }
-function buildMap(){const map=document.getElementById("map");map.innerHTML="";questions.forEach((q,i)=>{const b=document.createElement("button");b.className="dot";b.id="dot"+i;b.textContent=i+1;b.type="button";b.onclick=()=>{index=i;render()};map.appendChild(b)})}
-function render(){
-  const q=questions[index];if(!q)return;const selected=answers[q.id]||"";
-  document.getElementById("counter").textContent="Question "+(index+1)+" of "+TOTAL;
-  document.getElementById("qtitle").textContent="Question "+(index+1);
-  document.getElementById("qtext").textContent=q.text;
-  const list=document.getElementById("options");list.innerHTML="";
-  q.options.forEach((value,i)=>{const key=["A","B","C","D"][i];const label=document.createElement("label");label.className="option"+(selected===key?" selected":"");
-    const radio=document.createElement("input");radio.type="radio";radio.name="scienceAnswer";radio.value=key;radio.checked=selected===key;radio.onchange=()=>saveAnswer(q,key);
-    const letter=document.createElement("span");letter.className="letter";letter.textContent=key+".";
-    const text=document.createElement("span");text.textContent=value;label.append(radio,letter,text);list.appendChild(label)});
-  const count=Object.values(answers).filter(Boolean).length;
-  document.getElementById("answered").textContent=count+" of "+TOTAL+" answered";
-  document.getElementById("progress").style.width=(count/TOTAL*100)+"%";
-  document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===TOTAL-1;
-  questions.forEach((item,i)=>{const dot=document.getElementById("dot"+i);dot.classList.toggle("current",i===index);dot.classList.toggle("answered",!!answers[item.id])});
-  clearMessage("testMessage");
+
+function showMessage(message) {
+    const el = document.getElementById("loadingMessage");
+    if (el) el.textContent = message;
 }
-async function saveAnswer(q,choice){
-  if(busy||finished)return;if(!q.id){message("testMessage","Question ID is missing. Please contact the organiser.","error");return}
-  const old=answers[q.id]||"";answers[q.id]=choice;render();
-  try{
-    const res=await fetch(API+"/participant/science-test/answer",{method:"PUT",headers:headers(true),body:JSON.stringify({questionId:q.id,selectedOption:choice})});
-    const data=await responseData(res);
-    if(Number.isFinite(data.remainingSeconds)){seconds=Math.min(seconds,data.remainingSeconds);updateClock()}
-  }catch(e){if(old)answers[q.id]=old;else delete answers[q.id];render();message("testMessage",e.message||"Answer could not be saved. Try again.","error")}
+
+async function loadParticipantDetails() {
+    if (!token) {
+        window.location.href = "student-login.html";
+        return;
+    }
+
+    try {
+        const data = await apiRequest(
+            "/api/championship/participant/me"
+        );
+
+        const participant = data.participant;
+
+        const scienceCompetition = (participant.competitions || []).find(
+            item => item.competition === "Science"
+        );
+
+        if (!scienceCompetition) {
+            throw new Error(
+                "Your Science competition registration was not found."
+            );
+        }
+
+        const grade = scienceCompetition.category || participant.grade;
+
+        if (!grade) {
+            throw new Error("Your registered grade was not found.");
+        }
+
+        document.getElementById("scienceGradeBadge").textContent = grade;
+        document.getElementById("scienceGradeValue").textContent = grade;
+        document.getElementById("participantId").textContent =
+            participant.participantId || "-";
+
+        return grade;
+
+    } catch (error) {
+        console.error("Participant loading error:", error);
+        showMessage(error.message);
+        throw error;
+    }
 }
-function move(delta){const next=index+delta;if(next>=0&&next<TOTAL){index=next;render()}}
-function updateClock(){const m=Math.floor(seconds/60),s=seconds%60;const el=document.getElementById("timer");el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");el.classList.toggle("warn",seconds<=300)}
-function startClock(){updateClock();clearInterval(clock);clock=setInterval(()=>{seconds=Math.max(0,seconds-1);updateClock();if(seconds===0){clearInterval(clock);submitTest(true)}},1000)}
-function confirmSubmit(){const blank=TOTAL-Object.values(answers).filter(Boolean).length;if(confirm(blank?`You have ${blank} unanswered question(s). Submit now?`:"Are you sure you want to submit your Science test?"))submitTest(false)}
-async function submitTest(auto){
-  if(busy||finished||!attemptId)return;busy=true;document.getElementById("submit").disabled=true;
-  message("testMessage",auto?"Time is over. Submitting your test...":"Submitting your answers...");
-  try{
-    const res=await fetch(API+"/participant/science-test/submit",{method:"POST",headers:headers(true),body:JSON.stringify({})});
-    const data=await responseData(res);finished=true;clearInterval(clock);showResult(data.results||data);
-  }catch(e){busy=false;document.getElementById("submit").disabled=false;message("testMessage",e.message||"Submission failed. Please try again.","error")}
+
+async function checkScienceTestStatus() {
+    const button = document.getElementById("startButton");
+
+    button.disabled = true;
+    showMessage("Checking your Science test access...");
+
+    try {
+        // The start endpoint itself checks registration and published paper.
+        // Keep the button enabled after participant details are verified.
+        button.disabled = false;
+        showMessage("");
+
+    } catch (error) {
+        button.disabled = true;
+        showMessage(error.message);
+    }
 }
-function showResult(r){
-  document.getElementById("test").classList.add("hidden");document.getElementById("result").classList.remove("hidden");
-  const correct=r.correctCount??0,wrong=r.incorrectCount??r.wrongCount??0,blank=r.unansweredCount??0;
-  document.getElementById("score").textContent=(r.score??r.totalMarks??correct)+" / 40";
-  document.getElementById("correct").textContent=correct;document.getElementById("incorrect").textContent=wrong;document.getElementById("unanswered").textContent=blank;
-  const used=r.durationSeconds??(LIMIT-seconds),m=Math.floor(used/60),s=used%60;
-  document.getElementById("duration").textContent=m+"m "+s+"s";
+
+function normalizeQuestion(question, index) {
+    const rawOptions = question.options || {};
+    const optionOrder = question.optionOrder || ["A","B","C","D"];
+
+    let options = [];
+
+    if (Array.isArray(rawOptions)) {
+        options = rawOptions.map((item, i) => ({
+            key: String(item.key || item.option || ["A","B","C","D"][i]),
+            text: String(item.text || item.value || "")
+        }));
+    } else {
+        options = optionOrder.map(key => ({
+            key,
+            text: String(rawOptions[key] ?? "")
+        }));
+    }
+
+    return {
+        questionId: String(question.questionId || question._id || ""),
+        questionText: String(question.questionText || ""),
+        options,
+        questionNumber: index + 1
+    };
 }
-window.addEventListener("beforeunload",e=>{if(attemptId&&!finished){e.preventDefault();e.returnValue=""}});
-if(!token())location.replace("student-login.html");
+
+async function startScienceTest() {
+    if (scienceSubmitting) return;
+
+    scienceSubmitting = true;
+
+    const button = document.getElementById("startButton");
+    button.disabled = true;
+    button.textContent = "Starting Test...";
+
+    try {
+        const data = await apiRequest(
+            "/api/championship/participant/science-test/start",
+            { method:"POST" }
+        );
+
+        scienceAttemptId = data.attemptId;
+
+        if (!scienceAttemptId) {
+            throw new Error(
+                "The server did not return an attempt ID."
+            );
+        }
+
+        scienceQuestions = (data.questions || []).map(
+            normalizeQuestion
+        );
+
+        if (scienceQuestions.length !== 40) {
+            throw new Error(
+                "The server did not return all 40 Science questions. Please contact the Founder."
+            );
+        }
+
+        scienceRemainingSeconds =
+            Number(data.remainingSeconds) || 1800;
+
+        scienceAnswers = {};
+
+        (data.answers || []).forEach(answer => {
+            scienceAnswers[String(answer.questionId)] =
+                answer.selectedOption || "";
+        });
+
+        scienceCurrentIndex = 0;
+        scienceTestFinished = false;
+
+        renderScienceQuestion();
+        startScienceTimer(scienceRemainingSeconds);
+
+    } catch (error) {
+        console.error("Science test start error:", error);
+        alert(error.message);
+
+        button.innerHTML =
+            '<i class="fa-solid fa-play"></i> Start Test';
+
+        button.disabled = false;
+
+    } finally {
+        scienceSubmitting = false;
+    }
+}
+
+function renderScienceQuestion() {
+    if (scienceTestFinished) return;
+
+    const question = scienceQuestions[scienceCurrentIndex];
+
+    if (!question) return;
+
+    const selected = scienceAnswers[question.questionId] || "";
+
+    document.getElementById("pageContainer").innerHTML = `
+        <section class="question-card">
+
+            <div class="test-top">
+                <i class="fa-solid fa-flask"></i>
+                PINNACLE STAR CHAMPIONSHIP 2026
+                – SCIENCE INTELLECTUAL HUNT
+            </div>
+
+            <div class="test-status">
+                <div class="status-pill">
+                    Question ${scienceCurrentIndex + 1} / 40
+                </div>
+
+                <div class="status-pill timer-pill" id="testTimer">
+                    30:00
+                </div>
+            </div>
+
+            <div class="question-text">
+                ${escapeHTML(question.questionText)}
+            </div>
+
+            <div id="scienceOptions">
+                ${question.options.map(option => `
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="scienceAnswer"
+                            value="${escapeHTML(option.key)}"
+                            ${selected === option.key ? "checked" : ""}
+                            onchange="selectScienceAnswer('${escapeHTML(question.questionId)}', '${escapeHTML(option.key)}')"
+                        >
+                        <strong>${escapeHTML(option.key)}.</strong>
+                        <span>${escapeHTML(option.text)}</span>
+                    </label>
+                `).join("")}
+            </div>
+
+            <div class="question-navigation">
+                ${scienceQuestions.map((q, index) => `
+                    <button
+                        class="question-number
+                        ${scienceAnswers[q.questionId] ? "answered" : ""}
+                        ${index === scienceCurrentIndex ? "current" : ""}"
+                        onclick="goToScienceQuestion(${index})"
+                    >
+                        ${index + 1}
+                    </button>
+                `).join("")}
+            </div>
+
+            <div class="question-actions">
+                <button class="action-button"
+                    onclick="previousScienceQuestion()"
+                    ${scienceCurrentIndex === 0 ? "disabled" : ""}>
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Previous
+                </button>
+
+                ${
+                    scienceCurrentIndex < 39
+                    ? `<button class="action-button"
+                        onclick="nextScienceQuestion()">
+                        Next
+                        <i class="fa-solid fa-arrow-right"></i>
+                       </button>`
+                    : `<button class="action-button submit-button"
+                        onclick="confirmScienceSubmit()">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Submit Test
+                       </button>`
+                }
+            </div>
+
+            <p style="text-align:center;color:#655000;margin-top:20px;">
+                You can move between questions and change your answers
+                before submitting.
+            </p>
+
+        </section>
+    `;
+
+    updateScienceTimerDisplay();
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function selectScienceAnswer(questionId, option) {
+    scienceAnswers[questionId] = option;
+
+    // Save the answer immediately to the server.
+    saveScienceAnswer(questionId, option);
+}
+
+async function saveScienceAnswer(questionId, option) {
+    try {
+        await apiRequest(
+            "/api/championship/participant/science-test/answer",
+            {
+                method:"PUT",
+                body:JSON.stringify({
+                    attemptId:scienceAttemptId,
+                    questionId,
+                    selectedOption:option
+                })
+            }
+        );
+    } catch (error) {
+        console.error("Answer save error:", error);
+        alert("Unable to save your answer: " + error.message);
+    }
+}
+
+function goToScienceQuestion(index) {
+    if (index < 0 || index >= scienceQuestions.length) return;
+    scienceCurrentIndex = index;
+    renderScienceQuestion();
+}
+
+function nextScienceQuestion() {
+    if (scienceCurrentIndex < 39) {
+        scienceCurrentIndex++;
+        renderScienceQuestion();
+    }
+}
+
+function previousScienceQuestion() {
+    if (scienceCurrentIndex > 0) {
+        scienceCurrentIndex--;
+        renderScienceQuestion();
+    }
+}
+
+function startScienceTimer(seconds) {
+    if (scienceTimerInterval) {
+        clearInterval(scienceTimerInterval);
+    }
+
+    scienceRemainingSeconds = Math.max(0, Number(seconds) || 0);
+    updateScienceTimerDisplay();
+
+    scienceTimerInterval = setInterval(() => {
+        scienceRemainingSeconds--;
+        updateScienceTimerDisplay();
+
+        if (scienceRemainingSeconds <= 0) {
+            clearInterval(scienceTimerInterval);
+            scienceTimerInterval = null;
+            submitScienceTest(true);
+        }
+    }, 1000);
+}
+
+function updateScienceTimerDisplay() {
+    const timer = document.getElementById("testTimer");
+    if (!timer) return;
+
+    const minutes = Math.floor(scienceRemainingSeconds / 60);
+    const seconds = scienceRemainingSeconds % 60;
+
+    timer.textContent =
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
+
+    if (scienceRemainingSeconds <= 300) {
+        timer.style.background = "#8b2020";
+        timer.style.color = "#fff";
+    }
+}
+
+function confirmScienceSubmit() {
+    const answered = Object.keys(scienceAnswers).filter(
+        id => scienceAnswers[id]
+    ).length;
+
+    const unanswered = 40 - answered;
+
+    const message =
+        "You have answered " + answered + " of 40 questions.\n" +
+        "Unanswered questions: " + unanswered + ".\n\n" +
+        "Are you sure you want to submit your Science test?";
+
+    if (confirm(message)) {
+        submitScienceTest(false);
+    }
+}
+
+async function submitScienceTest(autoSubmit) {
+    if (scienceTestFinished || !scienceAttemptId) return;
+
+    scienceTestFinished = true;
+
+    if (scienceTimerInterval) {
+        clearInterval(scienceTimerInterval);
+        scienceTimerInterval = null;
+    }
+
+    document.getElementById("pageContainer").innerHTML = `
+        <div class="result-card">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <h2>Submitting Your Science Test...</h2>
+            <p>Please wait. Do not close this page.</p>
+        </div>
+    `;
+
+    try {
+        const data = await apiRequest(
+            "/api/championship/participant/science-test/submit",
+            {
+                method:"POST",
+                body:JSON.stringify({
+                    attemptId:scienceAttemptId
+                })
+            }
+        );
+
+        const results = data.results || data;
+
+        showScienceResults(results, autoSubmit);
+
+    } catch (error) {
+        console.error("Science submission error:", error);
+
+        scienceTestFinished = false;
+
+        document.getElementById("pageContainer").innerHTML = `
+            <div class="result-card">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h2>Submission could not be confirmed</h2>
+                <p>${escapeHTML(error.message)}</p>
+                <button class="action-button submit-button"
+                    onclick="submitScienceTest(${autoSubmit})">
+                    Retry Submission
+                </button>
+            </div>
+        `;
+    }
+}
+
+function showScienceResults(results, autoSubmit) {
+    const correct = Number(results.correctCount || 0);
+    const incorrect = Number(results.incorrectCount || 0);
+    const unanswered = Number(results.unansweredCount || 0);
+    const score = Number(results.score ?? correct);
+
+    document.getElementById("pageContainer").innerHTML = `
+        <div class="result-card">
+
+            <i class="fa-solid fa-trophy"></i>
+
+            <h1 style="color:#414200;font-family:Georgia,serif;">
+                Science Test Completed
+            </h1>
+
+            <h2>Pinnacle Star Championship 2026</h2>
+
+            <p style="font-size:18px;line-height:1.8;">
+                Your Science Intellectual Hunt test has been submitted
+                successfully.
+            </p>
+
+            <div style="
+                background:#f3e5b7;
+                padding:25px;
+                border-radius:18px;
+                margin-top:25px;
+                font-size:20px;
+                line-height:2;
+            ">
+                <div>Total Questions: 40</div>
+                <div>Correct Answers: ${correct}</div>
+                <div>Incorrect Answers: ${incorrect}</div>
+                <div>Unanswered: ${unanswered}</div>
+                <div>
+                    <strong>Score: ${score}</strong>
+                </div>
+            </div>
+
+            <p style="margin-top:25px;color:#655000;">
+                ${autoSubmit
+                    ? "Your test was automatically submitted when the time expired."
+                    : "Your test has been submitted successfully."}
+            </p>
+
+        </div>
+    `;
+}
+
+document.getElementById("startButton").addEventListener(
+    "click",
+    startScienceTest
+);
+
+async function initializeSciencePage() {
+    try {
+        await loadParticipantDetails();
+        await checkScienceTestStatus();
+    } catch (error) {
+        console.error("Science page initialization error:", error);
+    }
+}
+
+initializeSciencePage();
 </script>
+
 </body>
 </html>
