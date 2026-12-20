@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Intellectual Hunt | Pinnacle Star Championship 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--navy:#101d49;--blue:#1c3970;--gold:#c9a34c;--pale:#f3f5fb;--ink:#17264b;--muted:#65718a;--line:#e2e7f0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef1fa,#f8f6ef);font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(110deg,#0b153b,#19386d,#0b153b);border-bottom:3px solid var(--gold);color:#f6e3ad;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header h1{font:700 clamp(19px,3vw,27px) Georgia,serif;margin:0}header a{color:white;text-decoration:none;font-weight:700}
+main{max-width:1000px;margin:28px auto;padding:0 16px 40px}
+.intro,.test,.result{background:white;border:1px solid #e8dfc9;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #13244e12}
+h2,h3{color:var(--navy)}.intro p{color:var(--muted);line-height:1.6}
+button{font:inherit}.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:750;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(110deg,#d5ad55,#f3dda0);color:#10204c;border:1px solid #e8d49e}.secondary{background:#e9edf5;color:var(--navy)}.submit{background:var(--navy);color:white}
+.test-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.timer{background:#fff5df;border:1px solid #e8cc83;color:#6e4b00;border-radius:10px;padding:10px 16px;font-weight:800;font-variant-numeric:tabular-nums}.timer.warn{background:#fff0f0;color:#b42332;border-color:#efb2b2}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:18px 0 8px}.track{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#1c3970,#c9a34c)}
+.qbox{background:#fbfcff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-top:18px}.qtitle{margin:0 0 12px}.qtext{font-size:18px;line-height:1.65;font-weight:650;white-space:pre-wrap;margin:0 0 18px}
+.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #dce3ef;border-radius:10px;background:white;cursor:pointer}.option.selected{border:2px solid var(--blue);background:#eef4fc;padding:13px}.option input{margin-top:4px;accent-color:var(--blue)}.letter{font-weight:800;color:var(--navy);min-width:20px}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.map{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}.dot{width:36px;height:36px;border:1px solid #d5dce8;border-radius:8px;background:white;font-weight:700;cursor:pointer}.dot.answered{background:#e8f5ed;border-color:#8bc6a0;color:#166534}.dot.current{outline:2px solid var(--blue);outline-offset:2px}
+.note{font-size:12px;color:var(--muted)}.message{display:none;padding:12px;border-radius:8px;margin-top:14px;line-height:1.5}.message.error{display:block;background:#fff0f0;color:#a51e1e}.message.info{display:block;background:#eef5ff;color:#214b7c}
+.result{text-align:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:14px}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}@media(max-width:600px){header{padding:15px}main{margin:15px auto}.intro,.test,.result{padding:16px}.qbox{padding:14px}.qtext{font-size:16px}.stats{grid-template-columns:1fr 1fr}.dot{width:32px;height:32px}}
+</style>
+</head>
+<body>
+<header><h1><i class="fa-solid fa-flask"></i> Science Intellectual Hunt</h1><a href="championship-dashboard.html"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></header>
+<main>
+<section class="intro" id="intro">
+<h2>Welcome to the Science Competition</h2>
+<p id="gradeText">Your registered grade will appear here.</p>
+<p><strong>Duration:</strong> 30 Minutes &nbsp; | &nbsp; <strong>Total Questions:</strong> 40</p>
+<p>Read each question carefully. Select one answer and use the question numbers to move between questions. You can change answers before submitting. The test submits automatically when time expires.</p>
+<div id="startMessage" class="message"></div>
+<button class="btn primary" id="startBtn" onclick="startTest()"><i class="fa-solid fa-play"></i> Start Science Test</button>
+</section>
+<section class="test hidden" id="test">
+<div class="test-head"><h2><i class="fa-solid fa-book-open"></i> Science Question Paper</h2><div class="timer" id="timer">30:00</div></div>
+<div class="meta"><span id="counter">Question 1 of 40</span><span id="answered">0 of 40 answered</span></div>
+<div class="track"><div class="fill" id="progress"></div></div>
+<div class="qbox"><h3 class="qtitle" id="qtitle">Question 1</h3><p class="qtext" id="qtext"></p><div class="options" id="options"></div></div>
+<div class="actions"><button class="btn secondary" id="prev" onclick="move(-1)"> <i class="fa-solid fa-chevron-left"></i> Previous</button><button class="btn primary" id="next" onclick="move(1)">Next <i class="fa-solid fa-chevron-right"></i></button><button class="btn submit" id="submit" onclick="confirmSubmit()">Submit Test</button></div>
+<div class="map" id="map"></div><p class="note">Green question numbers have a saved answer. Select any number to revisit that question.</p>
+<div id="testMessage" class="message"></div>
+</section>
+<section class="result hidden" id="result">
+<div style="font-size:40px;color:#c9a34c"><i class="fa-solid fa-award"></i></div><h2>Science Test Submitted</h2><p id="resultMessage">Your attempt has been recorded.</p>
+<div class="stats">
+<div class="stat"><strong id="score">—</strong><span>Score</span></div>
+<div class="stat"><strong id="correct">—</strong><span>Correct</span></div>
+<div class="stat"><strong id="incorrect">—</strong><span>Incorrect</span></div>
+<div class="stat"><strong id="unanswered">—</strong><span>Unanswered</span></div>
+<div class="stat"><strong>40</strong><span>Total Questions</span></div>
+<div class="stat"><strong id="duration">—</strong><span>Time Used</span></div>
+</div><a class="btn primary" href="championship-dashboard.html">Return to Dashboard</a>
+</section>
+</main>
+<script>
+const API="https://academy-backend-eatl.onrender.com/api/championship";
+const TOTAL=40, LIMIT=1800;
+let attemptId=null, questions=[], answers={}, index=0, seconds=LIMIT, clock=null, busy=false, finished=false;
+
+function token(){return localStorage.getItem("token")||localStorage.getItem("participantToken")}
+function headers(json=false){const h={Authorization:"Bearer "+token()};if(json)h["Content-Type"]="application/json";return h}
+function message(id,text,type="info"){const el=document.getElementById(id);el.textContent=text;el.className="message "+type}
+function clearMessage(id){const el=document.getElementById(id);el.textContent="";el.className="message"}
+async function responseData(response){const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("Unexpected server response. Confirm that the latest Science backend is deployed.")}if(!response.ok||!data.success)throw new Error(data.message||"Request failed.");return data}
+
+function normalizeQuestion(q){
+  const opts=q.options||{};
+  let values=Array.isArray(opts)?opts.map(x=>typeof x==="string"?x:(x.text??x.value??x.label??"")):["A","B","C","D"].map(k=>opts[k]??"");
+  return {id:String(q.questionId||q._id||q.id||""),text:q.questionText||"",options:values.slice(0,4).map(String),saved:q.selectedOption||q.answer||""};
+}
+function extractQuestions(data){const list=data.questions||data.attempt?.questions||data.test?.questions;return Array.isArray(list)?list.map(normalizeQuestion):[]}
+
+async function startTest(){
+  const btn=document.getElementById("startBtn");if(!token()){location.href="student-login.html";return}
+  btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Preparing test...';clearMessage("startMessage");
+  try{
+    const res=await fetch(API+"/participant/science-test/start",{method:"POST",headers:headers(true),body:JSON.stringify({})});
+    const data=await responseData(res);
+    attemptId=data.attemptId||data.attempt?._id;
+    questions=extractQuestions(data);
+    seconds=Number(data.remainingSeconds??data.durationSeconds??LIMIT);
+    if(!attemptId)throw new Error("The server did not return an attempt ID.");
+    if(questions.length!==TOTAL)throw new Error("The server returned "+questions.length+" questions. A complete 40-question paper is required.");
+    (data.answers||data.attempt?.answers||[]).forEach(a=>{if(a.questionId)answers[String(a.questionId)]=a.selectedOption||""});
+    questions.forEach(q=>{if(q.id&&q.saved)answers[q.id]=q.saved});
+    document.getElementById("intro").classList.add("hidden");document.getElementById("test").classList.remove("hidden");
+    buildMap();render();startClock();
+  }catch(e){message("startMessage",e.message,"error");btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-play"></i> Start Science Test'}
+}
+function buildMap(){const map=document.getElementById("map");map.innerHTML="";questions.forEach((q,i)=>{const b=document.createElement("button");b.className="dot";b.id="dot"+i;b.textContent=i+1;b.type="button";b.onclick=()=>{index=i;render()};map.appendChild(b)})}
+function render(){
+  const q=questions[index];if(!q)return;const selected=answers[q.id]||"";
+  document.getElementById("counter").textContent="Question "+(index+1)+" of "+TOTAL;
+  document.getElementById("qtitle").textContent="Question "+(index+1);
+  document.getElementById("qtext").textContent=q.text;
+  const list=document.getElementById("options");list.innerHTML="";
+  q.options.forEach((value,i)=>{const key=["A","B","C","D"][i];const label=document.createElement("label");label.className="option"+(selected===key?" selected":"");
+    const radio=document.createElement("input");radio.type="radio";radio.name="scienceAnswer";radio.value=key;radio.checked=selected===key;radio.onchange=()=>saveAnswer(q,key);
+    const letter=document.createElement("span");letter.className="letter";letter.textContent=key+".";
+    const text=document.createElement("span");text.textContent=value;label.append(radio,letter,text);list.appendChild(label)});
+  const count=Object.values(answers).filter(Boolean).length;
+  document.getElementById("answered").textContent=count+" of "+TOTAL+" answered";
+  document.getElementById("progress").style.width=(count/TOTAL*100)+"%";
+  document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===TOTAL-1;
+  questions.forEach((item,i)=>{const dot=document.getElementById("dot"+i);dot.classList.toggle("current",i===index);dot.classList.toggle("answered",!!answers[item.id])});
+  clearMessage("testMessage");
+}
+async function saveAnswer(q,choice){
+  if(busy||finished)return;if(!q.id){message("testMessage","Question ID is missing. Please contact the organiser.","error");return}
+  const old=answers[q.id]||"";answers[q.id]=choice;render();
+  try{
+    const res=await fetch(API+"/participant/science-test/answer",{method:"PUT",headers:headers(true),body:JSON.stringify({questionId:q.id,selectedOption:choice})});
+    const data=await responseData(res);
+    if(Number.isFinite(data.remainingSeconds)){seconds=Math.min(seconds,data.remainingSeconds);updateClock()}
+  }catch(e){if(old)answers[q.id]=old;else delete answers[q.id];render();message("testMessage",e.message||"Answer could not be saved. Try again.","error")}
+}
+function move(delta){const next=index+delta;if(next>=0&&next<TOTAL){index=next;render()}}
+function updateClock(){const m=Math.floor(seconds/60),s=seconds%60;const el=document.getElementById("timer");el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");el.classList.toggle("warn",seconds<=300)}
+function startClock(){updateClock();clearInterval(clock);clock=setInterval(()=>{seconds=Math.max(0,seconds-1);updateClock();if(seconds===0){clearInterval(clock);submitTest(true)}},1000)}
+function confirmSubmit(){const blank=TOTAL-Object.values(answers).filter(Boolean).length;if(confirm(blank?`You have ${blank} unanswered question(s). Submit now?`:"Are you sure you want to submit your Science test?"))submitTest(false)}
+async function submitTest(auto){
+  if(busy||finished||!attemptId)return;busy=true;document.getElementById("submit").disabled=true;
+  message("testMessage",auto?"Time is over. Submitting your test...":"Submitting your answers...");
+  try{
+    const res=await fetch(API+"/participant/science-test/submit",{method:"POST",headers:headers(true),body:JSON.stringify({})});
+    const data=await responseData(res);finished=true;clearInterval(clock);showResult(data.results||data);
+  }catch(e){busy=false;document.getElementById("submit").disabled=false;message("testMessage",e.message||"Submission failed. Please try again.","error")}
+}
+function showResult(r){
+  document.getElementById("test").classList.add("hidden");document.getElementById("result").classList.remove("hidden");
+  const correct=r.correctCount??0,wrong=r.incorrectCount??r.wrongCount??0,blank=r.unansweredCount??0;
+  document.getElementById("score").textContent=(r.score??r.totalMarks??correct)+" / 40";
+  document.getElementById("correct").textContent=correct;document.getElementById("incorrect").textContent=wrong;document.getElementById("unanswered").textContent=blank;
+  const used=r.durationSeconds??(LIMIT-seconds),m=Math.floor(used/60),s=used%60;
+  document.getElementById("duration").textContent=m+"m "+s+"s";
+}
+window.addEventListener("beforeunload",e=>{if(attemptId&&!finished){e.preventDefault();e.returnValue=""}});
+if(!token())location.replace("student-login.html");
+</script>
+</body>
+</html>
