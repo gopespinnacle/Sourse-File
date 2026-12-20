@@ -900,10 +900,36 @@ registeredCompetitions.forEach(item => {
             <div class="drawing-mark-row"><span>Composition and Layout</span><strong>1 Mark</strong></div>
             <div class="drawing-mark-row"><span>Colour Combination and Technique</span><strong>1 Mark</strong></div>
             <div class="drawing-mark-row"><span>Neatness and Presentation</span><strong>1 Mark</strong></div>
-            <p class="drawing-total-marks">Total: 5 / 5 Marks</p>
+            
+        <p class="drawing-total-marks">Total: 5 / 5 Marks</p>
+
+        <button
+            type="button"
+            id="startDrawingButton"
+            style="
+                width:100%;
+                margin-top:20px;
+                padding:16px;
+                border:1px solid #f4dfaa;
+                border-radius:10px;
+                background:linear-gradient(110deg,#d5ad55,#f3dda0);
+                color:#10204c;
+                font-size:17px;
+                font-weight:bold;
+                cursor:pointer;
+            ">
+            <i class="fa-solid fa-palette"></i>
+            Enter Drawing Competition
+        </button>
         `;
 
+        activityCard.querySelector("#startDrawingButton")
+            .addEventListener("click", () => {
+                window.location.href = "drawing-test.html";
+            });
+
     } else if (competitionName === "science intellectual hunt") {
+
 
         activityCard.innerHTML = `
             <h2><i class="fa-solid fa-flask"></i> Science Intellectual Hunt</h2>
