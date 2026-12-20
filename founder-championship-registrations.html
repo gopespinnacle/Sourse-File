@@ -570,6 +570,8 @@ if (missingQuestions.length > 0) {
     const response=await fetch(API_BASE+"/founder/science-questions/"+encodeURIComponent(grade),{method:"PUT",headers:authHeaders(true),body:JSON.stringify({questions})});
     const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"Unable to save Science paper.");
     currentSciencePaperExists=true;currentSciencePaperPublished=false;
+    document.getElementById("publishSciencePaperBtn").disabled = false;
+
     document.getElementById("sciencePaperStatus").textContent="Paper status: SAVED – NOT PUBLISHED";
     document.getElementById("sciencePaperStatus").className="message";
     setMessage("scienceQuestionMessage",data.message||"Science question paper saved successfully.",true);
