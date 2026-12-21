@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/qr",
+      "destination": "https://academy-backend-eatl.onrender.com/qr"
+    }
+  ]
+}
