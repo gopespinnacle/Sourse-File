@@ -491,7 +491,68 @@ button, .back-link {
     let soundEnabled = false;
     let audioContext = null;
 
-    const unreadByConversation = {};
+    // =============================================
+// FOUNDER MONITOR — PERSISTENT UNREAD TRACKING
+// =============================================
+
+const unreadStorageKey = "gpa_founder_monitor_unread_v1";
+const seenMessagesKey = "gpa_founder_monitor_seen_v1";
+
+let unreadByConversation = {};
+let seenMessageIds = [];
+
+try {
+    unreadByConversation =
+        JSON.parse(localStorage.getItem(unreadStorageKey) || "{}");
+
+    seenMessageIds =
+        JSON.parse(localStorage.getItem(seenMessagesKey) || "[]");
+} catch (error) {
+    unreadByConversation = {};
+    seenMessageIds = [];
+}
+
+function saveFounderUnread() {
+    localStorage.setItem(
+        unreadStorageKey,
+        JSON.stringify(unreadByConversation)
+    );
+
+    localStorage.setItem(
+        seenMessagesKey,
+        JSON.stringify(seenMessageIds.slice(-2000))
+    );
+}
+
+function calculateFounderUnread() {
+    totalUnread = Object.values(unreadByConversation)
+        .reduce((total, count) => total + Number(count || 0), 0);
+
+    updateSummary();
+}
+
+// Synchronise unread counts between browser tabs.
+window.addEventListener("storage", function (event) {
+    if (
+        event.key === unreadStorageKey ||
+        event.key === seenMessagesKey
+    ) {
+        try {
+            unreadByConversation =
+                JSON.parse(localStorage.getItem(unreadStorageKey) || "{}");
+
+            seenMessageIds =
+                JSON.parse(localStorage.getItem(seenMessagesKey) || "[]");
+
+            calculateFounderUnread();
+            renderConversationList();
+        } catch (error) {
+            console.error("Founder unread sync failed:", error);
+        }
+    }
+});
+
+calculateFounderUnread();
 
     function escapeText(value) {
         return String(value == null ? "" : value);
@@ -812,18 +873,12 @@ button, .back-link {
 
         if (!selectedConversation) return;
 
-        const previousUnread =
-            unreadByConversation[selectedConversationId] || 0;
+       // Clear only this conversation's Founder unread count.
+unreadByConversation[selectedConversationId] = 0;
 
-        totalUnread = Math.max(
-            0,
-            totalUnread - previousUnread
-        );
-
-        unreadByConversation[selectedConversationId] = 0;
-
-        updateSummary();
-        renderConversationList();
+saveFounderUnread();
+calculateFounderUnread();
+renderConversationList();
 
         document.getElementById("chatTitle").textContent =
             getName(selectedConversation.teacher) +
@@ -907,38 +962,58 @@ button, .back-link {
     }
 
     function handleLiveMessage(message) {
-        if (!message || !message.conversationId) return;
+    if (!message || !message.conversationId) return;
 
-        const id = String(message.conversationId);
+    const id = String(message.conversationId);
+    const messageId = String(message.messageId || "");
 
-        const item = conversations.find(
-            conversation =>
-                String(conversation.conversationId) === id
-        );
-
-        if (item) {
-            item.lastMessageAt =
-                message.sentAt || item.lastMessageAt;
-        }
-
-        if (id === selectedConversationId) {
-            appendMessage(message, true);
-        } else {
-            unreadByConversation[id] =
-                (unreadByConversation[id] || 0) + 1;
-
-            totalUnread++;
-
-            playNotificationSound();
-        }
-
-        updateSummary();
+    // Prevent the same message being counted twice.
+    if (messageId && seenMessageIds.includes(messageId)) {
+    // If the monitor is already displaying this conversation,
+    // keep its Founder unread count cleared.
+    if (id === selectedConversationId) {
+        unreadByConversation[id] = 0;
+        saveFounderUnread();
+        calculateFounderUnread();
         renderConversationList();
-
-        // Refresh list so any recently active conversation is reordered.
-        loadConversations();
     }
 
+    return;
+}
+
+    if (messageId) {
+        seenMessageIds.push(messageId);
+        seenMessageIds = seenMessageIds.slice(-2000);
+    }
+
+    const item = conversations.find(
+        conversation =>
+            String(conversation.conversationId) === id
+    );
+
+    if (item) {
+        item.lastMessageAt =
+            message.sentAt || item.lastMessageAt;
+    }
+
+    if (id === selectedConversationId) {
+        // Already viewing this conversation.
+        appendMessage(message, true);
+        unreadByConversation[id] = 0;
+    } else {
+        unreadByConversation[id] =
+            (unreadByConversation[id] || 0) + 1;
+
+        playNotificationSound();
+    }
+
+    saveFounderUnread();
+    calculateFounderUnread();
+    renderConversationList();
+
+    // Refresh list so recently active conversations are reordered.
+    loadConversations();
+}
     searchInput.addEventListener(
         "input",
         renderConversationList

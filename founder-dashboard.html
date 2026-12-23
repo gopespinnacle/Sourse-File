@@ -215,7 +215,22 @@ function closeFounderMenu() {
      style="cursor:pointer;"
      onclick="window.location.href='founder-chat-monitor.html'">
 
-    <h3>💬 Messenger Monitor</h3>
+    <h3>
+        💬 Messenger Monitor
+
+        <span id="founderChatUnreadBadge"
+              style="
+                  display:none;
+                  background:#dc2626;
+                  color:white;
+                  padding:3px 9px;
+                  border-radius:20px;
+                  font-size:12px;
+                  margin-left:6px;
+              ">
+            0
+        </span>
+    </h3>
 
     <p>
         Monitor all teacher–student conversations
@@ -227,7 +242,6 @@ function closeFounderMenu() {
     </strong>
 
 </div>
-
 
     <!-- =========================================================
      ADMIN MANAGEMENT
@@ -1300,6 +1314,137 @@ goToToday();
 </script>
 
 
+<!-- =========================================
+     FOUNDER CHAT MONITOR LIVE NOTIFICATIONS
+========================================= -->
 
+<script src="https://academy-backend-eatl.onrender.com/socket.io/socket.io.js"></script>
+
+<script>
+(function () {
+
+    const BACKEND_URL =
+        "https://academy-backend-eatl.onrender.com";
+
+    const token = localStorage.getItem("token");
+
+    const badge =
+        document.getElementById("founderChatUnreadBadge");
+
+    if (!token || !badge || typeof window.io !== "function") {
+        return;
+    }
+
+    const unreadKey = "gpa_founder_monitor_unread_v1";
+    const seenKey = "gpa_founder_monitor_seen_v1";
+
+    function getUnread() {
+        try {
+            return JSON.parse(
+                localStorage.getItem(unreadKey) || "{}"
+            );
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function getSeen() {
+        try {
+            return JSON.parse(
+                localStorage.getItem(seenKey) || "[]"
+            );
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function updateBadge() {
+
+        const unread = getUnread();
+
+        const total = Object.values(unread)
+            .reduce(
+                (sum, count) => sum + Number(count || 0),
+                0
+            );
+
+        badge.textContent = total;
+
+        badge.style.display =
+            total > 0 ? "inline-block" : "none";
+    }
+
+    updateBadge();
+
+    const socket = window.io(BACKEND_URL, {
+        transports: ["websocket", "polling"],
+        withCredentials: true,
+        auth: { token }
+    });
+
+    socket.on(
+        "gpa:founder:chat-monitor:message",
+        function (message) {
+
+            if (!message || !message.conversationId) {
+                return;
+            }
+
+            const messageId = String(message.messageId || "");
+
+            let seen = getSeen();
+
+            // Do not count an already processed message again.
+            if (messageId && seen.includes(messageId)) {
+                updateBadge();
+                return;
+            }
+
+            if (messageId) {
+                seen.push(messageId);
+                seen = seen.slice(-2000);
+
+                localStorage.setItem(
+                    seenKey,
+                    JSON.stringify(seen)
+                );
+            }
+
+            const unread = getUnread();
+
+            const conversationId =
+                String(message.conversationId);
+
+            unread[conversationId] =
+                (unread[conversationId] || 0) + 1;
+
+            localStorage.setItem(
+                unreadKey,
+                JSON.stringify(unread)
+            );
+
+            updateBadge();
+
+        }
+    );
+
+    // Refresh badge when the Monitor page changes unread counts.
+    window.addEventListener("storage", function (event) {
+
+        if (event.key === unreadKey) {
+            updateBadge();
+        }
+
+    });
+
+    socket.on("connect_error", function (error) {
+        console.error(
+            "[FOUNDER DASHBOARD CHAT NOTIFICATION]",
+            error
+        );
+    });
+
+})();
+</script>
 </body>
 </html>
