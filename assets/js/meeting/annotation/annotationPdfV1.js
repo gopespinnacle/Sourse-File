@@ -138,7 +138,15 @@ window.AnnotationPdfV1 = (() => {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
             "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-        pdfDocument = await window.pdfjsLib.getDocument(url).promise;
+        // Clear the previous PDF before opening another material.
+if (pdfDocument) {
+    await pdfDocument.destroy();
+    pdfDocument = null;
+}
+
+const loadingTask = window.pdfjsLib.getDocument(url);
+
+pdfDocument = await loadingTask.promise;
 
         currentPdfPage = 1;
 

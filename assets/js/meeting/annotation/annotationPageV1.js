@@ -155,6 +155,38 @@
     const pages = Array.isArray(material.pages) ? material.pages : [];
     const backgrounds = Array.isArray(material.pageBackgrounds) ? material.pageBackgrounds : [];
     canvas.loadDocument(pages, backgrounds, 0);
+        // Open the original uploaded PDF for this selected material.
+    const pdfCanvas = document.getElementById(
+      'annotationOriginalPdfCanvasV1'
+    );
+
+    if (material.originalPdf && material.originalPdf.url) {
+
+      if (!window.AnnotationPdfV1) {
+        throw new Error('PDF controller is not available.');
+      }
+
+      await window.AnnotationPdfV1.openPdf(
+        material.originalPdf.url
+      );
+
+    } else if (pdfCanvas) {
+
+      // Clear the previous PDF when the selected material
+      // does not have an original PDF attached.
+      const context = pdfCanvas.getContext('2d');
+
+      context.clearRect(
+        0,
+        0,
+        pdfCanvas.width,
+        pdfCanvas.height
+      );
+
+      pdfCanvas.width = 0;
+      pdfCanvas.height = 0;
+
+    }
     const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
     setText('materialSubject', material.subject || 'General');
     setText('materialChapterNumber', material.chapterNo ? 'Chapter No. ' + material.chapterNo : '');
