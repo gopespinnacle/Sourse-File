@@ -113,14 +113,65 @@
         pages: pages.map(p => p.history), pageBackgrounds: pages.map(p => p.background)
       };
       const materialIdKey = 'gopesAnnotationMaterialId:' + details.periodId;
-      const existingId = sessionStorage.getItem(materialIdKey);
-      const response = await fetch(existingId ? `${API}/${encodeURIComponent(existingId)}` : API, {
-        method: existingId ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) throw new Error(result.message || 'The learning material could not be saved.');
+let existingId = sessionStorage.getItem(materialIdKey);
+
+const requestOptions = {
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  },
+  body: JSON.stringify(payload)
+};
+
+let response;
+let result;
+
+// First try updating the existing material.
+if (existingId) {
+  response = await fetch(
+    `${API}/${encodeURIComponent(existingId)}`,
+    {
+      ...requestOptions,
+      method: 'PUT'
+    }
+  );
+
+  result = await response.json().catch(() => ({}));
+
+  // Recover automatically if the stored ID no longer exists.
+  if (
+    response.status === 404 &&
+    result.message === 'Learning material not found.'
+  ) {
+    console.warn('GPA: Old material ID not found. Creating a new material.');
+
+    sessionStorage.removeItem(materialIdKey);
+    existingId = '';
+  }
+}
+
+// Create a new material if no valid existing material ID exists.
+if (!existingId) {
+  response = await fetch(API, {
+    ...requestOptions,
+    method: 'POST'
+  });
+
+  result = await response.json().catch(() => ({}));
+}
+
+if (!response.ok || !result.success) {
+  throw new Error(
+    result.message || 'The learning material could not be saved.'
+  );
+}
+
+// Store the newly created or updated MongoDB ID.
+if (result.material && result.material._id) {
+  sessionStorage.setItem(materialIdKey, result.material._id);
+} else {
+  throw new Error('The server did not return the saved material ID.');
+}
       if (result.material && result.material._id) sessionStorage.setItem(materialIdKey, result.material._id);
       markSaved();
       if (window.AnnotationCanvasV1 && typeof window.AnnotationCanvasV1.saveAnnotationState === 'function') window.AnnotationCanvasV1.saveAnnotationState();
