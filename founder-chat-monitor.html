@@ -792,6 +792,19 @@ calculateFounderUnread();
             return matchesSearch && matchesFilter;
         });
 
+        // =============================================
+// SORT CONVERSATIONS — LATEST MESSAGE FIRST
+// =============================================
+
+filtered.sort(function (a, b) {
+
+    const dateA = new Date(a.lastMessageAt || 0).getTime();
+    const dateB = new Date(b.lastMessageAt || 0).getTime();
+
+    return dateB - dateA;
+
+});
+
         if (filtered.length === 0) {
             conversationList.innerHTML =
                 '<div class="empty-state">No conversations found.</div>';
