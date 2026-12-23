@@ -1005,9 +1005,18 @@ renderConversationList();
     );
 
     if (item) {
-        item.lastMessageAt =
-            message.sentAt || item.lastMessageAt;
-    }
+
+    // Use server timestamp when valid.
+    // Otherwise use the current time when the live event arrives.
+    const receivedTime = message.sentAt
+        ? new Date(message.sentAt)
+        : new Date();
+
+    item.lastMessageAt =
+        !isNaN(receivedTime.getTime())
+            ? receivedTime.toISOString()
+            : new Date().toISOString();
+}
 
     if (id === selectedConversationId) {
         // Already viewing this conversation.
