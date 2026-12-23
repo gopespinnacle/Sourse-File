@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Founder | Chat Monitor</title>
+
+<script>
+if (!localStorage.getItem("token") && !sessionStorage.getItem("token")) {
+    window.location.href = "founder-login.html";
+}
+</script>
+
+<script src="https://academy-backend-eatl.onrender.com/socket.io/socket.io.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #1e293b;
+}
+
+.topbar {
+    background: #172554;
+    color: white;
+    padding: 17px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.topbar-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+button, .back-link {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.back-link {
+    background: white;
+    color: #172554;
+    text-decoration: none;
+}
+
+.refresh-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.sound-btn {
+    background: #0f766e;
+    color: white;
+}
+
+.connection-status {
+    padding: 10px 20px;
+    background: #e2e8f0;
+    font-size: 13px;
+}
+
+.connection-status.online {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.connection-status.offline {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.page {
+    padding: 18px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.summary {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.summary-card {
+    background: white;
+    padding: 15px 18px;
+    border-radius: 10px;
+    min-width: 150px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 5px;
+}
+
+.monitor-layout {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 16px;
+    min-height: 650px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 9px rgba(0,0,0,.05);
+    overflow: hidden;
+}
+
+.panel-heading {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-heading h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.search-box {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.filter-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.filter-row button {
+    background: #e2e8f0;
+    color: #334155;
+    flex: 1;
+}
+
+.filter-row button.active {
+    background: #1d4ed8;
+    color: white;
+}
+
+.conversation-list {
+    max-height: 590px;
+    overflow-y: auto;
+}
+
+.conversation-item {
+    padding: 14px 15px;
+    border-bottom: 1px solid #edf0f4;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.conversation-item:hover {
+    background: #f8fafc;
+}
+
+.conversation-item.selected {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+}
+
+.pair-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.pair-details {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.status-label {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-archived {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.unread-badge {
+    float: right;
+    background: #dc2626;
+    color: white;
+    border-radius: 20px;
+    min-width: 21px;
+    text-align: center;
+    padding: 3px 6px;
+    font-size: 11px;
+}
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 650px;
+}
+
+.chat-heading {
+    padding: 16px 19px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.chat-heading h3 {
+    margin: 0 0 5px;
+}
+
+.chat-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.read-only-note {
+    margin-top: 9px;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 7px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    font-size: 11px;
+}
+
+.messages-area {
+    padding: 18px;
+    flex: 1;
+    overflow-y: auto;
+    background: #f8fafc;
+    min-height: 450px;
+    max-height: 650px;
+}
+
+.message-row {
+    display: flex;
+    margin-bottom: 13px;
+}
+
+.message-row.teacher {
+    justify-content: flex-start;
+}
+
+.message-row.student {
+    justify-content: flex-end;
+}
+
+.message-bubble {
+    max-width: 75%;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message-row.student .message-bubble {
+    background: #dbeafe;
+}
+
+.message-sender {
+    font-size: 11px;
+    font-weight: bold;
+    color: #475569;
+    margin-bottom: 5px;
+}
+
+.message-time {
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 6px;
+    text-align: right;
+}
+
+.empty-state {
+    padding: 35px 18px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.loading {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+@media (max-width: 850px) {
+    .monitor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .conversation-list {
+        max-height: 300px;
+    }
+
+    .chat-panel {
+        min-height: 550px;
+    }
+
+    .messages-area {
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 500px) {
+    .page {
+        padding: 10px;
+    }
+
+    .message-bubble {
+        max-width: 90%;
+    }
+
+    .summary-card {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>Gopes Pinnacle Academy | Founder Chat Monitor</h2>
+
+    <div class="topbar-actions">
+        <a href="founder-dashboard.html" class="back-link">
+            ← Founder Dashboard
+        </a>
+
+        <button class="refresh-btn" id="refreshButton">
+            ↻ Refresh
+        </button>
+
+        <button class="sound-btn" id="soundButton">
+            🔔 Enable Sound
+        </button>
+    </div>
+</header>
+
+<div class="connection-status" id="connectionStatus">
+    Connecting to Messenger server...
+</div>
+
+<main class="page">
+
+    <section class="summary">
+        <div class="summary-card">
+            Total Conversations
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            Active
+            <strong id="activeCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            Archived
+            <strong id="archivedCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            New Messages
+            <strong id="unreadCount">0</strong>
+        </div>
+    </section>
+
+    <section class="monitor-layout">
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h3>Teacher–Student Conversations</h3>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-box"
+                    placeholder="Search teacher or student..."
+                >
+
+                <div class="filter-row">
+                    <button class="active" data-filter="all">All</button>
+                    <button data-filter="active">Active</button>
+                    <button data-filter="archived">Archived</button>
+                </div>
+            </div>
+
+            <div class="conversation-list" id="conversationList">
+                <div class="loading">Loading conversations...</div>
+            </div>
+
+        </div>
+
+        <div class="panel chat-panel">
+
+            <div class="chat-heading">
+                <h3 id="chatTitle">Select a conversation</h3>
+                <p id="chatSubtitle">
+                    Choose a teacher–student pair to view its history.
+                </p>
+
+                <div class="read-only-note">
+                    🔒 Founder monitoring is read-only. No messages or receipts are changed.
+                </div>
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="empty-state">
+                    Select a conversation from the left to view its complete history.
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+(function () {
+    "use strict";
+
+    const BACKEND_URL =
+        "https://academy-backend-eatl.onrender.com";
+
+    const token =
+        sessionStorage.getItem("token") ||
+        localStorage.getItem("token") ||
+        "";
+
+    const connectionStatus =
+        document.getElementById("connectionStatus");
+
+    const conversationList =
+        document.getElementById("conversationList");
+
+    const messagesArea =
+        document.getElementById("messagesArea");
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    let socket = null;
+    let conversations = [];
+    let selectedConversationId = "";
+    let selectedConversation = null;
+    let currentFilter = "all";
+    let totalUnread = 0;
+    let soundEnabled = false;
+    let audioContext = null;
+
+    const unreadByConversation = {};
+
+    function escapeText(value) {
+        return String(value == null ? "" : value);
+    }
+
+    function getName(person) {
+        if (!person) return "Unknown";
+
+        return person.name ||
+            person.fullName ||
+            person.username ||
+            "Unknown";
+    }
+
+    function formatDate(value) {
+        if (!value) return "Time unavailable";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) {
+            return "Time unavailable";
+        }
+
+        return date.toLocaleString();
+    }
+
+    function updateSummary() {
+        document.getElementById("totalCount").textContent =
+            conversations.length;
+
+        document.getElementById("activeCount").textContent =
+            conversations.filter(c => c.status === "active").length;
+
+        document.getElementById("archivedCount").textContent =
+            conversations.filter(c => c.status === "archived").length;
+
+        document.getElementById("unreadCount").textContent =
+            totalUnread;
+    }
+
+    function playNotificationSound() {
+        if (!soundEnabled) return;
+
+        try {
+            if (!audioContext) {
+                audioContext = new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+            }
+
+            if (audioContext.state === "suspended") {
+                audioContext.resume();
+            }
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = 780;
+
+            gain.gain.setValueAtTime(
+                0.08,
+                audioContext.currentTime
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                audioContext.currentTime + 0.25
+            );
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.25);
+
+        } catch (error) {
+            console.warn("Notification sound unavailable:", error);
+        }
+    }
+
+    function connectSocket() {
+        if (typeof window.io !== "function") {
+            connectionStatus.textContent =
+                "Socket.IO client could not be loaded.";
+
+            connectionStatus.className =
+                "connection-status offline";
+
+            return;
+        }
+
+        if (!token) {
+            connectionStatus.textContent =
+                "Login token missing. Please log in again.";
+
+            connectionStatus.className =
+                "connection-status offline";
+
+            return;
+        }
+
+        socket = window.io(BACKEND_URL, {
+            transports: ["websocket", "polling"],
+            withCredentials: true,
+            auth: { token }
+        });
+
+        socket.on("connect", function () {
+            connectionStatus.textContent =
+                "● Connected — Founder monitor is live";
+
+            connectionStatus.className =
+                "connection-status online";
+
+            loadConversations();
+        });
+
+        socket.on("disconnect", function () {
+            connectionStatus.textContent =
+                "Disconnected — reconnecting...";
+
+            connectionStatus.className =
+                "connection-status offline";
+        });
+
+        socket.on("connect_error", function (error) {
+            console.error(
+                "[FOUNDER MONITOR] Connection error:",
+                error
+            );
+
+            connectionStatus.textContent =
+                "Connection error: " +
+                (error.message || "Unable to connect");
+
+            connectionStatus.className =
+                "connection-status offline";
+        });
+
+        socket.on(
+            "gpa:founder:chat-monitor:list:received",
+            function (items) {
+                conversations = Array.isArray(items) ? items : [];
+
+                updateSummary();
+                renderConversationList();
+            }
+        );
+
+        socket.on(
+            "gpa:founder:chat-monitor:history:received",
+            function (data) {
+                if (!data) return;
+
+                if (
+                    String(data.conversationId) !==
+                    String(selectedConversationId)
+                ) {
+                    return;
+                }
+
+                if (selectedConversation) {
+                    selectedConversation.status =
+                        data.status ||
+                        selectedConversation.status;
+                }
+
+                renderMessages(data.messages || []);
+                renderConversationList();
+            }
+        );
+
+        socket.on(
+            "gpa:founder:chat-monitor:error",
+            function (error) {
+                console.error(
+                    "[FOUNDER MONITOR]",
+                    error
+                );
+
+                connectionStatus.textContent =
+                    error?.message ||
+                    "Unable to load monitoring data.";
+            }
+        );
+
+        socket.on(
+            "gpa:founder:chat-monitor:message",
+            function (message) {
+                handleLiveMessage(message);
+            }
+        );
+    }
+
+    function loadConversations() {
+        if (!socket || !socket.connected) return;
+
+        socket.emit(
+            "gpa:founder:chat-monitor:list"
+        );
+    }
+
+    function loadHistory(conversationId) {
+        if (!socket || !socket.connected) return;
+
+        messagesArea.innerHTML =
+            '<div class="loading">Loading complete message history...</div>';
+
+        socket.emit(
+            "gpa:founder:chat-monitor:history",
+            {
+                conversationId: conversationId
+            }
+        );
+    }
+
+    function renderConversationList() {
+        const query =
+            searchInput.value.trim().toLowerCase();
+
+        const filtered = conversations.filter(function (item) {
+            const teacherName = getName(item.teacher).toLowerCase();
+            const studentName = getName(item.student).toLowerCase();
+
+            const matchesSearch =
+                teacherName.includes(query) ||
+                studentName.includes(query);
+
+            const status = item.status || "active";
+
+            const matchesFilter =
+                currentFilter === "all" ||
+                status === currentFilter;
+
+            return matchesSearch && matchesFilter;
+        });
+
+        if (filtered.length === 0) {
+            conversationList.innerHTML =
+                '<div class="empty-state">No conversations found.</div>';
+
+            return;
+        }
+
+        conversationList.innerHTML = "";
+
+        filtered.forEach(function (item) {
+            const id = String(item.conversationId);
+            const status = item.status || "active";
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className =
+                "conversation-item" +
+                (id === selectedConversationId ? " selected" : "");
+
+            const pair = document.createElement("div");
+            pair.className = "pair-name";
+            pair.textContent =
+                getName(item.teacher) +
+                " ↔ " +
+                getName(item.student);
+
+            const details = document.createElement("div");
+            details.className = "pair-details";
+
+            details.textContent =
+                "Teacher: " + getName(item.teacher) +
+                "\nStudent: " + getName(item.student) +
+                "\nLast activity: " + formatDate(item.lastMessageAt);
+
+            details.style.whiteSpace = "pre-line";
+
+            const badge = document.createElement("span");
+
+            badge.className =
+                "status-label " +
+                (status === "archived"
+                    ? "status-archived"
+                    : "status-active");
+
+            badge.textContent =
+                status === "archived" ? "ARCHIVED" : "ACTIVE";
+
+            wrapper.appendChild(pair);
+            wrapper.appendChild(details);
+            wrapper.appendChild(badge);
+
+            const unread = unreadByConversation[id] || 0;
+
+            if (unread > 0) {
+                const unreadBadge = document.createElement("span");
+                unreadBadge.className = "unread-badge";
+                unreadBadge.textContent = unread;
+
+                wrapper.appendChild(unreadBadge);
+            }
+
+            wrapper.addEventListener("click", function () {
+                selectConversation(id);
+            });
+
+            conversationList.appendChild(wrapper);
+        });
+    }
+
+    function selectConversation(id) {
+        selectedConversationId = String(id);
+
+        selectedConversation =
+            conversations.find(
+                item =>
+                    String(item.conversationId) ===
+                    selectedConversationId
+            ) || null;
+
+        if (!selectedConversation) return;
+
+        const previousUnread =
+            unreadByConversation[selectedConversationId] || 0;
+
+        totalUnread = Math.max(
+            0,
+            totalUnread - previousUnread
+        );
+
+        unreadByConversation[selectedConversationId] = 0;
+
+        updateSummary();
+        renderConversationList();
+
+        document.getElementById("chatTitle").textContent =
+            getName(selectedConversation.teacher) +
+            " ↔ " +
+            getName(selectedConversation.student);
+
+        document.getElementById("chatSubtitle").textContent =
+            "Conversation status: " +
+            String(selectedConversation.status || "active").toUpperCase();
+
+        loadHistory(selectedConversationId);
+    }
+
+    function renderMessages(messages) {
+        messagesArea.innerHTML = "";
+
+        if (!Array.isArray(messages) || messages.length === 0) {
+            messagesArea.innerHTML =
+                '<div class="empty-state">No messages found in this conversation.</div>';
+
+            return;
+        }
+
+        messages.forEach(function (message) {
+            appendMessage(message, false);
+        });
+
+        messagesArea.scrollTop =
+            messagesArea.scrollHeight;
+    }
+
+    function appendMessage(message, scroll) {
+        const senderId = String(message.senderId || "");
+        const teacherId =
+            String(selectedConversation?.teacher?._id || "");
+
+        const studentId =
+            String(selectedConversation?.student?._id || "");
+
+        let role = "teacher";
+        let senderName = "Unknown sender";
+
+        if (senderId === studentId) {
+            role = "student";
+            senderName = getName(selectedConversation.student);
+        } else if (senderId === teacherId) {
+            role = "teacher";
+            senderName = getName(selectedConversation.teacher);
+        } else if (message.sender) {
+            senderName = String(message.sender);
+        }
+
+        const row = document.createElement("div");
+        row.className = "message-row " + role;
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+
+        const sender = document.createElement("div");
+        sender.className = "message-sender";
+        sender.textContent = senderName;
+
+        const content = document.createElement("div");
+        content.textContent = escapeText(message.text);
+
+        const time = document.createElement("div");
+        time.className = "message-time";
+        time.textContent = formatDate(message.sentAt);
+
+        bubble.appendChild(sender);
+        bubble.appendChild(content);
+        bubble.appendChild(time);
+
+        row.appendChild(bubble);
+        messagesArea.appendChild(row);
+
+        if (scroll !== false) {
+            messagesArea.scrollTop =
+                messagesArea.scrollHeight;
+        }
+    }
+
+    function handleLiveMessage(message) {
+        if (!message || !message.conversationId) return;
+
+        const id = String(message.conversationId);
+
+        const item = conversations.find(
+            conversation =>
+                String(conversation.conversationId) === id
+        );
+
+        if (item) {
+            item.lastMessageAt =
+                message.sentAt || item.lastMessageAt;
+        }
+
+        if (id === selectedConversationId) {
+            appendMessage(message, true);
+        } else {
+            unreadByConversation[id] =
+                (unreadByConversation[id] || 0) + 1;
+
+            totalUnread++;
+
+            playNotificationSound();
+        }
+
+        updateSummary();
+        renderConversationList();
+
+        // Refresh list so any recently active conversation is reordered.
+        loadConversations();
+    }
+
+    searchInput.addEventListener(
+        "input",
+        renderConversationList
+    );
+
+    document.querySelectorAll(
+        ".filter-row button"
+    ).forEach(function (button) {
+        button.addEventListener("click", function () {
+            document.querySelectorAll(
+                ".filter-row button"
+            ).forEach(b => b.classList.remove("active"));
+
+            button.classList.add("active");
+
+            currentFilter =
+                button.getAttribute("data-filter");
+
+            renderConversationList();
+        });
+    });
+
+    document.getElementById(
+        "refreshButton"
+    ).addEventListener("click", loadConversations);
+
+    document.getElementById(
+        "soundButton"
+    ).addEventListener("click", async function () {
+        try {
+            audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+            await audioContext.resume();
+
+            soundEnabled = true;
+
+            this.textContent = "🔔 Sound Enabled";
+
+        } catch (error) {
+            alert("Sound could not be enabled in this browser.");
+        }
+    });
+
+    connectSocket();
+
+})();
+</script>
+
+</body>
+</html>
