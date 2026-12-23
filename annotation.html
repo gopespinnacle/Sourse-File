@@ -630,6 +630,16 @@ html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Ari
 .gpa-tree-item{min-width:0}
 
 .gpa-empty{padding:14px 10px;color:#64748b;font-size:12px;line-height:1.6}
+#gpaScheduledMaterials{overflow:auto;max-height:34%;padding:0 8px 10px;flex-shrink:0;border-top:1px solid #edf0f6}
+.gpa-scheduled-label{padding-top:12px}
+.gpa-scheduled-item{display:block;width:100%;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:9px 10px;margin:4px 0;cursor:pointer;color:#334155}
+.gpa-scheduled-item:hover{background:#eef2ff;border-color:#c7d2fe}
+.gpa-scheduled-item.active{background:#e0e7ff;border-color:#818cf8}
+.gpa-scheduled-subject{font-size:11px;font-weight:800;color:#3730a3}
+.gpa-scheduled-topic{font-size:11px;font-weight:650;margin-top:3px;line-height:1.35}
+.gpa-scheduled-meta{font-size:10px;color:#64748b;margin-top:4px}
+.gpa-scheduled-status{font-size:10px;color:#64748b;padding:8px 10px;line-height:1.5}
+
 .gpa-side-foot{border-top:1px solid #edf0f6;padding:11px 14px;color:#94a3b8;font-size:10px;line-height:1.5}
 .gpa-ribbon{height:42px;flex-shrink:0;display:flex;align-items:center;gap:5px;padding:0 14px 0 270px;background:#fff;border-bottom:1px solid #e2e8f0;overflow-x:auto;white-space:nowrap}
 .gpa-ribbon button{border:1px solid transparent;border-radius:7px;background:transparent;padding:7px 10px;color:#475569;font-size:11px;font-weight:700;cursor:pointer}
@@ -735,7 +745,9 @@ html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Ari
 <aside id="gpaNotebookSidebar" aria-label="Teacher notebooks">
  <div class="gpa-side-head"><div class="gpa-side-brand">Gopes Pinnacle Academy</div><div class="gpa-side-subtitle">My notebooks</div><input id="gpaNotebookSearch" class="gpa-side-search" type="search" placeholder="Search notebooks…" aria-label="Search notebooks"><div class="gpa-side-actions"><button class="gpa-side-btn primary" id="gpaAddNotebook" type="button">＋ Notebook</button><button class="gpa-side-btn" id="gpaAddSection" type="button">＋ Section</button></div></div>
  <div class="gpa-side-label">Notebook library</div><div id="gpaNotebookTree"><div class="gpa-empty">Loading your notebook workspace…</div></div>
- <div class="gpa-side-foot">Notebook list is currently stored in this browser. Teacher-mapped notebooks require the academy backend connection.</div>
+ <div class="gpa-side-label gpa-scheduled-label">Scheduled period materials</div>
+ <div id="gpaScheduledMaterials"><div class="gpa-empty">Loading saved class materials…</div></div>
+ <div class="gpa-side-foot">Your personal notebooks remain stored in this browser. Scheduled materials are retrieved from the academy server.</div>
 </aside>
 
 

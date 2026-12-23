@@ -136,6 +136,45 @@
     }
   }
 
+  async function loadMaterial(materialId) {
+    if (!materialId) throw new Error('Saved material ID is missing.');
+    const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+    if (!token) throw new Error('Your login session was not found. Please sign in again.');
+    const response = await fetch(`${API}/${encodeURIComponent(materialId)}`, {
+      method: 'GET', headers: { Authorization: `Bearer ${token}` }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success || !result.material) {
+      throw new Error(result.message || 'Unable to open this saved learning material.');
+    }
+    const material = result.material;
+    const canvas = window.AnnotationCanvasV1;
+    if (!canvas || typeof canvas.loadDocument !== 'function') {
+      throw new Error('The annotation workspace is not ready. Please refresh and try again.');
+    }
+    const pages = Array.isArray(material.pages) ? material.pages : [];
+    const backgrounds = Array.isArray(material.pageBackgrounds) ? material.pageBackgrounds : [];
+    canvas.loadDocument(pages, backgrounds, 0);
+    const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
+    setText('materialSubject', material.subject || 'General');
+    setText('materialChapterNumber', material.chapterNo ? 'Chapter No. ' + material.chapterNo : '');
+    setText('materialTopic', material.topic || 'Learning Material');
+    let details = {};
+    try { details = JSON.parse(sessionStorage.getItem('learningMaterialDetails') || '{}'); } catch (_) {}
+    Object.assign(details, {
+      teacher: material.teacher || details.teacher || '',
+      teacherName: material.teacherName || details.teacherName || '',
+      className: material.className || details.className || '',
+      subject: material.subject || 'General', chapterNo: material.chapterNo || '',
+      chapterName: material.chapterName || '', topic: material.topic || '',
+      description: material.description || '', periodId: material.periodId || ''
+    });
+    sessionStorage.setItem('learningMaterialDetails', JSON.stringify(details));
+    if (material.periodId) sessionStorage.setItem('gopesAnnotationMaterialId:' + material.periodId, material._id);
+    markSaved();
+    return material;
+  }
+
   function addLeaveDialog() {
     if (document.getElementById('annotationUnsavedDialogV1')) return;
     const overlay = document.createElement('div');
@@ -185,7 +224,7 @@
     // Editing interactions update the comparison automatically; no interval or storage backup is used here.
     const workspace = document.getElementById('annotationWorkspaceV1');
     if (workspace) workspace.addEventListener('pointerup', () => { /* snapshot comparison detects edits */ });
-    window.AnnotationPageV1 = { saveMaterial, hasUnsavedChanges, markSaved };
+    window.AnnotationPageV1 = { saveMaterial, hasUnsavedChanges, markSaved, loadMaterial };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

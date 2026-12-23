@@ -1079,6 +1079,30 @@ function getAllPages() {
 
 /*
 ===========================================================
+LOAD COMPLETE SAVED MATERIAL DOCUMENT
+Restores every annotation page and its matching background.
+===========================================================
+*/
+function loadDocument(savedPages, savedBackgrounds, savedCurrentPage = 0) {
+    if (!Array.isArray(savedPages) || !savedPages.length) {
+        throw new Error("This saved material does not contain annotation pages.");
+    }
+    annotationPages = JSON.parse(JSON.stringify(savedPages.map(p => Array.isArray(p) ? p : [])));
+    annotationPageBackgrounds = annotationPages.map((_, i) => {
+        const bg = Array.isArray(savedBackgrounds) ? savedBackgrounds[i] : "white";
+        return ["white", "ruled", "four-line", "grid", "dots"].includes(bg) ? bg : "white";
+    });
+    currentPageIndex = Number.isInteger(savedCurrentPage) ? savedCurrentPage : 0;
+    if (currentPageIndex < 0 || currentPageIndex >= annotationPages.length) currentPageIndex = 0;
+    history = JSON.parse(JSON.stringify(annotationPages[currentPageIndex] || []));
+    historyIndex = history.length - 1;
+    redraw();
+    applyPageBackground();
+    return { totalPages: annotationPages.length, currentPage: currentPageIndex + 1 };
+}
+
+/*
+===========================================================
 CLEAR LOCAL ANNOTATION
 ===========================================================
 */
@@ -2983,7 +3007,9 @@ setPageBackground,
 
 getPageBackground,
 
-getAllPageBackgrounds
+loadDocument,
+
+    getAllPageBackgrounds
 
 };
 

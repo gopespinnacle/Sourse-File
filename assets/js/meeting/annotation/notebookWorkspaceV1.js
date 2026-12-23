@@ -106,4 +106,76 @@
   const initialPageId = pageNow()?.id || null;
   const initializePageContent = () => { if (window.AnnotationCanvasV1 && window.AnnotationCanvasV1.getCanvas?.()) { activatePageContent(initialPageId, false); } else { requestAnimationFrame(initializePageContent); } };
   initializePageContent();
+
+  // Scheduled Period Materials: server-backed records, separate from local notebooks.
+  const scheduledRoot = document.getElementById('gpaScheduledMaterials');
+  const MATERIAL_API = 'https://academy-backend-eatl.onrender.com/api/annotation-materials';
+  let scheduledMaterials = [];
+  let activeMaterialId = '';
+  const escapeMaterialText = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  async function loadScheduledMaterials() {
+    if (!scheduledRoot) return;
+    const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+    if (!token) {
+      scheduledRoot.innerHTML = '<div class="gpa-scheduled-status">Sign in as a teacher to view scheduled materials.</div>';
+      return;
+    }
+    scheduledRoot.innerHTML = '<div class="gpa-scheduled-status">Loading saved class materials…</div>';
+    try {
+      const response = await fetch(MATERIAL_API + '/mine', {
+        method: 'GET', headers: { Authorization: 'Bearer ' + token }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load scheduled materials.');
+      scheduledMaterials = Array.isArray(result.materials) ? result.materials : [];
+      renderScheduledMaterials();
+    } catch (error) {
+      console.error('GPA SCHEDULED MATERIALS LOAD ERROR:', error);
+      scheduledRoot.innerHTML = '<div class="gpa-scheduled-status">' + escapeMaterialText(error.message || 'Unable to load scheduled materials.') + '</div>';
+    }
+  }
+
+  function renderScheduledMaterials() {
+    if (!scheduledRoot) return;
+    if (!scheduledMaterials.length) {
+      scheduledRoot.innerHTML = '<div class="gpa-scheduled-status">No saved scheduled-period materials found.</div>';
+      return;
+    }
+    scheduledRoot.innerHTML = scheduledMaterials.map(material => {
+      const id = String(material._id || '');
+      const chapter = material.chapterNo ? 'Chapter ' + material.chapterNo + ' · ' : '';
+      const className = material.className || '';
+      return `<button type="button" class="gpa-scheduled-item ${id === activeMaterialId ? 'active' : ''}" data-material-id="${escapeMaterialText(id)}">
+        <div class="gpa-scheduled-subject">${escapeMaterialText(material.subject || 'General')}</div>
+        <div class="gpa-scheduled-topic">${escapeMaterialText(chapter + (material.topic || material.chapterName || 'Learning Material'))}</div>
+        <div class="gpa-scheduled-meta">${escapeMaterialText(className)}${className ? ' · ' : ''}${Array.isArray(material.pages) ? material.pages.length : 0} page(s)</div>
+      </button>`;
+    }).join('');
+    scheduledRoot.querySelectorAll('[data-material-id]').forEach(button =>
+      button.addEventListener('click', () => openScheduledMaterial(button.dataset.materialId)));
+  }
+
+  async function openScheduledMaterial(materialId) {
+    if (!materialId) return;
+    if (window.AnnotationPageV1?.hasUnsavedChanges?.()) {
+      if (!confirm('The current annotation has unsaved changes. Open the saved scheduled material and discard the current unsaved changes?')) return;
+    }
+    const oldTitle = document.getElementById('materialTitle')?.textContent || '';
+    if (document.getElementById('materialTitle')) document.getElementById('materialTitle').textContent = 'Loading saved material…';
+    try {
+      const material = await window.AnnotationPageV1.loadMaterial(materialId);
+      activeMaterialId = String(material._id);
+      const title = [material.className, material.subject, material.topic].filter(Boolean).join(' / ');
+      if (document.getElementById('materialTitle')) document.getElementById('materialTitle').textContent = title || 'Scheduled Period Material';
+      renderScheduledMaterials();
+    } catch (error) {
+      console.error('GPA OPEN SCHEDULED MATERIAL ERROR:', error);
+      if (document.getElementById('materialTitle')) document.getElementById('materialTitle').textContent = oldTitle;
+      alert(error.message || 'Unable to open this saved material.');
+    }
+  }
+
+  loadScheduledMaterials();
 })();
