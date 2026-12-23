@@ -131,28 +131,45 @@ flex-shrink: 0;
       <div class="empty"><div class="empty-icon"><i class="fa-solid fa-calendar-day"></i></div><div><strong>Your assigned classes are ready</strong><span>Open My Classes to view your assigned periods and student lists. Your existing class data remains connected.</span></div></div>
       <div class="class-row"><div class="subject-icon"><i class="fa-solid fa-users"></i></div><div class="class-info"><strong>My Classes & Student Lists</strong><span>View assigned classes, periods and students</span></div><button class="primary" onclick="goToPeriods()">Open →</button></div>
 
-      <!-- TEACHER MESSENGER BLOCK -->
-<div class="class-row"
-     style="background:linear-gradient(100deg,#eff6ff,#ffffff);
-            border-color:#cfe0ff;
-            cursor:pointer;"
-     onclick="location.href='messenger.html'">
+      <!-- TEACHER MESSENGER WITH LIVE UNREAD BADGE -->
+<div class="stat"
+     onclick="location.href='messenger/messenger.html'"
+     style="position:relative;border:1px solid #cfe0ff;">
 
-    <div class="subject-icon"
-         style="background:#dbeafe;color:#2563eb;">
+    <!-- WHATSAPP-STYLE UNREAD BADGE -->
+    <span id="teacherMessengerUnreadBadge"
+          style="
+              display:none;
+              position:absolute;
+              top:7px;
+              right:8px;
+              min-width:21px;
+              height:21px;
+              padding:0 6px;
+              align-items:center;
+              justify-content:center;
+              background:#e53935;
+              color:#ffffff;
+              font-size:11px;
+              font-weight:800;
+              border-radius:20px;
+              box-shadow:0 2px 6px #0002;
+          ">
+        0
+    </span>
+
+    <div class="stat-icon blue">
         <i class="fa-solid fa-comments"></i>
     </div>
 
-    <div class="class-info">
-        <strong>Messenger</strong>
-        <span>Chat with your assigned students</span>
+    <div class="stat-copy">
+        <strong>Open</strong>
+        <span>Messenger</span>
+        <small>Teacher–Student Chats</small>
     </div>
 
-    <button class="primary"
-            type="button"
-            onclick="event.stopPropagation();location.href='messenger.html'">
-        Open →
-    </button>
+    <i class="fa fa-chevron-right stat-arrow"></i>
+
 </div>
       <div class="class-row"><div class="subject-icon" style="background:#fff0d5;color:#c78100"><i class="fa-solid fa-clipboard-check"></i></div><div class="class-info"><strong>Daily Class Register</strong><span>Continue to your class register</span></div><button class="primary" onclick="location.href='teacher-class-register.html'">Open →</button></div>
     </article>
@@ -744,5 +761,39 @@ renderMiniCalendar();loadDashboard();
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="messenger/chat/messengerWebNotifications.js"></script>
 <script src="messenger/chat/primaryUserChatSocket.js"></script>
+<script>
+/* ============================================
+   TEACHER DASHBOARD — LIVE MESSENGER UNREAD
+   Uses the existing GPA Messenger Socket.IO.
+============================================ */
 
+window.updateGPAMessengerUnreadCounts = function (counts) {
+
+    const badge = document.getElementById(
+        "teacherMessengerUnreadBadge"
+    );
+
+    if (!badge) return;
+
+    // Backend counts are grouped by contact ID.
+    const totalUnread = Object.values(counts || {})
+        .reduce(function (total, count) {
+            return total + Number(count || 0);
+        }, 0);
+
+    if (totalUnread > 0) {
+
+        badge.textContent =
+            totalUnread > 99 ? "99+" : String(totalUnread);
+
+        badge.style.display = "inline-flex";
+
+    } else {
+
+        badge.textContent = "0";
+        badge.style.display = "none";
+
+    }
+};
+</script>
 </body></html>
