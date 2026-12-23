@@ -1561,7 +1561,12 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif!important;background:linear-g
 .gp-cap{position:relative;z-index:1;font-size:75px;filter:drop-shadow(0 12px 10px rgba(20,79,165,.2));transform:rotate(-7deg)}
 .gp-books{position:absolute;bottom:26px;display:flex;flex-direction:column;gap:3px;width:120px;transform:rotate(-4deg)}.gp-books i{height:10px;border-radius:3px;background:linear-gradient(90deg,#0d5bcb,#62b3ff);box-shadow:0 3px 5px #9bbce8}.gp-books i:nth-child(2){background:linear-gradient(90deg,#f8fbff,#9dc8f7)}.gp-books i:nth-child(3){background:linear-gradient(90deg,#1744a4,#397cf0)}
 .gp-quote{position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:clamp(13px,1.2vw,17px);font-weight:750;line-height:1.55;color:#173d86;text-align:center}
-.gp-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.gp-stat-grid{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
 .gp-stat-card{min-width:0;display:flex;align-items:center;gap:13px;padding:17px 15px;border-radius:19px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.98);box-shadow:0 7px 20px rgba(35,87,157,.08);transition:transform .2s,box-shadow .2s}
 .gp-stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(35,87,157,.13)}
 .gp-stat-icon{flex:0 0 52px;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:22px}
@@ -2088,6 +2093,43 @@ body {
       <div><strong id="gpUpcomingCount">—</strong><span>Upcoming Classes</span></div>
       <i class="fa-solid fa-chevron-right gp-stat-arrow"></i>
     </article>
+
+    <!-- GPA STUDENT MESSENGER CARD -->
+<article class="gp-stat-card gp-stat-messenger"
+         onclick="go('messenger/messenger.html')"
+         style="position:relative; cursor:pointer;">
+
+    <div class="gp-stat-icon">
+        <i class="fa-solid fa-comments"></i>
+    </div>
+
+    <div>
+        <strong>Open</strong>
+        <span>Messenger</span>
+    </div>
+
+    <span id="studentMessengerUnreadBadge"
+          style="
+            display:none;
+            position:absolute;
+            top:7px;
+            right:8px;
+            min-width:19px;
+            height:19px;
+            padding:0 5px;
+            border-radius:50px;
+            background:#dc2626;
+            color:white;
+            font-size:11px;
+            font-weight:800;
+            align-items:center;
+            justify-content:center;
+            z-index:10;
+            box-shadow:0 2px 6px rgba(220,38,38,.35);
+          ">0</span>
+
+    <i class="fa-solid fa-chevron-right gp-stat-arrow"></i>
+</article>
     <article class="gp-stat-card gp-stat-red">
       <div class="gp-stat-icon"><i class="fa-solid fa-circle-play"></i></div>
       <div><strong id="gpLiveCount">—</strong><span>Live Class</span></div>
@@ -4326,6 +4368,132 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     loadCuriosityVideos();
+})();
+</script>
+
+<!-- GPA STUDENT MESSENGER LIVE NOTIFICATIONS -->
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script src="messenger/chat/messengerWebNotifications.js"></script>
+<script src="messenger/chat/primaryUserChatSocket.js"></script>
+
+<script>
+(function () {
+
+    let previousUnreadTotal = null;
+    let audioContext = null;
+
+    const badge = document.getElementById(
+        "studentMessengerUnreadBadge"
+    );
+
+    if (!badge) return;
+
+    function playStudentMessengerSound() {
+
+        try {
+
+            if (!audioContext) {
+                audioContext = new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+            }
+
+            if (audioContext.state === "suspended") {
+                audioContext.resume();
+            }
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = 780;
+
+            gain.gain.setValueAtTime(
+                0.08,
+                audioContext.currentTime
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                audioContext.currentTime + 0.25
+            );
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.25);
+
+        } catch (error) {
+            console.warn(
+                "Student Messenger sound unavailable:",
+                error
+            );
+        }
+    }
+
+    window.updateGPAMessengerUnreadCounts = function (counts) {
+
+        const totalUnread = Object.values(counts || {})
+            .reduce(function (total, count) {
+                return total + Number(count || 0);
+            }, 0);
+
+        if (totalUnread > 0) {
+
+            badge.textContent =
+                totalUnread > 99 ? "99+" : String(totalUnread);
+
+            badge.style.display = "inline-flex";
+
+        } else {
+
+            badge.textContent = "0";
+            badge.style.display = "none";
+
+        }
+
+        // Do not play a sound for the initial unread-count load.
+        // Play only when the unread count increases afterwards.
+        if (
+            previousUnreadTotal !== null &&
+            totalUnread > previousUnreadTotal
+        ) {
+            playStudentMessengerSound();
+        }
+
+        previousUnreadTotal = totalUnread;
+
+    };
+
+    // Allow the browser to activate audio after the student's first interaction.
+    document.addEventListener("click", function unlockMessengerAudio() {
+
+        try {
+
+            if (!audioContext) {
+                audioContext = new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+            }
+
+            if (audioContext.state === "suspended") {
+                audioContext.resume();
+            }
+
+        } catch (error) {
+            console.warn("Audio activation unavailable:", error);
+        }
+
+        document.removeEventListener(
+            "click",
+            unlockMessengerAudio
+        );
+
+    });
+
 })();
 </script>
 </body>
