@@ -109,6 +109,30 @@ flex-shrink: 0;
     <article class="panel"><div class="heading"><div class="panel-title"><span class="title-icon"><i class="fa-solid fa-chalkboard-user"></i></span>Teaching Workspace</div><a class="text-link" href="teacher-periods.html">View Classes <i class="fa fa-arrow-right"></i></a></div>
       <div class="empty"><div class="empty-icon"><i class="fa-solid fa-calendar-day"></i></div><div><strong>Your assigned classes are ready</strong><span>Open My Classes to view your assigned periods and student lists. Your existing class data remains connected.</span></div></div>
       <div class="class-row"><div class="subject-icon"><i class="fa-solid fa-users"></i></div><div class="class-info"><strong>My Classes & Student Lists</strong><span>View assigned classes, periods and students</span></div><button class="primary" onclick="goToPeriods()">Open →</button></div>
+
+      <!-- TEACHER MESSENGER BLOCK -->
+<div class="class-row"
+     style="background:linear-gradient(100deg,#eff6ff,#ffffff);
+            border-color:#cfe0ff;
+            cursor:pointer;"
+     onclick="location.href='messenger.html'">
+
+    <div class="subject-icon"
+         style="background:#dbeafe;color:#2563eb;">
+        <i class="fa-solid fa-comments"></i>
+    </div>
+
+    <div class="class-info">
+        <strong>Messenger</strong>
+        <span>Chat with your assigned students</span>
+    </div>
+
+    <button class="primary"
+            type="button"
+            onclick="event.stopPropagation();location.href='messenger.html'">
+        Open →
+    </button>
+</div>
       <div class="class-row"><div class="subject-icon" style="background:#fff0d5;color:#c78100"><i class="fa-solid fa-clipboard-check"></i></div><div class="class-info"><strong>Daily Class Register</strong><span>Continue to your class register</span></div><button class="primary" onclick="location.href='teacher-class-register.html'">Open →</button></div>
     </article>
     <article class="panel"><div class="heading"><div class="panel-title"><span class="title-icon"><i class="fa-regular fa-calendar-days"></i></span>My Calendar</div><a class="text-link" href="teacher-calendar.html">Full Calendar</a></div><div class="calendar-top"><button onclick="changeMonth(-1)" aria-label="Previous month"><i class="fa fa-chevron-left"></i></button><strong id="calendarMonth">Month Year</strong><button onclick="changeMonth(1)" aria-label="Next month"><i class="fa fa-chevron-right"></i></button></div><div class="calendar-grid" id="miniCalendar"></div><div class="calendar-note"><i class="fa fa-circle-info"></i> View academy events, holidays and teaching schedules in the full calendar.</div></article>
