@@ -171,11 +171,20 @@ function openGPATesting() {
 
 /* ================= JOIN CLASS ================= */
 
+
 async function joinClass(){
 
     try{
 
-        // Mark attendance (optional)
+        if (!periodId) {
+            alert("Period ID not found. Please reopen your class.");
+            return;
+        }
+
+        // ==========================================
+        // 1. MARK STUDENT ATTENDANCE
+        // ==========================================
+
         await fetch(
             "https://academy-backend-eatl.onrender.com/api/student-attendance/mark",
             {
@@ -195,7 +204,56 @@ async function joinClass(){
             }
         );
 
-        // Get teacher's meeting link
+        // ==========================================
+        // 2. NOTIFY THE ASSIGNED TEACHER
+        // ==========================================
+
+        try {
+
+            const notificationResponse = await fetch(
+                "https://academy-backend-eatl.onrender.com/api/student/notify-teacher-join",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":"application/json",
+                        "Authorization":"Bearer " + token
+                    },
+                    body:JSON.stringify({
+                        periodId: periodId,
+                        subject: subject
+                    })
+                }
+            );
+
+            const notificationData =
+                await notificationResponse.json();
+
+            console.log(
+                "TEACHER WHATSAPP NOTIFICATION:",
+                notificationData
+            );
+
+            if (!notificationResponse.ok) {
+                console.error(
+                    "Teacher notification failed:",
+                    notificationData.message
+                );
+            }
+
+        } catch(notificationError) {
+
+            // Notification failure must not prevent the student joining.
+            console.error(
+                "Teacher WhatsApp notification error:",
+                notificationError
+            );
+
+        }
+
+        // ==========================================
+        // 3. GET EXISTING TEACHER MEETING LINK
+        // ==========================================
+
         const response = await fetch(
             `https://academy-backend-eatl.onrender.com/api/student/meeting-link/${periodId}`,
             {
@@ -206,6 +264,7 @@ async function joinClass(){
         );
 
         const data = await response.json();
+
         console.log("Period ID:", periodId);
 
         if(!response.ok){
@@ -213,7 +272,10 @@ async function joinClass(){
             return;
         }
 
-        // Open Google Meet
+        // ==========================================
+        // 4. OPEN EXISTING GOOGLE MEET
+        // ==========================================
+
         window.open(data.meetingLink, "_blank");
 
     }catch(err){
@@ -224,6 +286,8 @@ async function joinClass(){
     }
 
 }
+
+
 /* ================= NAV ================= */
 
 function logout(){
