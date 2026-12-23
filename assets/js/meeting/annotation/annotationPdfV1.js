@@ -225,15 +225,13 @@ pdfDocument = await loadingTask.promise;
 
     function init() {
 
-        const button = document.getElementById(buttonId);
-        const input = document.getElementById(inputId);
+    const button = document.getElementById(buttonId);
+    const input = document.getElementById(inputId);
 
-        if (!button || !input) {
-            console.warn(
-                "GPA PDF: Upload button or file input not found."
-            );
-            return;
-        }
+    // Upload controls are optional.
+    // Saved PDFs can still be opened from the sidebar.
+
+    if (button && input) {
 
         button.addEventListener("click", () => {
             input.click();
@@ -248,10 +246,14 @@ pdfDocument = await loadingTask.promise;
             }
 
             input.value = "";
+
         });
 
-        console.log("GPA ORIGINAL PDF CONTROLLER READY");
     }
+
+    console.log("GPA ORIGINAL PDF CONTROLLER READY");
+
+}
 
     return {
         init,
