@@ -833,12 +833,15 @@ function openGPATesting() {
     window.open(testUrl, "_blank");
 
 }
+
 async function joinClassFromAnnotation() {
     const button = document.getElementById("joinClassFromAnnotation");
+
     if (!button || button.disabled) return;
 
-    // Open synchronously from the button click to avoid popup blockers.
+    // Open synchronously to avoid popup blockers.
     const meetWindow = window.open("about:blank", "_blank");
+
     if (!meetWindow) {
         alert("Please allow pop-ups for this website to join the class.");
         return;
@@ -846,45 +849,159 @@ async function joinClassFromAnnotation() {
 
     button.disabled = true;
     const originalText = button.textContent;
+
     button.textContent = "Connecting...";
+
+    let notificationWarning = "";
 
     try {
         const token = sessionStorage.getItem("token");
+
         if (!token) {
             meetWindow.close();
-            alert("Your login session was not found. Please sign in again, then reopen the annotation page.");
+
+            alert("Your login session was not found. Please sign in again.");
             return;
         }
 
+        // Get the exact scheduled period ID.
+        const params = new URLSearchParams(window.location.search);
+
+        const periodId =
+            params.get("periodId") ||
+            sessionStorage.getItem("assignedPeriodId") ||
+            sessionStorage.getItem("currentPeriodId") ||
+            sessionStorage.getItem("periodId");
+
+        // Prevent duplicate notifications for the same period on the same day.
+        if (periodId) {
+            const now = new Date();
+
+            const today =
+                now.getFullYear() + "-" +
+                String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                String(now.getDate()).padStart(2, "0");
+
+            const notificationKey =
+                "gpaClassStartWhatsApp:" + periodId + ":" + today;
+
+            if (!sessionStorage.getItem(notificationKey)) {
+                try {
+                    const notificationResponse = await fetch(
+                        "https://academy-backend-eatl.onrender.com/api/teacher/notify-period-class-start",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": "Bearer " + token
+                            },
+                            body: JSON.stringify({
+                                periodId: periodId
+                            })
+                        }
+                    );
+
+                    const notificationData =
+                        await notificationResponse.json();
+
+                    console.log(
+                        "CLASS WHATSAPP NOTIFICATION:",
+                        notificationData
+                    );
+
+                    if (
+                        notificationData.sent > 0 ||
+                        notificationData.success === true
+                    ) {
+                        sessionStorage.setItem(
+                            notificationKey,
+                            "sent"
+                        );
+                    }
+
+                    if (!notificationResponse.ok) {
+                        notificationWarning =
+                            notificationData.message ||
+                            "WhatsApp notification could not be sent.";
+                    }
+
+                } catch (notificationError) {
+                    console.error(
+                        "WHATSAPP NOTIFICATION ERROR:",
+                        notificationError
+                    );
+
+                    notificationWarning =
+                        "WhatsApp notification could not be sent.";
+                }
+            }
+        } else {
+            notificationWarning =
+                "Period ID was missing. WhatsApp notification was not sent.";
+        }
+
+        // EXISTING GOOGLE MEET PROCESS — PRESERVED.
         const meetingResponse = await fetch(
             "https://academy-backend-eatl.onrender.com/api/teacher/my-meeting-link",
             {
                 method: "GET",
-                headers: { "Authorization": "Bearer " + token }
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
             }
         );
 
         let meetingData = {};
-        try { meetingData = await meetingResponse.json(); } catch (_) {}
+
+        try {
+            meetingData = await meetingResponse.json();
+        } catch (_) {}
 
         if (!meetingResponse.ok || !meetingData.meetingLink) {
             meetWindow.close();
-            alert(meetingData.message || "Google Meet link is not available for the logged-in teacher.");
+
+            alert(
+                meetingData.message ||
+                "Google Meet link is not available for the logged-in teacher."
+            );
+
             return;
         }
 
-        // This endpoint resolves the unique meeting link for the logged-in teacher.
+        // Open the existing teacher Google Meet link.
         meetWindow.location.href = meetingData.meetingLink;
-        sessionStorage.setItem("teacherMeetingLink", meetingData.meetingLink);
+
+        sessionStorage.setItem(
+            "teacherMeetingLink",
+            meetingData.meetingLink
+        );
+
+        if (notificationWarning) {
+            alert(
+                "Google Meet is opening.\n\nWhatsApp notice: " +
+                notificationWarning
+            );
+        }
+
     } catch (error) {
-        console.error("ANNOTATION JOIN CLASS ERROR:", error);
-        if (meetWindow && !meetWindow.closed) meetWindow.close();
+        console.error(
+            "ANNOTATION JOIN CLASS ERROR:",
+            error
+        );
+
+        if (meetWindow && !meetWindow.closed) {
+            meetWindow.close();
+        }
+
         alert("Unable to open Google Meet. Please try again.");
+
     } finally {
         button.disabled = false;
         button.textContent = originalText;
     }
 }
+
+
 </script>
 
 <!-- =====================================================
