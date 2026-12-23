@@ -498,6 +498,18 @@ button, .back-link {
 const unreadStorageKey = "gpa_founder_monitor_unread_v1";
 const seenMessagesKey = "gpa_founder_monitor_seen_v1";
 
+const activityStorageKey = "gpa_founder_monitor_activity_v1";
+
+let lastActivityByConversation = {};
+
+try {
+    lastActivityByConversation = JSON.parse(
+        localStorage.getItem(activityStorageKey) || "{}"
+    );
+} catch (error) {
+    lastActivityByConversation = {};
+}
+
 let unreadByConversation = {};
 let seenMessageIds = [];
 
@@ -796,12 +808,32 @@ calculateFounderUnread();
 // SORT CONVERSATIONS — LATEST MESSAGE FIRST
 // =============================================
 
+// =============================================
+// SORT: UNREAD FIRST, NEWEST MESSAGE FIRST
+// =============================================
+
 filtered.sort(function (a, b) {
 
-    const dateA = new Date(a.lastMessageAt || 0).getTime();
-    const dateB = new Date(b.lastMessageAt || 0).getTime();
+    const idA = String(a.conversationId);
+    const idB = String(b.conversationId);
 
-    return dateB - dateA;
+    // Conversations with unread messages come first.
+    const unreadA = Number(unreadByConversation[idA] || 0);
+    const unreadB = Number(unreadByConversation[idB] || 0);
+
+    if (unreadA > 0 && unreadB === 0) return -1;
+    if (unreadB > 0 && unreadA === 0) return 1;
+
+    // Prefer the locally recorded live-message arrival time.
+    const activityA =
+        Number(lastActivityByConversation[idA] || 0) ||
+        new Date(a.lastMessageAt || 0).getTime() || 0;
+
+    const activityB =
+        Number(lastActivityByConversation[idB] || 0) ||
+        new Date(b.lastMessageAt || 0).getTime() || 0;
+
+    return activityB - activityA;
 
 });
 
@@ -979,6 +1011,14 @@ renderConversationList();
 
     const id = String(message.conversationId);
     const messageId = String(message.messageId || "");
+
+    // Record exact local arrival time for conversation sorting.
+lastActivityByConversation[id] = Date.now();
+
+localStorage.setItem(
+    activityStorageKey,
+    JSON.stringify(lastActivityByConversation)
+);
 
     // Prevent the same message being counted twice.
     if (messageId && seenMessageIds.includes(messageId)) {
