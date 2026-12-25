@@ -361,6 +361,31 @@ body {
     color: #856b58;
 }
 
+
+.start-test-button {
+    display: inline-block;
+    border: 0;
+    background: linear-gradient(110deg, #7c1018, #a72a2d);
+    color: white;
+    padding: 13px 28px;
+    border-radius: 9px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 14px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(83, 8, 14, .18);
+}
+
+.start-test-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
 .upload-button {
     display: inline-block;
     background: linear-gradient(110deg, #7c1018, #a72a2d);
@@ -617,7 +642,7 @@ body {
             </div>
 
             <div class="timer-note">
-                Your drawing competition duration is 2 hours.
+                Your 2-hour competition timer will begin when you click Start Test.
             </div>
 
         </div>
@@ -748,7 +773,12 @@ body {
             <p>Supported formats: JPG, JPEG, PNG</p>
             <p>Maximum file size: 10 MB</p>
 
-            <label for="artworkInput" class="upload-button">
+            <button type="button" id="startDrawingTest" class="start-test-button">
+                <i class="fa-solid fa-play"></i>
+                START TEST
+            </button>
+
+            <label for="artworkInput" id="chooseArtworkLabel" class="upload-button is-hidden">
                 <i class="fa-solid fa-folder-open"></i>
                 Choose Artwork
             </label>
@@ -757,6 +787,7 @@ body {
                 type="file"
                 id="artworkInput"
                 accept="image/jpeg,image/png"
+                disabled
             >
 
         </div>
@@ -1097,7 +1128,140 @@ async function loadDrawingParticipant() {
     }
 }
 
+
 loadDrawingParticipant();
+
+/* =====================================
+   START TEST AND 2-HOUR COUNTDOWN
+   The timer starts only after the participant clicks START TEST.
+   The start time is retained in this browser if the page is refreshed.
+===================================== */
+
+const startDrawingTestButton = document.getElementById("startDrawingTest");
+const chooseArtworkLabel = document.getElementById("chooseArtworkLabel");
+const countdownDisplay = document.getElementById("countdown");
+const drawingDurationMs = 2 * 60 * 60 * 1000;
+let drawingTimerInterval = null;
+let drawingTestExpired = false;
+
+function drawingTestStorageKey() {
+    const participantId = document.getElementById("participantId").textContent.trim();
+    return "psc26_drawing_test_started_" + participantId;
+}
+
+function formatDrawingTime(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [hours, minutes, seconds]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+}
+
+function lockDrawingTestAfterExpiry() {
+    drawingTestExpired = true;
+    clearInterval(drawingTimerInterval);
+    countdownDisplay.textContent = "00:00:00";
+    artworkInput.disabled = true;
+    document.getElementById("removeArtwork").disabled = true;
+    submitButton.disabled = true;
+    startDrawingTestButton.disabled = true;
+    chooseArtworkLabel.classList.add("is-hidden");
+    showUploadMessage(
+        "Your 2-hour competition time has ended. Artwork selection and submission are closed.",
+        true
+    );
+}
+
+function updateDrawingCountdown(endTime) {
+    const remaining = endTime - Date.now();
+
+    if (remaining <= 0) {
+        lockDrawingTestAfterExpiry();
+        return;
+    }
+
+    countdownDisplay.textContent = formatDrawingTime(remaining);
+}
+
+function activateDrawingTest(startTime) {
+    const endTime = startTime + drawingDurationMs;
+
+    startDrawingTestButton.classList.add("is-hidden");
+    chooseArtworkLabel.classList.remove("is-hidden");
+    artworkInput.disabled = false;
+
+    updateDrawingCountdown(endTime);
+
+    if (drawingTimerInterval) {
+        clearInterval(drawingTimerInterval);
+    }
+
+    if (!drawingTestExpired) {
+        drawingTimerInterval = setInterval(
+            () => updateDrawingCountdown(endTime),
+            1000
+        );
+    }
+}
+
+function restoreDrawingTestIfStarted() {
+    const participantId = document.getElementById("participantId").textContent.trim();
+
+    if (!participantId || participantId === "Loading..." || participantId === "-") {
+        return;
+    }
+
+    const savedStartTime = Number(localStorage.getItem(drawingTestStorageKey()));
+
+    if (Number.isFinite(savedStartTime) && savedStartTime > 0) {
+        activateDrawingTest(savedStartTime);
+    } else {
+        startDrawingTestButton.classList.remove("is-hidden");
+        chooseArtworkLabel.classList.add("is-hidden");
+        artworkInput.disabled = true;
+        countdownDisplay.textContent = "02:00:00";
+    }
+}
+
+startDrawingTestButton.addEventListener("click", function () {
+    const participantId = document.getElementById("participantId").textContent.trim();
+
+    if (!participantId || participantId === "Loading..." || participantId === "-") {
+        alert("Participant details are still loading. Please wait and try again.");
+        return;
+    }
+
+    const existingStartTime = Number(localStorage.getItem(drawingTestStorageKey()));
+
+    if (Number.isFinite(existingStartTime) && existingStartTime > 0) {
+        activateDrawingTest(existingStartTime);
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you ready to start your Creative Arts Challenge?\n\n" +
+        "Your 2-hour timer will start immediately and cannot be paused."
+    );
+
+    if (!confirmed) return;
+
+    const startTime = Date.now();
+    localStorage.setItem(drawingTestStorageKey(), String(startTime));
+    activateDrawingTest(startTime);
+});
+
+// Participant details load asynchronously; wait until the participant ID is available.
+const drawingParticipantReadyCheck = setInterval(() => {
+    const participantId = document.getElementById("participantId").textContent.trim();
+
+    if (participantId && participantId !== "Loading..." && participantId !== "-") {
+        clearInterval(drawingParticipantReadyCheck);
+        restoreDrawingTestIfStarted();
+    }
+}, 300);
+
 
 
 /* =====================================
@@ -1115,6 +1279,12 @@ let selectedArtwork = null;
 let previewUrl = null;
 
 artworkInput.addEventListener("change", function () {
+
+    if (drawingTestExpired) {
+        showUploadMessage("Your competition time has ended.", true);
+        this.value = "";
+        return;
+    }
 
     const file = this.files[0];
 
@@ -1191,6 +1361,11 @@ function showUploadMessage(message, isError) {
 ===================================== */
 
 submitButton.addEventListener("click", async function () {
+
+    if (drawingTestExpired) {
+        showUploadMessage("Your competition time has ended. Submission is closed.", true);
+        return;
+    }
 
     if (!selectedArtwork) {
         showUploadMessage("Please select your artwork first.", true);
