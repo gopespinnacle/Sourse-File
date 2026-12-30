@@ -980,52 +980,104 @@ function continueToGoogleMeet(){
     window.location.href = "annotation.html?" + annotationParams.toString();
 }
 
-async function openTeacherGoogleMeet(){
-    /* ================= OPEN TEACHER GOOGLE MEET ================= */
+
+async function openTeacherGoogleMeet() {
 
     meetWindow = window.open("about:blank", "_blank");
 
-    if(!meetWindow){
+    if (!meetWindow) {
         alert("Please allow pop-ups for this website to join the class.");
         return;
     }
 
-    try{
+    try {
         const token = sessionStorage.getItem("token");
+        const params = new URLSearchParams(window.location.search);
+        const scheduleId = params.get("periodId");
 
-        const meetingResponse = await fetch(
-            "https://academy-backend-eatl.onrender.com/api/teacher/my-meeting-link",
+        if (!scheduleId) {
+            throw new Error("Scheduled period ID is missing.");
+        }
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/teacher/today-sessions",
             {
-                method:"GET",
-                headers:{ "Authorization":"Bearer " + token }
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
             }
         );
 
-        const meetingData = await meetingResponse.json();
+        const data = await response.json();
 
-        if(!meetingResponse.ok){
-            meetWindow.close();
-            alert(meetingData.message || "Teacher meeting link not available.");
-            return;
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load today's meeting.");
         }
 
-        if(!meetingData.meetingLink){
-            meetWindow.close();
-            alert("Google Meet link is not configured for this teacher.");
-            return;
+        const sessions = Array.isArray(data.sessions)
+            ? data.sessions
+            : [];
+
+        const session = sessions.find(item => {
+            const sessionScheduleId =
+                String(item.schedule?._id || item.schedule || "");
+
+            return (
+                sessionScheduleId === String(scheduleId) &&
+                item.sessionType !== "Compensation"
+            );
+        });
+
+        if (!session) {
+            throw new Error(
+                "Today's Google Meet session was not found. Please contact the academy administrator."
+            );
         }
 
-        meetWindow.location.href = meetingData.meetingLink;
-        sessionStorage.setItem("teacherMeetingLink", meetingData.meetingLink);
+        if (
+            !session.meetingExpiresAt ||
+            new Date() >= new Date(session.meetingExpiresAt)
+        ) {
+            throw new Error("This Google Meet link has expired.");
+        }
+
+        if (!session.meetingLink) {
+            throw new Error(
+                "Today's Google Meet link is not available yet."
+            );
+        }
+
+        meetWindow.location.href = session.meetingLink;
+
+        sessionStorage.setItem(
+            "teacherMeetingLink",
+            session.meetingLink
+        );
+
+        sessionStorage.setItem(
+            "currentTeacherSessionId",
+            session._id
+        );
+
         attendanceMarked = true;
-        document.getElementById("endClassBtn").style.display = "block";
-    }catch(err){
-        console.error("MEETING LINK ERROR:", err);
-        if(meetWindow && !meetWindow.closed) meetWindow.close();
-        alert("Unable to open the teacher's Google Meet.");
-    }
 
+        document.getElementById("endClassBtn").style.display = "block";
+
+    } catch (err) {
+
+        console.error("DAILY GOOGLE MEET ERROR:", err);
+
+        if (meetWindow && !meetWindow.closed) {
+            meetWindow.close();
+        }
+
+        alert(err.message || "Unable to open today's Google Meet.");
+    }
 }
+
+
+
 async function endClass(){
 
     // Save teacher leave time

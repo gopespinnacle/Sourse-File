@@ -165,30 +165,62 @@ renderGrid(Array.isArray(data) ? data : (data.data || []));
 
 /* ================= STATUS ================= */
 
-function getStatus(day, startTime, endTime){
+function getStatus(day, startTime, endTime) {
 
-const now = new Date();
+    const now = new Date();
 
-const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const today = days[now.getDay()];
+    const istNow = new Date(
+        now.toLocaleString("en-US", {
+            timeZone: "Asia/Kolkata"
+        })
+    );
 
-if(day !== today) return "disabled";
+    const days = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
 
-const [sh, sm] = startTime.split(":");
-const [eh, em] = endTime.split(":");
+    const today = days[istNow.getDay()];
 
-const start = new Date();
-start.setHours(sh, sm, 0);
+    if (day !== today) return "disabled";
 
-const end = new Date();
-end.setHours(eh, em, 0);
+    const [sh, sm] = startTime.split(":").map(Number);
+    const [eh, em] = endTime.split(":").map(Number);
 
-if(now >= start && now <= end) return "live";
-if(now < start) return "upcoming";
+    const currentMinutes =
+        istNow.getHours() * 60 + istNow.getMinutes();
 
-return "completed";
+    const startMinutes = sh * 60 + sm;
+    let endMinutes = eh * 60 + em;
+
+    if (endMinutes <= startMinutes) {
+        endMinutes += 1440;
+    }
+
+    const adjustedCurrentMinutes =
+        currentMinutes < startMinutes &&
+        endMinutes > 1440
+            ? currentMinutes + 1440
+            : currentMinutes;
+
+    if (
+        adjustedCurrentMinutes >= startMinutes &&
+        adjustedCurrentMinutes <= endMinutes
+    ) {
+        return "live";
+    }
+
+    if (adjustedCurrentMinutes < startMinutes) {
+        return "upcoming";
+    }
+
+    return "completed";
 }
-
 /* ================= UI ================= */
 
 function renderGrid(schedule){

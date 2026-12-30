@@ -172,29 +172,33 @@ function openGPATesting() {
 /* ================= JOIN CLASS ================= */
 
 
-async function joinClass(){
 
-    try{
+async function joinClass() {
+
+    const meetWindow = window.open("about:blank", "_blank");
+
+    if (!meetWindow) {
+        alert("Please allow pop-ups to join the class.");
+        return;
+    }
+
+    try {
 
         if (!periodId) {
-            alert("Period ID not found. Please reopen your class.");
-            return;
+            throw new Error("Period ID not found. Please reopen your class.");
         }
 
-        // ==========================================
-        // 1. MARK STUDENT ATTENDANCE
-        // ==========================================
-
-        await fetch(
+        // 1. Mark student attendance
+        const attendanceResponse = await fetch(
             "https://academy-backend-eatl.onrender.com/api/student-attendance/mark",
             {
-                method:"POST",
-                headers:{
-                    "Content-Type":"application/json",
-                    "Authorization":"Bearer " + token
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
                 },
-                body:JSON.stringify({
-                    studentId:localStorage.getItem("studentId"),
+                body: JSON.stringify({
+                    studentId: localStorage.getItem("studentId"),
                     className,
                     subject,
                     day,
@@ -204,89 +208,128 @@ async function joinClass(){
             }
         );
 
-        // ==========================================
-        // 2. NOTIFY THE ASSIGNED TEACHER
-        // ==========================================
+        if (!attendanceResponse.ok) {
+            console.error("Student attendance marking failed.");
+        }
 
+        // 2. Notify teacher
         try {
-
             const notificationResponse = await fetch(
                 "https://academy-backend-eatl.onrender.com/api/student/notify-teacher-join",
                 {
-                    method:"POST",
-                    headers:{
-                        "Content-Type":"application/json",
-                        "Authorization":"Bearer " + token
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
                     },
-                    body:JSON.stringify({
-                        periodId: periodId,
-                        subject: subject
+                    body: JSON.stringify({
+                        periodId,
+                        subject
                     })
                 }
             );
 
-            const notificationData =
-                await notificationResponse.json();
+            const notificationData = await notificationResponse.json();
 
-            console.log(
-                "TEACHER WHATSAPP NOTIFICATION:",
-                notificationData
-            );
+            console.log("TEACHER NOTIFICATION:", notificationData);
 
-            if (!notificationResponse.ok) {
-                console.error(
-                    "Teacher notification failed:",
-                    notificationData.message
-                );
-            }
-
-        } catch(notificationError) {
-
-            // Notification failure must not prevent the student joining.
-            console.error(
-                "Teacher WhatsApp notification error:",
-                notificationError
-            );
-
+        } catch (notificationError) {
+            console.error("Teacher notification error:", notificationError);
         }
 
-        // ==========================================
-        // 3. GET EXISTING TEACHER MEETING LINK
-        // ==========================================
-
+        // 3. Get today's assigned session
         const response = await fetch(
-            `https://academy-backend-eatl.onrender.com/api/student/meeting-link/${periodId}`,
+            "https://academy-backend-eatl.onrender.com/api/student/today-sessions",
             {
-                headers:{
-                    "Authorization":"Bearer " + token
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
                 }
             }
         );
 
         const data = await response.json();
 
-        console.log("Period ID:", periodId);
-
-        if(!response.ok){
-            alert(data.message);
-            return;
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load today's session.");
         }
 
-        // ==========================================
-        // 4. OPEN EXISTING GOOGLE MEET
-        // ==========================================
+        const sessions = Array.isArray(data.sessions)
+            ? data.sessions
+            : [];
 
-        window.open(data.meetingLink, "_blank");
+        // 4. Find this period's regular session
+        const session = sessions.find(item => {
 
-    }catch(err){
+            const scheduleId = String(
+                item.schedule?._id || item.schedule || ""
+            );
 
-        console.error(err);
-        alert("Unable to join class");
+            return (
+                scheduleId === String(periodId) &&
+                item.sessionType !== "Compensation"
+            );
+        });
 
+        if (!session) {
+            throw new Error(
+                "Today's assigned meeting session was not found."
+            );
+        }
+
+        // 5. Backend validates assignment, schedule and expiry
+        const joinResponse = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/student/join-class",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    sessionId: session._id
+                })
+            }
+        );
+
+        const joinData = await joinResponse.json();
+
+        if (!joinResponse.ok || !joinData.allowed) {
+            throw new Error(
+                joinData.message || "You are not allowed to join this class."
+            );
+        }
+
+        if (!joinData.meetingLink) {
+            throw new Error("Meeting link is unavailable.");
+        }
+
+        // 6. Open backend-validated Google Meet
+        meetWindow.location.href = joinData.meetingLink;
+
+        sessionStorage.setItem(
+            "currentStudentSessionId",
+            joinData.sessionId
+        );
+
+        sessionStorage.setItem(
+            "studentMeetingLink",
+            joinData.meetingLink
+        );
+
+        console.log("GPA STUDENT SESSION:", joinData.sessionId);
+
+    } catch (err) {
+
+        console.error("STUDENT GOOGLE MEET ERROR:", err);
+
+        if (meetWindow && !meetWindow.closed) {
+            meetWindow.close();
+        }
+
+        alert(err.message || "Unable to join class.");
     }
-
 }
-
 
 /* ================= NAV ================= */
 
