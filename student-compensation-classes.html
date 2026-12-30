@@ -219,6 +219,10 @@ body {
 
     <h2 class="page-heading">My Compensation Classes</h2>
     <p class="subtitle">View and join your specially scheduled classes.</p>
+    <p class="subtitle" style="margin-top:-16px;font-size:13px;">
+        <i class="fa-solid fa-globe"></i>
+        Times shown in your local time zone: <strong id="studentTimeZone">Detecting...</strong>
+    </p>
 
     <div class="summary">
         <div class="summary-card">
@@ -260,35 +264,76 @@ function logout() {
     window.location.href = "student-login.html";
 }
 
+// Compensation schedules are authored by the academy in India time.
+// Convert that wall-clock schedule to an absolute instant before comparing
+// it with the student's device clock. This works across countries and DST.
+const ACADEMY_TIME_ZONE = "Asia/Kolkata";
+const STUDENT_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+function getAcademyDateParts(dateValue) {
+    // API date values are expected to represent the academy calendar date.
+    // Prefer the YYYY-MM-DD portion so a UTC serialization does not shift
+    // the academy's calendar date for students in other time zones.
+    const value = String(dateValue || "");
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+        return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+    }
+
+    const parsed = new Date(dateValue);
+    if (Number.isNaN(parsed.getTime())) throw new Error("Invalid compensation session date");
+    return {
+        year: Number(new Intl.DateTimeFormat("en-CA", { timeZone: ACADEMY_TIME_ZONE, year: "numeric" }).format(parsed)),
+        month: Number(new Intl.DateTimeFormat("en-CA", { timeZone: ACADEMY_TIME_ZONE, month: "2-digit" }).format(parsed)),
+        day: Number(new Intl.DateTimeFormat("en-CA", { timeZone: ACADEMY_TIME_ZONE, day: "2-digit" }).format(parsed))
+    };
+}
+
+function academyDateTimeToInstant(dateValue, timeValue) {
+    const { year, month, day } = getAcademyDateParts(dateValue);
+    const [hour, minute] = String(timeValue || "").split(":").map(Number);
+
+    if (![year, month, day, hour, minute].every(Number.isFinite) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        throw new Error("Invalid compensation session date or time");
+    }
+
+    // India is UTC+05:30 and does not observe daylight saving time.
+    return new Date(Date.UTC(year, month - 1, day, hour, minute) - (5 * 60 + 30) * 60 * 1000);
+}
+
+function getSessionInstants(session) {
+    const start = academyDateTimeToInstant(session.date, session.startTime);
+    let end = academyDateTimeToInstant(session.date, session.endTime);
+
+    // Support a session that ends after midnight India time.
+    if (end <= start) end = new Date(end.getTime() + 24 * 60 * 60 * 1000);
+    return { start, end };
+}
+
 function getSessionStatus(session) {
-    const now = new Date();
-    const start = new Date(session.date);
-    const end = new Date(session.date);
-
-    const [sh, sm] = session.startTime.split(":").map(Number);
-    const [eh, em] = session.endTime.split(":").map(Number);
-
-    start.setHours(sh, sm, 0, 0);
-    end.setHours(eh, em, 0, 0);
-
-    if (now < start) return "upcoming";
-    if (now <= end) return "live";
+    const now = Date.now();
+    const { start, end } = getSessionInstants(session);
+    if (now < start.getTime()) return "upcoming";
+    if (now <= end.getTime()) return "live";
     return "completed";
 }
 
-function formatDate(date) {
-    return new Date(date).toLocaleDateString("en-IN", {
+function formatLocalDate(dateValue, timeValue) {
+    return academyDateTimeToInstant(dateValue, timeValue).toLocaleDateString(undefined, {
+        timeZone: STUDENT_TIME_ZONE,
         day: "2-digit",
         month: "short",
         year: "numeric"
     });
 }
 
-function formatTime(time) {
-    let [hour, minute] = time.split(":").map(Number);
-    const ampm = hour >= 12 ? "PM" : "AM";
-    hour = hour % 12 || 12;
-    return `${hour}:${String(minute).padStart(2, "0")} ${ampm}`;
+function formatLocalTime(dateValue, timeValue) {
+    return academyDateTimeToInstant(dateValue, timeValue).toLocaleTimeString(undefined, {
+        timeZone: STUDENT_TIME_ZONE,
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+    });
 }
 
 async function joinClass(sessionId, button) {
@@ -396,12 +441,12 @@ function renderSessions(sessions) {
 
             <div class="session-info">
                 <i class="fa-solid fa-calendar"></i>
-                ${formatDate(session.date)}
+                ${formatLocalDate(session.date, session.startTime)}
             </div>
 
             <div class="session-info">
                 <i class="fa-solid fa-clock"></i>
-                ${formatTime(session.startTime)} - ${formatTime(session.endTime)}
+                ${formatLocalTime(session.date, session.startTime)} - ${formatLocalTime(session.date, session.endTime)}
             </div>
 
             <div class="session-info">
@@ -427,6 +472,9 @@ function renderSessions(sessions) {
     document.getElementById("upcomingCount").textContent = upcoming;
     document.getElementById("completedCount").textContent = completed;
 }
+
+document.getElementById("studentTimeZone").textContent =
+    `${STUDENT_TIME_ZONE.replace(/_/g, " ")} (your device)`;
 
 loadCompensationClasses();
 setInterval(loadCompensationClasses, 30000);
