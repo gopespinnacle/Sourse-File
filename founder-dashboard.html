@@ -105,6 +105,26 @@ function closeFounderMenu() {
         Generate Today's Sessions
     </button>
 
+
+<button
+    type="button"
+    onclick="connectGoogleMeet()"
+    id="connectGoogleMeetButton"
+    style="
+        background:#16a34a;
+        color:white;
+        padding:10px 16px;
+        border:0;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+    "
+>
+    <i class="fa-solid fa-video"></i>
+    Connect Google Meet
+</button>
+
+
     <a href="founder-compensation.html"
        style="text-decoration:none; padding:10px 16px; background:#2563eb; color:white; border-radius:8px; font-weight:bold;">
         <i class="fa fa-clock"></i> Teacher Compensation
@@ -579,6 +599,60 @@ try {
 alert(data.message);
 
 }
+
+
+async function connectGoogleMeet() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        alert("Founder login expired. Please log in again.");
+        window.location.href = "founder-login.html";
+        return;
+    }
+
+    const button = document.getElementById(
+        "connectGoogleMeetButton"
+    );
+
+    try {
+        button.disabled = true;
+        button.innerText = "Connecting...";
+
+        const response = await fetch(
+            "https://academy-backend-eatl.onrender.com/api/gpa-meet/oauth/start",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success ||
+            !result.authorizationUrl) {
+
+            throw new Error(
+                result.message || "Unable to start Google Meet authorization."
+            );
+        }
+
+        window.location.href = result.authorizationUrl;
+
+    } catch (error) {
+
+        console.error("GPA MEET CONNECTION ERROR:", error);
+
+        alert(error.message || "Google Meet connection failed.");
+
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-video"></i> Connect Google Meet';
+    }
+}
+
 </script>
 
 
