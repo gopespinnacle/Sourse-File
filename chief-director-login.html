@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chief Director Login | Gopes Pinnacle Academy</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.login-box h2{margin-bottom:8px}
+.login-subtitle{text-align:center;color:#777;margin-bottom:25px;font-size:14px}
+.login-btn{width:100%;cursor:pointer}
+.login-btn:disabled{opacity:.6;cursor:not-allowed}
+#loginMessage{min-height:20px}
+</style>
+</head>
+<body class="login-page">
+<div class="login-box">
+  <img src="images/logo.png" alt="Gopes Pinnacle Academy">
+  <h2>Chief Director Login</h2>
+  <p class="login-subtitle">Marketing &amp; Admissions Department</p>
+
+  <form id="loginForm">
+    <div class="input-box">
+      <i class="fa fa-user"></i>
+      <input type="email" id="email" placeholder="Official Email"
+             autocomplete="username" required>
+    </div>
+    <div class="input-box">
+      <i class="fa fa-lock"></i>
+      <input type="password" id="password" placeholder="Password"
+             autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="login-btn" id="loginBtn">Log In</button>
+    <p id="loginMessage" role="status" aria-live="polite"
+       style="text-align:center;margin-top:15px;"></p>
+  </form>
+
+  <div class="links"><a href="index.html">Back to Academy</a></div>
+</div>
+
+<script>
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+
+document.getElementById("loginForm").addEventListener("submit", loginUser);
+
+async function loginUser(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const button = document.getElementById("loginBtn");
+    const message = document.getElementById("loginMessage");
+
+    if (!email || !password) {
+        message.textContent = "Please enter your official email and password.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    message.textContent = "";
+
+    try {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email,
+                password,
+                role: "chief_director"
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || "Login failed. Please check your credentials.");
+        }
+
+        if (data.role !== "chief_director" || !data.token || !data.user) {
+            throw new Error("The server returned an incomplete or invalid Chief Director login response.");
+        }
+
+        const directorUser = {
+            ...data.user,
+            role: data.role,
+            name: data.user.name || data.user.studentName || "Chief Director"
+        };
+
+        // Keep the Chief Director session separate from other portal sessions.
+        localStorage.setItem("chiefDirectorToken", data.token);
+        localStorage.setItem("chiefDirectorUser", JSON.stringify(directorUser));
+
+        // Clear the shared token so another role's session is not accidentally reused.
+        localStorage.removeItem("token");
+
+        window.location.replace("./chief-director-dashboard.html");
+
+    } catch (error) {
+        message.textContent = error.message || "Unable to login. Please try again.";
+        button.disabled = false;
+        button.textContent = "Log In";
+    }
+}
+</script>
+</body>
+</html>
