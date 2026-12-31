@@ -192,6 +192,65 @@ tbody tr:hover {
         padding: 18px;
     }
 }
+
+/* ================= PRIZE WINNERS ================= */
+.winners-section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px;
+    margin: 0 0 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.05);
+}
+.winners-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+.winners-heading h2 { font-size:20px; color:#17213b; }
+.level-filter {
+    min-width:160px;
+    padding:11px 13px;
+    border:1px solid #d7deeb;
+    border-radius:10px;
+    background:#fff;
+    color:#17213b;
+    font-size:14px;
+}
+.winner-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+}
+.winner-card {
+    border:1px solid #e5eaf3;
+    border-radius:14px;
+    padding:18px;
+    background:#fbfcff;
+    min-width:0;
+}
+.winner-card.gold { border-top:5px solid #d6a21d; }
+.winner-card.silver { border-top:5px solid #94a3b8; }
+.winner-card.bronze { border-top:5px solid #b77945; }
+.winner-rank { font-size:13px; font-weight:800; margin-bottom:10px; color:#475569; }
+.winner-name { font-size:17px; font-weight:800; color:#17213b; overflow-wrap:anywhere; }
+.winner-id { color:#64748b; font-size:12px; margin-top:4px; }
+.winner-metrics { display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; }
+.winner-metric { font-size:12px; color:#64748b; }
+.winner-metric strong { display:block; color:#17213b; font-size:16px; margin-top:3px; }
+.no-winners {
+    padding:24px;
+    text-align:center;
+    color:#64748b;
+    background:#f8fafc;
+    border-radius:12px;
+    grid-column:1/-1;
+}
+.winner-level-label { color:#64748b; font-size:13px; margin-top:5px; }
+@media(max-width:800px) { .winner-grid { grid-template-columns:1fr; } }
+
 </style>
 </head>
 
@@ -228,6 +287,22 @@ tbody tr:hover {
 
     </div>
 
+
+    <section class="winners-section">
+        <div class="winners-heading">
+            <div>
+                <h2>🏆 Level-wise Prize Winners</h2>
+                <div class="winner-level-label">Top 3 participants per level, ranked by correct answers and then fastest completion time.</div>
+            </div>
+            <select id="winnerLevelFilter" class="level-filter" aria-label="Filter prize winners by level">
+                <option value="all">All Levels</option>
+            </select>
+        </div>
+        <div id="winnersContainer" class="winner-grid">
+            <div class="no-winners">Loading prize winners...</div>
+        </div>
+    </section>
+
     <div id="errorBox" class="error"></div>
 
     <div class="controls">
@@ -251,6 +326,7 @@ tbody tr:hover {
                     <th>#</th>
                     <th>Participant ID</th>
                     <th>Name</th>
+                    <th>Level</th>
                     <th>Questions</th>
                     <th>Correct</th>
                     <th>Wrong</th>
@@ -266,7 +342,7 @@ tbody tr:hover {
             <tbody id="resultsTable">
 
                 <tr>
-                    <td colspan="12" class="loading">
+                    <td colspan="13" class="loading">
                         Loading results...
                     </td>
                 </tr>
@@ -288,6 +364,7 @@ tbody tr:hover {
 const API_BASE = "https://academy-backend-eatl.onrender.com";
 
 let allResults = [];
+let winnerLevelSelection = "all";
 
 function getToken() {
     return localStorage.getItem("token");
@@ -329,7 +406,7 @@ async function loadResults() {
 
     table.innerHTML = `
         <tr>
-            <td colspan="11" class="loading">
+            <td colspan="13" class="loading">
                 Loading results...
             </td>
         </tr>
@@ -345,7 +422,7 @@ async function loadResults() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="11" class="empty">
+                <td colspan="13" class="empty">
                     Authentication required.
                 </td>
             </tr>
@@ -378,8 +455,8 @@ async function loadResults() {
 
         allResults = data.results || [];
 
-        renderResults(allResults);
-
+        renderResults(getSearchFilteredResults());
+        renderPrizeWinners(allResults);
         updateStats(allResults);
 
     } catch (error) {
@@ -390,7 +467,7 @@ async function loadResults() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="11" class="empty">
+                <td colspan="13" class="empty">
                     Unable to load results.
                 </td>
             </tr>
@@ -427,182 +504,147 @@ function updateStats(results) {
         marks;
 }
 
-function renderResults(results) {
 
-    const table = document.getElementById("resultsTable");
+function getElapsedSeconds(result) {
+    const direct = Number(result.elapsedSeconds);
+    if (Number.isFinite(direct) && direct >= 0) return direct;
 
-    if (!results.length) {
+    // Compatibility fallback for older API responses.
+    // New backend responses should always include elapsedSeconds.
+    const formatted = String(result.durationFormatted || "").trim();
+    const match = formatted.match(/^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?$/i);
+    if (match && (match[1] || match[2] || match[3])) {
+        return Number(match[1] || 0) * 3600 +
+               Number(match[2] || 0) * 60 +
+               Number(match[3] || 0);
+    }
 
-        table.innerHTML = `
-            <tr>
-                <td colspan="12" class="empty">
-                    No Abacus test results found.
-                </td>
-            </tr>
-        `;
+    // Accept common mm:ss or hh:mm:ss formats.
+    const parts = formatted.split(":").map(Number);
+    if (parts.length === 2 && parts.every(Number.isFinite)) {
+        return parts[0] * 60 + parts[1];
+    }
+    if (parts.length === 3 && parts.every(Number.isFinite)) {
+        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    }
+    return Infinity;
+}
 
+function isEligibleResult(result) {
+    const status = String(result.status || "").toLowerCase();
+    return ["completed", "timedout"].includes(status) &&
+        Number.isFinite(Number(result.correctCount)) &&
+        Number(result.correctCount) >= 0 &&
+        Number.isFinite(getElapsedSeconds(result));
+}
+
+function getLevelWinners(results) {
+    const eligible = results.filter(isEligibleResult);
+    const levels = [...new Set(eligible.map(r => String(r.level || "Unknown")))]
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    return levels.map(level => {
+        const ranked = eligible
+            .filter(r => String(r.level || "Unknown") === level)
+            .sort((a, b) => {
+                const correctDifference = Number(b.correctCount) - Number(a.correctCount);
+                if (correctDifference !== 0) return correctDifference;
+
+                const timeDifference = getElapsedSeconds(a) - getElapsedSeconds(b);
+                if (timeDifference !== 0) return timeDifference;
+
+                // Stable deterministic fallback when score and time are identical.
+                return String(a.participantId || "").localeCompare(String(b.participantId || ""));
+            });
+
+        return { level, winners: ranked.slice(0, 3) };
+    });
+}
+
+function formatDuration(seconds) {
+    if (!Number.isFinite(seconds)) return "-";
+    const total = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    return hours
+        ? `${hours}h ${minutes}m ${secs}s`
+        : `${minutes}m ${secs}s`;
+}
+
+function renderPrizeWinners(results) {
+    const container = document.getElementById("winnersContainer");
+    const filter = document.getElementById("winnerLevelFilter");
+    const levelGroups = getLevelWinners(results);
+
+    const previousValue = winnerLevelSelection;
+    filter.innerHTML = `<option value="all">All Levels</option>` +
+        levelGroups.map(group =>
+            `<option value="${escapeHTML(group.level)}">${escapeHTML(group.level)}</option>`
+        ).join("");
+
+    winnerLevelSelection = levelGroups.some(g => g.level === previousValue)
+        ? previousValue : "all";
+    filter.value = winnerLevelSelection;
+
+    const visibleGroups = winnerLevelSelection === "all"
+        ? levelGroups
+        : levelGroups.filter(group => group.level === winnerLevelSelection);
+
+    if (!visibleGroups.length) {
+        container.innerHTML = `<div class="no-winners">No eligible submissions are available yet.</div>`;
         return;
     }
 
-    table.innerHTML = results.map((result, index) => {
+    const rankNames = ["🥇 1st Prize", "🥈 2nd Prize", "🥉 3rd Prize"];
+    const rankClasses = ["gold", "silver", "bronze"];
 
-        const status = result.status || "Unknown";
-
-        const statusClass =
-            status.toLowerCase() === "completed"
-            ? "completed"
-            : "other-status";
+    container.innerHTML = visibleGroups.map(group => {
+        const cards = group.winners.map((winner, index) => `
+            <article class="winner-card ${rankClasses[index]}">
+                <div class="winner-rank">${rankNames[index]}</div>
+                <div class="winner-name">${escapeHTML(winner.participantName || "Unknown Participant")}</div>
+                <div class="winner-id">${escapeHTML(winner.participantId || "-")}</div>
+                <div class="winner-metrics">
+                    <div class="winner-metric">Correct answers<strong>${Number(winner.correctCount) || 0}</strong></div>
+                    <div class="winner-metric">Completion time<strong>${formatDuration(getElapsedSeconds(winner))}</strong></div>
+                </div>
+            </article>
+        `).join("");
 
         return `
-            <tr>
-
-                <td>${index + 1}</td>
-
-                <td>
-                    <strong>
-                        ${escapeHTML(result.participantId || "-")}
-                    </strong>
-                </td>
-
-                <td>
-                    ${escapeHTML(result.participantName || "-")}
-                </td>
-
-                <td>${result.totalQuestions ?? 0}</td>
-
-                <td>
-                    <strong style="color:#16804b">
-                        ${result.correctCount ?? 0}
-                    </strong>
-                </td>
-
-                <td>
-                    <span style="color:#b91c1c">
-                        ${result.wrongCount ?? 0}
-                    </span>
-                </td>
-
-                <td>${result.unansweredCount ?? 0}</td>
-
-                <td>
-                    <strong>
-                        ${result.totalMarks ?? 0}
-                    </strong>
-                </td>
-
-                <td>
-                    ${escapeHTML(result.durationFormatted || "-")}
-                </td>
-
-                <td>
-                    ${formatDate(result.endTime || result.startTime)}
-                </td>
-
-                <td>
-                    <span class="badge ${statusClass}">
-                        ${escapeHTML(status)}
-                    </span>
-                </td>
-
-                <td>
-                    <button
-                        onclick="deleteAbacusAttempt('${result.attemptId}')"
-                        style="
-                            background:#dc2626;
-                            color:white;
-                            padding:8px 12px;
-                            border-radius:8px;
-                        ">
-                        <i class="fa fa-trash"></i> Delete
-                    </button>
-                </td>
-
-            </tr>
+            <div style="grid-column:1/-1">
+                <h3 style="font-size:16px;margin:5px 0 12px;color:#173f83">${escapeHTML(group.level)}</h3>
+                <div class="winner-grid">
+                    ${cards || `<div class="no-winners">No eligible winners for this level.</div>`}
+                </div>
+            </div>
         `;
-
     }).join("");
-
 }
 
-/* ================= DELETE ABACUS ATTEMPT ================= */
+function getSearchFilteredResults() {
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
 
-async function deleteAbacusAttempt(attemptId) {
+    if (!search) return allResults;
 
-    const password = prompt("Enter founder password to delete this attempt:");
+    return allResults.filter(result => {
+        const id = String(result.participantId || "").toLowerCase();
+        const name = String(result.participantName || "").toLowerCase();
+        const level = String(result.level || "").toLowerCase();
 
-    if (password === null) return;
-
-    if (password !== "613500") {
-        alert("Incorrect password!");
-        return;
-    }
-
-    if (!confirm("Are you sure you want to permanently delete this attempt?")) {
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-    `${API_BASE}/api/championship-abacus/delete-attempt/${attemptId}`,
-    {
-        method: "DELETE",
-        headers: {
-            "Authorization": `Bearer ${getToken()}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ password })
-    }
-);
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Delete failed.");
-        }
-
-        alert("Attempt deleted successfully!");
-
-        loadResults();
-
-    } catch (error) {
-
-        alert(error.message || "Unable to delete attempt.");
-
-    }
-}
-
-
-function escapeHTML(value) {
-
-    return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-document.getElementById("searchInput")
-    .addEventListener("input", function() {
-
-        const search = this.value.toLowerCase().trim();
-
-        const filtered = allResults.filter(result => {
-
-            const id = String(result.participantId || "")
-                .toLowerCase();
-
-            const name = String(result.participantName || "")
-                .toLowerCase();
-
-            return id.includes(search) || name.includes(search);
-
-        });
-
-        renderResults(filtered);
-
+        return id.includes(search) || name.includes(search) || level.includes(search);
     });
+}
+
+document.getElementById("searchInput").addEventListener("input", function() {
+    renderResults(getSearchFilteredResults());
+});
+
+document.getElementById("winnerLevelFilter").addEventListener("change", function() {
+    winnerLevelSelection = this.value;
+    renderPrizeWinners(allResults);
+});
 
 loadResults();
 
