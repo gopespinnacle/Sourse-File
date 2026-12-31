@@ -968,9 +968,16 @@ async function joinClassFromAnnotation() {
                 "Period ID was missing. WhatsApp notification was not sent.";
         }
 
-        // EXISTING GOOGLE MEET PROCESS — PRESERVED.
+       
+        // GPA DAILY GOOGLE MEET SESSION
+        // Fetch the meeting generated for today's scheduled period.
+
+        if (!periodId) {
+            throw new Error("Scheduled period ID is missing.");
+        }
+
         const meetingResponse = await fetch(
-            "https://academy-backend-eatl.onrender.com/api/teacher/my-meeting-link",
+            "https://academy-backend-eatl.onrender.com/api/teacher/today-sessions",
             {
                 method: "GET",
                 headers: {
@@ -979,30 +986,60 @@ async function joinClassFromAnnotation() {
             }
         );
 
-        let meetingData = {};
+        const meetingData = await meetingResponse.json();
 
-        try {
-            meetingData = await meetingResponse.json();
-        } catch (_) {}
-
-        if (!meetingResponse.ok || !meetingData.meetingLink) {
-            meetWindow.close();
-
-            alert(
-                meetingData.message ||
-                "Google Meet link is not available for the logged-in teacher."
+        if (!meetingResponse.ok) {
+            throw new Error(
+                meetingData.message || "Unable to load today's sessions."
             );
-
-            return;
         }
 
-        // Open the existing teacher Google Meet link.
-        meetWindow.location.href = meetingData.meetingLink;
+        const sessions = Array.isArray(meetingData.sessions)
+            ? meetingData.sessions
+            : [];
+
+        const currentSession = sessions.find(session => {
+            const scheduleId = String(
+                session.schedule?._id || session.schedule || ""
+            );
+
+            return (
+                scheduleId === String(periodId) &&
+                session.sessionType !== "Compensation"
+            );
+        });
+
+        if (!currentSession) {
+            throw new Error(
+                "Today's Google Meet session was not found for this period."
+            );
+        }
+
+        if (!currentSession.meetingLink) {
+            throw new Error(
+                "Today's Google Meet link is not available yet."
+            );
+        }
+
+        if (
+            !currentSession.meetingExpiresAt ||
+            new Date() >= new Date(currentSession.meetingExpiresAt)
+        ) {
+            throw new Error("This Google Meet link has expired.");
+        }
+
+        meetWindow.location.href = currentSession.meetingLink;
 
         sessionStorage.setItem(
             "teacherMeetingLink",
-            meetingData.meetingLink
+            currentSession.meetingLink
         );
+
+        sessionStorage.setItem(
+            "currentTeacherSessionId",
+            currentSession._id
+        );
+
 
         if (notificationWarning) {
             alert(
