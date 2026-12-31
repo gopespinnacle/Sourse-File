@@ -623,6 +623,58 @@ function renderPrizeWinners(results) {
     }).join("");
 }
 
+
+function renderResults(results) {
+    const table = document.getElementById("resultsTable");
+
+    if (!table) {
+        console.error("Results table element #resultsTable was not found.");
+        return;
+    }
+
+    if (!Array.isArray(results) || results.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="13" class="empty">No Abacus test results found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    table.innerHTML = results.map((result, index) => {
+        const status = String(result.status || "Unknown");
+        const statusClass = status.toLowerCase() === "completed"
+            ? "completed"
+            : "other-status";
+
+        const attemptId = String(result.attemptId || result._id || "");
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td><strong>${escapeHTML(result.participantId || "-")}</strong></td>
+                <td>${escapeHTML(result.participantName || "-")}</td>
+                <td>${escapeHTML(result.level || "-")}</td>
+                <td>${Number(result.totalQuestions) || 0}</td>
+                <td><strong style="color:#16804b">${Number(result.correctCount) || 0}</strong></td>
+                <td><span style="color:#b91c1c">${Number(result.wrongCount) || 0}</span></td>
+                <td>${Number(result.unansweredCount) || 0}</td>
+                <td><strong>${Number(result.totalMarks) || 0}</strong></td>
+                <td>${escapeHTML(result.durationFormatted || "-")}</td>
+                <td>${formatDate(result.endTime || result.startTime)}</td>
+                <td><span class="badge ${statusClass}">${escapeHTML(status)}</span></td>
+                <td>
+                    <button
+                        onclick="deleteAbacusAttempt('${escapeHTML(attemptId)}')"
+                        style="background:#dc2626;color:white;padding:8px 12px;border-radius:8px;"
+                        ${attemptId ? "" : "disabled"}
+                    >Delete</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
 function getSearchFilteredResults() {
     const search = document.getElementById("searchInput").value.toLowerCase().trim();
 
