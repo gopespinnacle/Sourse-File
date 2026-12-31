@@ -1184,6 +1184,44 @@ if (!statusResponse.ok) {
 
 const statusData = await statusResponse.json();
 
+
+
+// LOAD DAILY GOOGLE MEET SESSIONS
+// If Meet API fails, the timetable will still load.
+
+const meetSessionMap = new Map();
+
+try {
+    const meetResponse = await fetch(
+        "https://academy-backend-eatl.onrender.com/api/founder/daily-meet-sessions?date=" +
+        encodeURIComponent(selectedDate),
+        {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        }
+    );
+
+    if (meetResponse.ok) {
+        const meetData = await meetResponse.json();
+
+        (meetData.sessions || []).forEach(session => {
+            if (session.schedule) {
+                const scheduleId = String(
+                    session.schedule._id || session.schedule
+                );
+
+                meetSessionMap.set(scheduleId, session);
+            }
+        });
+    }
+
+} catch (meetError) {
+    console.error("Google Meet loading error:", meetError);
+}
+
+
+
 const registerIds = new Set(
     statusData.statuses.registers || []
 );
@@ -1287,6 +1325,7 @@ container.style.overflowX = "auto";
                         <th>Students</th>
 <th>Daily Class Register</th>
 <th>Schedule's Homework</th>
+<th>Google Meet</th>
 <th>Action</th>
                     </tr>
                 </thead>
@@ -1294,6 +1333,99 @@ container.style.overflowX = "auto";
         `;
 
         schedules.forEach(s => {
+
+
+const meetSession = meetSessionMap.get(String(s._id));
+
+let meetHtml = "";
+
+if (meetSession?.meetingLink) {
+
+    
+const now = new Date();
+
+const istNow = new Date(
+    now.toLocaleString("en-US", {
+        timeZone: "Asia/Kolkata"
+    })
+);
+
+const [startHour, startMinute] =
+    s.startTime.split(":").map(Number);
+
+const [endHour, endMinute] =
+    s.endTime.split(":").map(Number);
+
+const [year, month, day] =
+    selectedDate.split("-").map(Number);
+
+const classStart = new Date(
+    year, month - 1, day,
+    startHour, startMinute, 0
+);
+
+const classEnd = new Date(
+    year, month - 1, day,
+    endHour, endMinute, 0
+);
+
+
+    let classStatus = "UPCOMING";
+    let statusColor = "#2563eb";
+
+    if (istNow >= classEnd) {
+        classStatus = "COMPLETED";
+        statusColor = "#64748b";
+    } else if (istNow >= classStart) {
+        classStatus = "LIVE NOW";
+        statusColor = "#16a34a";
+    }
+
+    meetHtml = `
+        <div style="display:flex;flex-direction:column;gap:7px;align-items:center;">
+
+            <span style="
+                background:${statusColor};
+                color:white;
+                padding:5px 10px;
+                border-radius:12px;
+                font-size:11px;
+                font-weight:bold;
+            ">
+                ${classStatus}
+            </span>
+
+            <button
+                onclick="window.open('${meetSession.meetingLink}', '_blank', 'noopener,noreferrer')"
+                style="
+                    background:#2563eb;
+                    color:white;
+                    padding:8px 13px;
+                    border:0;
+                    border-radius:6px;
+                    cursor:pointer;
+                    font-weight:bold;
+                    white-space:nowrap;
+                "
+            >
+                Join Class
+            </button>
+
+        </div>
+    `;
+
+} else {
+
+    meetHtml = `
+        <span style="
+            color:#dc2626;
+            font-weight:bold;
+        ">
+            Meet link unavailable
+        </span>
+    `;
+}
+
 
             const activities = [
                 ...(s.subject || []),
@@ -1342,7 +1474,9 @@ container.style.overflowX = "auto";
         : '<span style="background:#fee2e2;color:#991b1b;padding:5px 9px;border-radius:12px;font-weight:bold;">Not Entered</span>'
     }
 </td>
-
+<td style="text-align:center;">
+    ${meetHtml}
+</td>
 
 <td>
     ${
