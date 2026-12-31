@@ -1013,7 +1013,7 @@ padding-top:3px;
                 </h2>
 
                 <!-- GRADE -->
-                <select id="grade"required>
+                <select id="grade" required onchange="updateGlobalPlansByGrade()">
 
                     <option value="" >
                         Select Grade
@@ -1312,117 +1312,22 @@ padding-top:3px;
 <!-- GLOBAL PLANS -->
 <!-- ======================= -->
 
-<div id="abroadPlans"
-     style="display:none;">
+<div id="abroadPlans" style="display:none;">
 
-<div class="plan-grid">
+    <div id="globalGradeNotice" style="
+        background:#fff8dc;
+        border:1px solid #f0d46a;
+        color:#594600;
+        padding:14px 18px;
+        border-radius:10px;
+        margin:20px 0;
+        font-weight:600;
+        text-align:center;
+    ">
+        Select the student's grade on the previous page to view the applicable learning plans.
+    </div>
 
-    <div class="plan-card"
-onclick="selectPlan('Global Achieve',350,this)">
-
-<div class="plan-header achieve">
-🌍 Global Achieve
-</div>
-
-<div class="plan-body">
-
-<h3>
-₹350
-<span>/Per Hour</span>
-</h3>
-
-<ul>
-
-<li>1 Live Session (60 Minutes)</li>
-
-<li>Maximum 4 Students Per Batch</li>
-
-<li>Complete Concept-Based Teaching</li>
-
-<li>Oral Assessment</li>
-
-<li>Weekly Assessment</li>
-
-<li>Homework After Every Class</li>
-
-<li>Unit Worksheets & Practice Sheets</li>
-
-<li>Monthly Progress Report</li>
-
-<li>Parent Progress Updates</li>
-
-<li>Doubt Clarification During Classes</li>
-
-</ul>
-
-</div>
-
-</div>
-
-<div class="plan-card popular-plan"
-onclick="selectPlan('Global Pinnacle',500,this)">
-
-<div class="popular-badge">
-
-BEST VALUE
-
-</div>
-
-<div class="plan-header pinnacle">
-
-👑 Global Pinnacle
-
-</div>
-
-<div class="plan-body">
-
-<h3>
-
-₹500
-
-<span>/Per Hour</span>
-
-</h3>
-
-<ul>
-
-<li>Live One-to-One Classes (60 Minutes)</li>
-
-<li>Fully Personalized Learning Plan</li>
-
-<li>Complete Concept-Based Teaching</li>
-
-<li>Oral Assessment</li>
-
-<li>Weekly Assessment</li>
-
-<li>Homework After Every Class</li>
-
-<li>HOTS & Case Study Based Practice</li>
-
-<li>Personalized Worksheets</li>
-
-<li>Monthly Progress Report</li>
-
-<li>Weekly Parent Review</li>
-
-<li>Dedicated Academic Mentor</li>
-
-<li>Flexible Time Zone Scheduling</li>
-
-<li>Priority Doubt Support</li>
-
-<li>Exam Strategy & Revision Sessions</li>
-
-</ul>
-
-</div>
-
-</div> <!-- Global Pinnacle -->
-
-</div> <!-- plan-grid -->
-
-
+    <div class="plan-grid" id="globalPlanCards"></div>
 
 </div> <!-- abroadPlans -->
 
@@ -1714,6 +1619,8 @@ function showSection(type){
     // Change Heading
     document.querySelector("#page3 h2").innerText =
     "Choose Your Global Learning Plan";
+
+    updateGlobalPlansByGrade();
 
 }
 
@@ -2018,6 +1925,11 @@ function nextPage(page){
 
     }
 
+    // Refresh grade-based global plans before Page 3 is displayed.
+    if(page === 3 && applicationType === "Abroad"){
+        updateGlobalPlansByGrade();
+    }
+
     // PAGE 3 VALIDATION
     if(page === 4){
 
@@ -2087,6 +1999,132 @@ function updateSteps(page){
 
     }
 
+}
+
+/* GLOBAL PLAN DISPLAY BASED ON SELECTED GRADE */
+
+function updateGlobalPlansByGrade(){
+
+    if(applicationType !== "Abroad") return;
+
+    const gradeValue = document.getElementById("grade").value;
+    const match = gradeValue.match(/Grade\s*-\s*(\d+)/i);
+    const gradeNumber = match ? Number(match[1]) : 0;
+
+    const notice = document.getElementById("globalGradeNotice");
+    const container = document.getElementById("globalPlanCards");
+
+    // Clear any previous plan and fee when the grade changes.
+    selectedPlan = "";
+    selectedAmount = 0;
+    pricePerClass = 0;
+    finalAmount = 0;
+    appliedDiscount = 0;
+
+    localStorage.removeItem("selectedPlan");
+    localStorage.setItem("totalAmount", "0");
+
+    document.querySelectorAll("#globalPlanCards .plan-card").forEach(card => {
+        card.classList.remove("active");
+    });
+
+    document.getElementById("abroadClassSelector").style.display = "none";
+    document.getElementById("selectedPlanText").innerHTML = "";
+    document.getElementById("dynamicPaymentQR").style.display = "none";
+    document.getElementById("discountText").innerText = "";
+    document.getElementById("finalAmountText").innerText = "";
+
+    if(!gradeNumber || gradeNumber < 1 || gradeNumber > 12){
+        notice.style.display = "block";
+        notice.innerText = "Select Grade 1 to Grade 12 on the previous page to view the applicable learning plans.";
+        container.innerHTML = "";
+        return;
+    }
+
+    let groupRate = 350;
+    let oneToOneRate = 500;
+
+    if(gradeNumber >= 10){
+        groupRate = 500;
+        oneToOneRate = 600;
+    }
+
+    notice.style.display = "block";
+    notice.innerText = `Plans applicable for Grade ${gradeNumber}`;
+
+    const groupCard = `
+        <div class="plan-card" onclick="selectPlan('Global Achieve - Group Class',${groupRate},this)">
+            <div class="plan-header achieve">🌍 Global Achieve</div>
+            <div class="plan-body">
+                <h3>₹${groupRate}<span>/Per Hour</span></h3>
+                <ul>
+                    <li>Group Class (60 Minutes)</li>
+                    <li>Maximum 4 Students Per Batch</li>
+                    <li>Complete Concept-Based Teaching</li>
+                    <li>Oral Assessment</li>
+                    <li>Weekly Assessment</li>
+                    <li>Homework After Every Class</li>
+                    <li>Unit Worksheets & Practice Sheets</li>
+                    <li>Monthly Progress Report</li>
+                    <li>Parent Progress Updates</li>
+                    <li>Doubt Clarification During Classes</li>
+                </ul>
+            </div>
+        </div>`;
+
+    const oneToOneCard = `
+        <div class="plan-card popular-plan" onclick="selectPlan('Global Pinnacle - One-to-One',${oneToOneRate},this)">
+            <div class="popular-badge">BEST VALUE</div>
+            <div class="plan-header pinnacle">👑 Global Pinnacle</div>
+            <div class="plan-body">
+                <h3>₹${oneToOneRate}<span>/Per Hour</span></h3>
+                <ul>
+                    <li>Live One-to-One Classes (60 Minutes)</li>
+                    <li>Fully Personalized Learning Plan</li>
+                    <li>Complete Concept-Based Teaching</li>
+                    <li>Oral Assessment</li>
+                    <li>Weekly Assessment</li>
+                    <li>Homework After Every Class</li>
+                    <li>HOTS & Case Study Based Practice</li>
+                    <li>Personalized Worksheets</li>
+                    <li>Monthly Progress Report</li>
+                    <li>Weekly Parent Review</li>
+                    <li>Dedicated Academic Mentor</li>
+                    <li>Flexible Time Zone Scheduling</li>
+                    <li>Priority Doubt Support</li>
+                    <li>Exam Strategy & Revision Sessions</li>
+                </ul>
+            </div>
+        </div>`;
+
+    // Grades 1–5: one-to-one only at ₹350/hour.
+    // Grades 6–9: group at ₹350/hour and one-to-one at ₹500/hour.
+    // Grades 10–12: group at ₹500/hour and one-to-one at ₹600/hour.
+    if(gradeNumber <= 5){
+        container.innerHTML = `
+            <div class="plan-card popular-plan"
+                 onclick="selectPlan('Global Pinnacle - One-to-One',350,this)">
+                <div class="popular-badge">PERSONALIZED</div>
+                <div class="plan-header pinnacle">👑 Global Pinnacle</div>
+                <div class="plan-body">
+                    <h3>₹350<span>/Per Hour</span></h3>
+                    <ul>
+                        <li>Live One-to-One Classes (60 Minutes)</li>
+                        <li>Fully Personalized Learning Plan</li>
+                        <li>Complete Concept-Based Teaching</li>
+                        <li>Oral Assessment</li>
+                        <li>Weekly Assessment</li>
+                        <li>Homework After Every Class</li>
+                        <li>Personalized Worksheets</li>
+                        <li>Monthly Progress Report</li>
+                        <li>Weekly Parent Review</li>
+                        <li>Dedicated Academic Mentor</li>
+                    </ul>
+                </div>
+            </div>`;
+    }else{
+        container.innerHTML = groupCard + oneToOneCard;
+    }
 }
 
 /* PLAN */
