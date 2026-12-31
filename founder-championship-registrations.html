@@ -158,8 +158,8 @@ body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
       <div id="scienceResultSummary" class="data-grid" style="margin:12px 0 18px"></div>
       <section class="science-winners-section" aria-live="polite">
         <div class="science-winners-title">
-          <h3>🏆 Grade-wise Science Prize Winners</h3>
-          <span class="header-tag">Top 3 per grade</span>
+          <h3>🏆 Overall Science Prize Winners – All Grades Combined</h3>
+          <span class="header-tag">Top 3 across Grades 1–12</span>
         </div>
         <div id="sciencePrizeWinners">
           <div class="science-no-winners">Prize winners will appear after results load.</div>
@@ -617,6 +617,7 @@ function formatScienceDuration(seconds) {
 }
 
 
+
 function getSciencePrizeWinners(results) {
     const eligible = results.filter(result => {
         const status = String(result.status || "").toLowerCase();
@@ -627,32 +628,24 @@ function getSciencePrizeWinners(results) {
             Number.isFinite(duration) && duration >= 0;
     });
 
-    const grades = [...new Set(eligible.map(result => String(result.grade || "Unknown")))]
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-    return grades.map(grade => ({
-        grade,
-        winners: eligible
-            .filter(result => String(result.grade || "Unknown") === grade)
-            .sort((a, b) =>
-                (Number(b.correctCount) - Number(a.correctCount)) ||
-                (Number(a.durationSeconds) - Number(b.durationSeconds)) ||
-                String(a.participantId || "").localeCompare(String(b.participantId || ""))
-            )
-            .slice(0, 3)
-    }));
+    // One combined ranking across every grade (Grade 1–12).
+    return eligible
+        .sort((a, b) =>
+            (Number(b.correctCount) - Number(a.correctCount)) ||
+            (Number(a.durationSeconds) - Number(b.durationSeconds)) ||
+            String(a.participantId || "").localeCompare(String(b.participantId || ""))
+        )
+        .slice(0, 3);
 }
 
-function renderSciencePrizeWinners(results, selectedGrade) {
+function renderSciencePrizeWinners(results) {
     const container = document.getElementById("sciencePrizeWinners");
     if (!container) return;
 
-    const groups = getSciencePrizeWinners(results).filter(group =>
-        selectedGrade === "all" || group.grade === selectedGrade
-    );
+    const winners = getSciencePrizeWinners(results);
 
-    if (!groups.length) {
-        container.innerHTML = '<div class="science-no-winners">No eligible submitted Science attempts are available for this grade yet.</div>';
+    if (!winners.length) {
+        container.innerHTML = '<div class="science-no-winners">No eligible submitted Science attempts are available yet.</div>';
         return;
     }
 
@@ -662,14 +655,15 @@ function renderSciencePrizeWinners(results, selectedGrade) {
         { label: "🥉 3rd Prize", className: "bronze" }
     ];
 
-    container.innerHTML = groups.map(group => `
-        <div class="science-winner-grade">${escapeHtml(group.grade)}</div>
+    container.innerHTML = `
         <div class="science-winner-grid">
-            ${group.winners.map((winner, index) => `
+            ${winners.map((winner, index) => `
                 <article class="science-winner-card ${ranks[index].className}">
                     <div class="science-winner-rank">${ranks[index].label}</div>
                     <div class="science-winner-name">${escapeHtml(winner.studentName || "Unknown Student")}</div>
-                    <div class="science-winner-id">${escapeHtml(winner.participantId || "-")}</div>
+                    <div class="science-winner-id">
+                        ${escapeHtml(winner.participantId || "-")} · ${escapeHtml(winner.grade || "-")}
+                    </div>
                     <div class="science-winner-stats">
                         <div class="science-winner-stat">Correct answers<strong>${Number(winner.correctCount)}</strong></div>
                         <div class="science-winner-stat">Completion time<strong>${formatScienceDuration(winner.durationSeconds)}</strong></div>
@@ -677,7 +671,7 @@ function renderSciencePrizeWinners(results, selectedGrade) {
                 </article>
             `).join("")}
         </div>
-    `).join("");
+    `;
 }
 
 function renderScienceResults() {
@@ -703,7 +697,7 @@ function renderScienceResults() {
         <div class="info-item"><strong>Average Score</strong>${averageScore} / 40</div>
     `;
 
-    renderSciencePrizeWinners(allScienceResults, selectedGrade);
+    renderSciencePrizeWinners(allScienceResults);
 
     if (!rows.length) {
         wrap.innerHTML = '<div class="empty-state"><i class="fa-solid fa-flask"></i><p>No submitted Science results found for this grade.</p></div>';
