@@ -118,7 +118,29 @@ body{margin:0;background:#f4f6fb;color:var(--text);font-family:Arial,sans-serif}
     </div>
     <div class="panel active" id="result-abacus"><div class="empty-state"><i class="fa-solid fa-calculator"></i><p><strong>Abacus Result</strong></p><p>Result display and publishing will appear here when the result API is connected.</p></div></div>
     <div class="panel" id="result-drawing"><div class="empty-state"><i class="fa-solid fa-palette"></i><p><strong>Drawing Result</strong></p><p>Result display and publishing will appear here when the result API is connected.</p></div></div>
-    <div class="panel" id="result-science"><div class="empty-state"><i class="fa-solid fa-flask"></i><p><strong>Science Hunt Result</strong></p><p>Science attempt results can be connected here after the Founder results endpoint is added.</p></div></div>
+    <div class="panel" id="result-science">
+      <div class="toolbar" style="justify-content:space-between">
+        <div>
+          <strong>Science Intellectual Hunt Results</strong>
+          <span id="scienceResultCount" class="header-tag" style="margin-left:8px">0 submissions</span>
+        </div>
+        <div class="toolbar" style="margin:0">
+          <select id="scienceResultGradeFilter" class="form-control filter-select" style="margin:0">
+            <option value="all">All Grades</option>
+            <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+            <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+            <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+            <option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+          </select>
+          <button type="button" class="action-btn primary-btn" onclick="loadScienceResults()">↻ Refresh</button>
+        </div>
+      </div>
+      <div id="scienceResultSummary" class="data-grid" style="margin:12px 0 18px"></div>
+      <div id="scienceResultsTableWrap" style="overflow-x:auto">
+        <div class="empty-state">Open Science Hunt Result to load submitted attempts.</div>
+      </div>
+      <div id="scienceResultMessage" class="message"></div>
+    </div>
   </section>
 
   <!-- TEST PERMISSIONS -->
@@ -274,6 +296,9 @@ function showSubPanel(group,name,button){
 }
 if (group === "result" && name === "drawing") {
     loadDrawingResults();
+}
+if (group === "result" && name === "science") {
+    loadScienceResults();
 }
 }
 function setMessage(id,text,ok=false){
@@ -549,6 +574,117 @@ async function loadSciencePermissions() {
 }
 
 
+
+
+let allScienceResults = [];
+
+function formatScienceDuration(seconds) {
+    const value = Number(seconds);
+    if (!Number.isFinite(value) || value < 0) return "-";
+    const total = Math.floor(value);
+    const minutes = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${minutes}m ${String(secs).padStart(2, "0")}s`;
+}
+
+function renderScienceResults() {
+    const wrap = document.getElementById("scienceResultsTableWrap");
+    const gradeFilter = document.getElementById("scienceResultGradeFilter");
+    const selectedGrade = gradeFilter ? gradeFilter.value : "all";
+
+    const rows = allScienceResults.filter(result =>
+        selectedGrade === "all" || String(result.grade || "") === selectedGrade
+    );
+
+    document.getElementById("scienceResultCount").textContent =
+        rows.length + (rows.length === 1 ? " submission" : " submissions");
+
+    const totalCorrect = rows.reduce((sum, row) => sum + Number(row.correctCount || 0), 0);
+    const averageScore = rows.length
+        ? (rows.reduce((sum, row) => sum + Number(row.score || 0), 0) / rows.length).toFixed(1)
+        : "0";
+
+    document.getElementById("scienceResultSummary").innerHTML = `
+        <div class="info-item"><strong>Submitted Attempts</strong>${rows.length}</div>
+        <div class="info-item"><strong>Total Correct Answers</strong>${totalCorrect}</div>
+        <div class="info-item"><strong>Average Score</strong>${averageScore} / 40</div>
+    `;
+
+    if (!rows.length) {
+        wrap.innerHTML = '<div class="empty-state"><i class="fa-solid fa-flask"></i><p>No submitted Science results found for this grade.</p></div>';
+        return;
+    }
+
+    wrap.innerHTML = `
+      <table style="width:100%;min-width:1050px;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:#211f3a;color:#fff;text-align:left">
+            <th style="padding:12px">#</th>
+            <th style="padding:12px">Participant ID</th>
+            <th style="padding:12px">Student Name</th>
+            <th style="padding:12px">Grade</th>
+            <th style="padding:12px">Correct</th>
+            <th style="padding:12px">Incorrect</th>
+            <th style="padding:12px">Unanswered</th>
+            <th style="padding:12px">Score</th>
+            <th style="padding:12px">Duration</th>
+            <th style="padding:12px">Submitted At</th>
+            <th style="padding:12px">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((result, index) => `
+            <tr style="border-bottom:1px solid #e3e8f0">
+              <td style="padding:11px">${index + 1}</td>
+              <td style="padding:11px"><strong>${escapeHtml(result.participantId || "-")}</strong></td>
+              <td style="padding:11px">${escapeHtml(result.studentName || "-")}</td>
+              <td style="padding:11px">${escapeHtml(result.grade || "-")}</td>
+              <td style="padding:11px;color:#15803d;font-weight:700">${Number(result.correctCount || 0)}</td>
+              <td style="padding:11px;color:#dc2626">${Number(result.incorrectCount || 0)}</td>
+              <td style="padding:11px">${Number(result.unansweredCount || 0)}</td>
+              <td style="padding:11px"><strong>${Number(result.score || 0)} / 40</strong></td>
+              <td style="padding:11px">${formatScienceDuration(result.durationSeconds)}</td>
+              <td style="padding:11px">${result.submittedAt ? new Date(result.submittedAt).toLocaleString("en-IN") : "-"}</td>
+              <td style="padding:11px">${escapeHtml(result.status || "-")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+}
+
+async function loadScienceResults() {
+    const wrap = document.getElementById("scienceResultsTableWrap");
+    const message = document.getElementById("scienceResultMessage");
+    if (!wrap) return;
+
+    wrap.innerHTML = '<div class="empty-state">Loading Science results...</div>';
+    message.textContent = "";
+    message.className = "message";
+
+    try {
+        const response = await fetch(
+            API_BASE + "/founder/science-results",
+            { headers: authHeaders() }
+        );
+
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load Science results.");
+        }
+
+        allScienceResults = data.results || [];
+        renderScienceResults();
+
+    } catch (error) {
+        wrap.innerHTML = '<div class="empty-state">Unable to load Science results.</div>';
+        message.textContent = error.message || "Server connection failed.";
+        message.className = "message error";
+    }
+}
+
+document.getElementById("scienceResultGradeFilter")
+    ?.addEventListener("change", renderScienceResults);
 
 async function loadDrawingResults() {
     const container = document.getElementById("result-drawing");
