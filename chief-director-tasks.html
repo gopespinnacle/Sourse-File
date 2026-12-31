@@ -57,7 +57,7 @@ async function loadTasks(){
   document.getElementById("review").textContent=tasks.filter(t=>t.status==="Submitted for Review").length;
   document.getElementById("overdue").textContent=tasks.filter(t=>["Overdue","Pending","Returned for Correction"].includes(t.status)).length;
   const host=document.getElementById("taskList");
-  if(!tasks.length){host.innerHTML='<div class="empty">No tasks are assigned yet. Daily tasks are generated at 10:30 AM India time.</div>';return;}
+  if(!tasks.length){host.innerHTML='<div class="empty">No tasks are assigned yet. Daily tasks are generated at 4:00 AM India time.</div>';return;}
   host.innerHTML=tasks.map(t=>`
    <article class="task">
     <div class="task-top"><div><h2>${esc(t.title)}</h2><div class="meta">${esc(t.category)} · ${esc(t.priority)} priority · Due ${dateText(t.deadlineAt)} · ${esc(t.source)}</div></div><span class="status">${esc(t.status)}</span></div>
