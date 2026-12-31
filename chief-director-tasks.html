@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Tasks | Gopes Pinnacle Academy</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--ink:#172033;--muted:#64748b;--bg:#f4f7fb;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:20px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+header h1{font-size:21px;margin:0 0 5px}header p{font-size:12px;color:#cbd5e1;margin:0}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat,.task,.guide{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:7px}
+.task{margin:0 0 14px}.task-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.task h2{font-size:17px;margin:0 0 7px}.meta{font-size:11px;color:var(--muted);margin-bottom:12px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800}
+.task p{font-size:13px;line-height:1.55}.task h3{font-size:13px;margin:17px 0 7px}.task li{font-size:12px;line-height:1.6;margin:4px 0}.task ul,.task ol{padding-left:20px}
+.guide{background:#f8fafc;margin-top:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea,input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:inherit;font-size:13px;margin:6px 0 10px}
+.evidence-row{display:grid;grid-template-columns:1fr 2fr;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:25px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd5e1;border-radius:12px}
+.err{color:#b91c1c;font-size:12px}.ok{color:#166534;font-size:12px}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.summary{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.task-top{flex-direction:column}.evidence-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>Chief Director · Daily Task Centre</h1><p>Clear instructions · Evidence-based submission · Founder review</p></div><div><button class="secondary" onclick="location.href='chief-director-dashboard.html'">Back to Dashboard</button> <button onclick="logout()">Logout</button></div></header>
+<main>
+  <section class="summary">
+    <div class="stat"><small>Today's tasks</small><strong id="total">—</strong></div>
+    <div class="stat"><small>Completed</small><strong id="completed">—</strong></div>
+    <div class="stat"><small>Awaiting review</small><strong id="review">—</strong></div>
+    <div class="stat"><small>Overdue / pending</small><strong id="overdue">—</strong></div>
+  </section>
+  <div id="message"></div>
+  <section id="taskList"><div class="empty">Loading your tasks…</div></section>
+</main>
+<script>
+const API_BASE = "https://academy-backend-eatl.onrender.com";
+const token = localStorage.getItem("chiefDirectorToken");
+if (!token) location.replace("chief-director-login.html");
+
+function logout(){localStorage.removeItem("chiefDirectorToken");localStorage.removeItem("chiefDirectorUser");location.href="chief-director-login.html";}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function list(items){return (items||[]).length?`<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>Not specified.</p>";}
+function dateText(v){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"—";}
+async function api(path,options={}){const r=await fetch(API_BASE+path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");return d;}
+async function loadTasks(){
+ try{
+  const data=await api("/api/chief-director-tasks/my");
+  const tasks=data.tasks||[];
+  document.getElementById("total").textContent=tasks.length;
+  document.getElementById("completed").textContent=tasks.filter(t=>t.status==="Completed").length;
+  document.getElementById("review").textContent=tasks.filter(t=>t.status==="Submitted for Review").length;
+  document.getElementById("overdue").textContent=tasks.filter(t=>["Overdue","Pending","Returned for Correction"].includes(t.status)).length;
+  const host=document.getElementById("taskList");
+  if(!tasks.length){host.innerHTML='<div class="empty">No tasks are assigned yet. Daily tasks are generated at 10:30 AM India time.</div>';return;}
+  host.innerHTML=tasks.map(t=>`
+   <article class="task">
+    <div class="task-top"><div><h2>${esc(t.title)}</h2><div class="meta">${esc(t.category)} · ${esc(t.priority)} priority · Due ${dateText(t.deadlineAt)} · ${esc(t.source)}</div></div><span class="status">${esc(t.status)}</span></div>
+    <p><b>Objective:</b> ${esc(t.objective)}</p><p><b>Why this matters:</b> ${esc(t.whyItMatters||"")}</p>
+    <div class="guide"><h3>Step-by-step instructions</h3>${list(t.instructions)}
+    <div class="two"><div><h3>Where to research</h3>${list(t.sources)}<h3>Search terms</h3>${list(t.searchTerms)}</div><div><h3>Expected target</h3><p>${esc(t.target)}</p><h3>Deliverables</h3>${list(t.deliverables)}</div></div>
+    ${t.communicationTemplate?`<h3>Suggested communication template</h3><p>${esc(t.communicationTemplate)}</p>`:""}
+    <div class="two"><div><h3>Evidence required</h3>${list(t.evidenceRequired)}<h3>Completion criteria</h3>${list(t.completionCriteria)}</div><div><h3>Common mistakes to avoid</h3>${list(t.mistakesToAvoid)}</div></div></div>
+    ${t.reviewNote?`<p class="err"><b>Founder review:</b> ${esc(t.reviewNote)}</p>`:""}
+    ${t.status!=="Completed"&&t.status!=="Submitted for Review"?`
+    <h3>Progress update</h3><textarea id="progress-${t._id}" placeholder="What have you completed so far?"></textarea>
+    <button class="secondary" onclick="saveProgress('${t._id}')">Save progress</button>
+    <h3>Completion submission</h3><textarea id="note-${t._id}" placeholder="Explain what you completed, the result, and any obstacles. Required."></textarea>
+    <div class="evidence-row"><input id="label-${t._id}" placeholder="Evidence label (e.g. community list)"><input id="url-${t._id}" placeholder="Evidence URL (document, post, folder or screenshot link)"></div>
+    <textarea id="evidenceNote-${t._id}" placeholder="Optional evidence note"></textarea>
+    <div class="actions"><button onclick="submitTask('${t._id}')">Submit for Founder Review</button></div>`:""}
+    ${t.status==="Submitted for Review"?'<p class="ok">Submitted. The Founder will review your work and either approve it or return it with corrections.</p>':""}
+    ${t.history?.length?`<details><summary>Task history</summary>${list(t.history.map(h=>`${h.action} — ${h.note||""} (${dateText(h.at)})`))}</details>`:""}
+   </article>`).join("");
+ }catch(e){document.getElementById("taskList").innerHTML=`<div class="empty err">${esc(e.message)}. Please sign in again if your session has expired.</div>`;}
+}
+async function saveProgress(id){try{const note=document.getElementById("progress-"+id).value;await api("/api/chief-director-tasks/"+id+"/progress",{method:"PATCH",body:JSON.stringify({note})});show("Progress saved.");loadTasks();}catch(e){show(e.message,true);}}
+async function submitTask(id){try{
+ const note=document.getElementById("note-"+id).value.trim();
+ const label=document.getElementById("label-"+id).value.trim(),url=document.getElementById("url-"+id).value.trim(),eNote=document.getElementById("evidenceNote-"+id).value.trim();
+ if(!note){show("Write a completion note before submitting.",true);return;}
+ const evidence=(label||url||eNote)?[{label,url,note:eNote}]:[];
+ await api("/api/chief-director-tasks/"+id+"/submit",{method:"POST",body:JSON.stringify({submissionNote:note,evidence})});
+ show("Submitted for Founder review.");loadTasks();
+ }catch(e){show(e.message,true);}}
+function show(message,error=false){document.getElementById("message").innerHTML=`<p class="${error?"err":"ok"}">${esc(message)}</p>`;}
+loadTasks();
+</script>
+</body>
+</html>
