@@ -2321,6 +2321,15 @@ classes * pricePerClass;
 
     localStorage.setItem("totalAmount", monthlyAmount);
 
+    // Keep the dynamic UPI QR in sync with the selected class count.
+    // If the QR is already visible, regenerate it immediately using the
+    // newly calculated monthly fee. If not visible yet, Page 4 will
+    // generate it when the confirmation page opens.
+    const qrSection = document.getElementById("dynamicPaymentQR");
+    if(qrSection && qrSection.style.display !== "none"){
+        payNow();
+    }
+
 }
 /* PAYMENT */
 
