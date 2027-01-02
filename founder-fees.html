@@ -280,6 +280,23 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
 
 }
 
+
+/* MISSED CLASS REVIEW - RESPONSIVE DESIGN */
+.missed-class-panel{margin-top:26px;padding:20px;background:#fff;border:1px solid #e4eaf1;border-radius:12px;box-shadow:0 3px 12px rgba(18,57,95,.07);width:100%;box-sizing:border-box}
+.missed-class-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.missed-class-heading h2{margin:0;color:#12395f;font-size:20px}
+.missed-class-description{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.5}
+.missed-class-table-wrap{width:100%;overflow-x:auto;border:1px solid #e5eaf0;border-radius:8px}
+#missedClassTable{width:100%;min-width:850px;border-collapse:collapse;background:#fff}
+#missedClassTable th{padding:12px 10px;color:#fff;background:#12395f;font-size:13px;font-weight:600;white-space:nowrap}
+#missedClassTable td{padding:12px 10px;color:#334155;border-bottom:1px solid #edf1f5;text-align:center;font-size:13px}
+#missedClassTable tbody tr:last-child td{border-bottom:none}
+#missedClassTable tbody tr:hover{background:#f8fafc}
+.missed-status{display:inline-block;padding:5px 10px;border-radius:20px;background:#fff7e6;color:#946200;font-size:12px;font-weight:700}
+.missed-action-select{max-width:145px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155}
+.missed-review-btn{margin-left:5px}
+@media(max-width:700px){.missed-class-panel{padding:14px;margin-top:18px}.missed-class-heading h2{font-size:17px}}
+
 </style>
 
 </head>
@@ -584,30 +601,21 @@ fetch("sidebar.html")
     </div>
 
 
-</div>
-
-
     <!-- MISSED CLASS MANAGEMENT -->
-    <section class="fee-table-wrapper" style="margin-top:25px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px;">
-            <h2 style="margin:0;color:#12395f;">Missed Classes – Founder Review</h2>
-            <button type="button" class="save-fee-btn" onclick="loadMissedClassCredits()">Refresh</button>
+    <section class="missed-class-panel">
+        <div class="missed-class-heading">
+            <h2><i class="fa fa-calendar-xmark"></i> Missed Classes – Founder Review</h2>
+            <button type="button" class="save-fee-btn" onclick="loadMissedClassCredits()">
+                <i class="fa fa-rotate"></i> Refresh
+            </button>
         </div>
-        <p style="margin:0 0 12px;color:#666;">
-            Review classes marked absent for the selected month. Choose an outcome for each student.
+        <p class="missed-class-description">
+            Review teacher-absent classes for the selected month and choose how each missed class will be resolved.
         </p>
-        <div style="overflow-x:auto;">
-            <table id="missedClassTable" style="width:100%;min-width:900px;border-collapse:collapse;">
+        <div class="missed-class-table-wrap">
+            <table id="missedClassTable">
                 <thead>
-                    <tr style="background:#12395f;color:white;">
-                        <th style="padding:11px;">Date</th>
-                        <th style="padding:11px;">Student</th>
-                        <th style="padding:11px;">Student ID</th>
-                        <th style="padding:11px;">Teacher</th>
-                        <th style="padding:11px;">Class / Subject</th>
-                        <th style="padding:11px;">Status</th>
-                        <th style="padding:11px;">Founder Action</th>
-                    </tr>
+                    <tr><th>Date</th><th>Student</th><th>Student ID</th><th>Teacher</th><th>Class / Subject</th><th>Status</th><th>Founder Action</th></tr>
                 </thead>
                 <tbody id="missedClassTableBody">
                     <tr><td colspan="7" class="loading-row">Loading missed classes...</td></tr>
@@ -615,6 +623,11 @@ fetch("sidebar.html")
             </table>
         </div>
     </section>
+
+</div>
+
+
+
 
 </div>
 
@@ -1576,12 +1589,12 @@ async function loadMissedClassCredits() {
 
             const actionCell = statusText === "Pending"
                 ? `
-                    <select id="missed-resolution-${record._id}" style="padding:7px;border:1px solid #ccc;border-radius:5px;">
+                    <select id="missed-resolution-${record._id}" class="missed-action-select">
                         <option value="Compensate">Compensate</option>
                         <option value="CarryForward">Carry Forward</option>
                         <option value="FeeCredit">Fee Credit</option>
                     </select>
-                    <button type="button" class="save-fee-btn" style="margin-left:5px;"
+                    <button type="button" class="save-fee-btn missed-review-btn"
                         onclick="reviewMissedClass('${record._id}')">Review</button>
                   `
                 : `<span>${statusText}</span>`;
@@ -1592,7 +1605,7 @@ async function loadMissedClassCredits() {
                 <td style="padding:10px;">${record.studentId || "-"}</td>
                 <td style="padding:10px;">${record.teacherName || "-"}</td>
                 <td style="padding:10px;">${classText}</td>
-                <td style="padding:10px;font-weight:600;">${statusText}</td>
+                <td style="padding:10px;"><span class="missed-status">${statusText}</span></td>
                 <td style="padding:10px;">${actionCell}</td>
             `;
 
