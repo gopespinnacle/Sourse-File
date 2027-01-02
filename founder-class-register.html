@@ -932,12 +932,19 @@ if (student) {
         filteredRegisters
             .map(register => {
 
-                const students =
-                    Array.isArray(
-                        register.students
-                    )
-                        ? register.students
-                        : [];
+    // Keep teacher holidays and teacher leave
+    // even when a student filter is selected
+    if (
+        register.registerType === "Holiday" ||
+        register.teacherStatus === "Absent"
+    ) {
+        return register;
+    }
+
+    const students =
+        Array.isArray(register.students)
+            ? register.students
+            : [];
 
 
                 const matchingStudents =
