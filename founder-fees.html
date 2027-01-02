@@ -134,7 +134,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
 #feeTable {
     width: 100%;
     border-collapse: collapse;
-    min-width: 850px;
+    min-width: 1250px;
 }
 
 #feeTable th,
@@ -540,25 +540,19 @@ fetch("sidebar.html")
         <table id="feeTable">
 
            <thead>
-
     <tr>
-
         <th>Student ID</th>
-
         <th>Student Name</th>
-
         <th>Actual Fee</th>
-
+        <th>Class Credit</th>
+        <th>Adjusted Fee</th>
+        <th>Advance</th>
         <th>Fee Paid</th>
-
+        <th>Balance</th>
         <th>Fee to Teacher</th>
-
         <th>Fee to Academy</th>
-
         <th>Action</th>
-
     </tr>
-
 </thead>
 
 
@@ -567,7 +561,7 @@ fetch("sidebar.html")
                 <tr>
 
                     <td
-    colspan="7"
+    colspan="11"
     class="loading-row"
 >
                         Loading...
@@ -579,36 +573,18 @@ fetch("sidebar.html")
 
 
             <tfoot>
-
-                
     <tr>
-
-        <td colspan="2">
-            TOTAL
-        </td>
-
-        <td id="tableTotalActual">
-            ₹0
-        </td>
-
-        <td id="tableTotalPaid">
-            ₹0
-        </td>
-
-        <td id="tableTotalTeacher">
-            ₹0
-        </td>
-
-        <td id="tableTotalAcademy">
-            ₹0
-        </td>
-
-        <td>
-            -
-        </td>
-
+        <td colspan="2">TOTAL</td>
+        <td id="tableTotalActual">₹0</td>
+        <td id="tableTotalClassCredit">₹0</td>
+        <td id="tableTotalAdjusted">₹0</td>
+        <td id="tableTotalAdvance">₹0</td>
+        <td id="tableTotalPaid">₹0</td>
+        <td id="tableTotalBalance">₹0</td>
+        <td id="tableTotalTeacher">₹0</td>
+        <td id="tableTotalAcademy">₹0</td>
+        <td>-</td>
     </tr>
-
 </tfoot>
 
 
@@ -847,7 +823,7 @@ async function loadFeeReport(){
         <tr>
 
             <td
-                colspan="6"
+                colspan="11"
                 class="loading-row"
             >
                 Loading...
@@ -913,7 +889,7 @@ async function loadFeeReport(){
             <tr>
 
                 <td
-                    colspan="6"
+                    colspan="11"
                     class="loading-row"
                 >
                     Error loading fee report
@@ -1198,29 +1174,29 @@ function renderFeeReport(data){
 
     // TABLE TOTALS
 
-    document.getElementById(
-        "tableTotalActual"
-    ).innerText =
-        formatCurrency(totals.actualFee);
+document.getElementById("tableTotalActual").innerText =
+    formatCurrency(totals.actualFee);
 
+document.getElementById("tableTotalClassCredit").innerText =
+    formatCurrency(totals.classCredit);
 
-    document.getElementById(
-        "tableTotalPaid"
-    ).innerText =
-        formatCurrency(totals.feePaid);
+document.getElementById("tableTotalAdjusted").innerText =
+    formatCurrency(totals.adjustedFee);
 
+document.getElementById("tableTotalAdvance").innerText =
+    formatCurrency(totals.advance);
 
-    document.getElementById(
-        "tableTotalTeacher"
-    ).innerText =
-        formatCurrency(totals.teacherFee);
+document.getElementById("tableTotalPaid").innerText =
+    formatCurrency(totals.feePaid);
 
+document.getElementById("tableTotalBalance").innerText =
+    formatCurrency(totals.balance);
 
-    document.getElementById(
-        "tableTotalAcademy"
-    ).innerText =
-        formatCurrency(totals.academyFee);
+document.getElementById("tableTotalTeacher").innerText =
+    formatCurrency(totals.teacherFee);
 
+document.getElementById("tableTotalAcademy").innerText =
+    formatCurrency(totals.academyFee);
 }
 
 function renderFilteredFeeReport(){
@@ -1383,7 +1359,7 @@ function renderFilteredFeeReport(){
             <tr>
 
                 <td
-                    colspan="7"
+                    colspan="11"
                     class="loading-row"
                 >
                     No students found.
@@ -1473,115 +1449,87 @@ console.log(
 );           
 
 
-        row.innerHTML = `
+       row.innerHTML = `
 
-            <td>
-                ${student.studentId || "-"}
-            </td>
+    <td>${student.studentId || "-"}</td>
 
-            <td>
-                ${student.studentName || "-"}
-            </td>
+    <td>${student.studentName || "-"}</td>
 
-            <td>
-                ${formatCurrency(
-                    student.actualFee
-                )}
-            </td>
+    <td>${formatCurrency(student.actualFee)}</td>
 
-            <td>
+    <td>${formatCurrency(student.classCredit)}</td>
 
-                <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    class="fee-input"
-                    id="paid-${student.studentId}"
-                    value="${student.feePaid || 0}"
-                >
+    <td>${formatCurrency(student.adjustedFee)}</td>
 
-            </td>
+    <td>${formatCurrency(student.advance)}</td>
 
-            <td>
+    <td>
+        <input
+            type="number"
+            min="0"
+            step="1"
+            class="fee-input"
+            id="paid-${student.studentId}"
+            value="${student.feePaid || 0}"
+        >
+    </td>
 
-    <div class="teacher-fee-list">
+    <td>${formatCurrency(student.balance)}</td>
 
-        ${
-            mappedTeachers.length > 0
+    <td>
+        <div class="teacher-fee-list">
+            ${
+                mappedTeachers.length > 0
+                ? mappedTeachers.map(teacher => `
+                    <div class="teacher-fee-item">
+                        <div class="teacher-fee-name">
+                            ${teacher.name}
+                        </div>
 
-            ? mappedTeachers.map((teacher, index) => `
-
-                <div class="teacher-fee-item">
-
-                    <div class="teacher-fee-name">
-                        ${teacher.name}
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            class="fee-input teacher-fee-input"
+                            data-student-id="${student.studentId}"
+                            data-teacher-id="${teacher.id}"
+                            data-teacher-name="${teacher.name}"
+                            value="${
+                                (student.teacherFees || []).find(
+                                    saved =>
+                                        saved.teacherId === teacher.id ||
+                                        saved.teacher?.toString() === teacher.id
+                                )?.amount || 0
+                            }"
+                            placeholder="Amount"
+                            oninput="updateTeacherFeeTotal('${student.studentId}')"
+                        >
                     </div>
+                `).join("")
+                : `<div class="no-teacher">No teacher mapped</div>`
+            }
+        </div>
+    </td>
 
-                    <input
-    type="number"
-    min="0"
-    step="1"
-    class="fee-input teacher-fee-input"
-    data-student-id="${student.studentId}"
-data-teacher-id="${teacher.id}"
-data-teacher-name="${teacher.name}"
-value="${
-        (
-            student.teacherFees || []
-        ).find(
-            saved =>
-                saved.teacherId === teacher.id ||
-                saved.teacher?.toString() === teacher.id
-        )?.amount || 0
-    }"
-    placeholder="Amount"
-    oninput="updateTeacherFeeTotal('${student.studentId}')"
->
+    <td>
+        <span id="academy-${student.studentId}">
+            ${formatCurrency(student.academyFee)}
+        </span>
+    </td>
 
-                </div>
+    <td>
+        <button
+            class="save-fee-btn"
+            onclick="saveFeeRecord(
+                '${student.studentId}',
+                ${student.actualFee}
+            )"
+        >
+            Save
+        </button>
+    </td>
 
-            `).join("")
-
-            : `
-                <div class="no-teacher">
-                    No teacher mapped
-                </div>
-            `
-        }
-
-    </div>
-
-</td>
-
-            <td>
-
-                <span
-                    id="academy-${student.studentId}"
-                >
-                    ${formatCurrency(
-                        student.academyFee
-                    )}
-                </span>
-
-            </td>
-
-            <td>
-
-                <button
-                    class="save-fee-btn"
-                    onclick="saveFeeRecord(
-                        '${student.studentId}',
-                        ${student.actualFee}
-                    )"
-                >
-                    Save
-                </button>
-
-            </td>
-
-        `;
-
-
+`;
         tbody.appendChild(row);
 
     });
