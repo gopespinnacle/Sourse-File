@@ -587,6 +587,35 @@ fetch("sidebar.html")
 </div>
 
 
+    <!-- MISSED CLASS MANAGEMENT -->
+    <section class="fee-table-wrapper" style="margin-top:25px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px;">
+            <h2 style="margin:0;color:#12395f;">Missed Classes – Founder Review</h2>
+            <button type="button" class="save-fee-btn" onclick="loadMissedClassCredits()">Refresh</button>
+        </div>
+        <p style="margin:0 0 12px;color:#666;">
+            Review classes marked absent for the selected month. Choose an outcome for each student.
+        </p>
+        <div style="overflow-x:auto;">
+            <table id="missedClassTable" style="width:100%;min-width:900px;border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#12395f;color:white;">
+                        <th style="padding:11px;">Date</th>
+                        <th style="padding:11px;">Student</th>
+                        <th style="padding:11px;">Student ID</th>
+                        <th style="padding:11px;">Teacher</th>
+                        <th style="padding:11px;">Class / Subject</th>
+                        <th style="padding:11px;">Status</th>
+                        <th style="padding:11px;">Founder Action</th>
+                    </tr>
+                </thead>
+                <tbody id="missedClassTableBody">
+                    <tr><td colspan="7" class="loading-row">Loading missed classes...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 </div>
 
 
@@ -1494,11 +1523,170 @@ value="${
 
 }
 
+
+// =========================================================
+// MISSED CLASS REVIEW
+// =========================================================
+
+function getSelectedFeePeriod() {
+    const value = document.getElementById("feeMonth").value;
+    const [month, year] = value.split("-").map(Number);
+    return { month, year };
+}
+
+async function loadMissedClassCredits() {
+    const tbody = document.getElementById("missedClassTableBody");
+    const { month, year } = getSelectedFeePeriod();
+    const token = localStorage.getItem("token");
+
+    tbody.innerHTML = `<tr><td colspan="7" class="loading-row">Loading missed classes...</td></tr>`;
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/founder/missed-class-credits?month=${month}&year=${year}`,
+            {
+                method: "GET",
+                headers: { "Authorization": "Bearer " + token }
+            }
+        );
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load missed classes.");
+        }
+
+        const records = data.records || [];
+        if (!records.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="loading-row">No teacher-absent classes found for this month.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+            row.style.borderBottom = "1px solid #e5e5e5";
+
+            const dateText = record.classDate
+                ? new Date(record.classDate).toLocaleDateString("en-IN")
+                : "-";
+
+            const classText = [record.className, record.subject].filter(Boolean).join(" / ") || "-";
+            const statusText = record.resolution || "Pending";
+
+            const actionCell = statusText === "Pending"
+                ? `
+                    <select id="missed-resolution-${record._id}" style="padding:7px;border:1px solid #ccc;border-radius:5px;">
+                        <option value="Compensate">Compensate</option>
+                        <option value="CarryForward">Carry Forward</option>
+                        <option value="FeeCredit">Fee Credit</option>
+                    </select>
+                    <button type="button" class="save-fee-btn" style="margin-left:5px;"
+                        onclick="reviewMissedClass('${record._id}')">Review</button>
+                  `
+                : `<span>${statusText}</span>`;
+
+            row.innerHTML = `
+                <td style="padding:10px;">${dateText}</td>
+                <td style="padding:10px;text-align:left;">${record.studentName || "-"}</td>
+                <td style="padding:10px;">${record.studentId || "-"}</td>
+                <td style="padding:10px;">${record.teacherName || "-"}</td>
+                <td style="padding:10px;">${classText}</td>
+                <td style="padding:10px;font-weight:600;">${statusText}</td>
+                <td style="padding:10px;">${actionCell}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("MISSED CLASS LOAD ERROR:", error);
+        tbody.innerHTML = `<tr><td colspan="7" class="loading-row">${error.message || "Error loading missed classes."}</td></tr>`;
+    }
+}
+
+async function reviewMissedClass(creditId) {
+    const resolution = document.getElementById(`missed-resolution-${creditId}`)?.value;
+    if (!resolution) return;
+
+    const { month, year } = getSelectedFeePeriod();
+    const payload = {
+        creditId,
+        resolution,
+        founderComment: ""
+    };
+
+    if (resolution === "CarryForward") {
+        const date = prompt("Enter planned compensation date (YYYY-MM-DD):");
+        if (!date) return;
+        if (Number.isNaN(new Date(date).getTime())) {
+            alert("Please enter a valid date.");
+            return;
+        }
+        payload.compensationDate = date;
+    }
+
+    if (resolution === "FeeCredit") {
+        const amountText = prompt("Enter the fee credit amount in rupees:");
+        if (amountText === null) return;
+
+        const amount = Number(amountText);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Enter a valid credit amount greater than zero.");
+            return;
+        }
+
+        // Default the credit to the next calendar month.
+        const next = new Date(year, month, 1);
+        payload.creditAmount = amount;
+        payload.creditMonth = next.getMonth() + 1;
+        payload.creditYear = next.getFullYear();
+
+        const confirmed = confirm(
+            `Apply ₹${amount.toLocaleString("en-IN")} as a fee credit for ` +
+            `${monthNames[payload.creditMonth - 1]} ${payload.creditYear}?`
+        );
+        if (!confirmed) return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/founder/missed-class-credits/review`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(payload)
+            }
+        );
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to save review.");
+        }
+
+        alert("Missed class reviewed successfully.");
+        loadMissedClassCredits();
+
+    } catch (error) {
+        console.error("MISSED CLASS REVIEW ERROR:", error);
+        alert(error.message || "Unable to save missed-class review.");
+    }
+}
+
+
 document.getElementById(
     "feeMonth"
 ).addEventListener(
     "change",
-    loadFeeReport
+    () => {
+        loadFeeReport();
+        loadMissedClassCredits();
+    }
 );
 
 
@@ -1537,6 +1725,7 @@ populateMonthDropdown();
 loadPeriodAssignments()
     .then(() => {
         loadFeeReport();
+        loadMissedClassCredits();
     });
 
 
