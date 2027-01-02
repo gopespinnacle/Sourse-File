@@ -131,8 +131,7 @@
 
     display: grid;
 
-    grid-template-columns:
-        repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
 
     gap: 15px;
 
@@ -506,13 +505,32 @@ fetch("sidebar.html")
             </div>
 
         </div>
+        <!-- STUDENT ATTENDED -->
+<div class="summary-card">
+    <div class="summary-title">
+        Student Attended Classes
+    </div>
+    <div class="summary-value" id="studentAttendedCount">
+        0
+    </div>
+</div>
+
+<!-- STUDENT NOT ATTENDED -->
+<div class="summary-card">
+    <div class="summary-title">
+        Student Not Attended Classes
+    </div>
+    <div class="summary-value" id="studentNotAttendedCount">
+        0
+    </div>
+</div>
 
 
         <div class="summary-card">
 
             <div class="summary-title">
 
-                Conducted Classes
+                Teacher Present
 
             </div>
 
@@ -594,11 +612,11 @@ fetch("sidebar.html")
 
                     <th>Student ID</th>
 
-                    <th>Attendance</th>
+                    <th>Student Attendance</th>
 
                     <th>Topic Covered</th>
 
-                    <th>Status</th>
+                    <th>Teacher Attendance</th>
 
                 </tr>
 
@@ -1167,6 +1185,8 @@ function renderRegister(
 
     let conducted =
         0;
+        let studentAttended = 0;
+let studentNotAttended = 0;
 
     let leaves =
         0;
@@ -1399,6 +1419,12 @@ if (isHoliday) {
                         student.attendance ||
                         "-";
 
+                        if (attendance === "Present") {
+    studentAttended++;
+} else if (attendance === "Absent") {
+    studentNotAttended++;
+}
+
 
                     const attendanceClass =
                         attendance === "Present"
@@ -1462,6 +1488,14 @@ if (isHoliday) {
         "sessionCount"
     ).innerText =
         registers.length;
+
+        document.getElementById(
+    "studentAttendedCount"
+).innerText = studentAttended;
+
+document.getElementById(
+    "studentNotAttendedCount"
+).innerText = studentNotAttended;
 
 
     document.getElementById(
@@ -1847,7 +1881,7 @@ doc.text(
 
 
     doc.text(
-        `Conducted Classes: ${conducted}`,
+        `Teacher Present: ${conducted}`,
         175,
         38
     );
@@ -2105,11 +2139,9 @@ if (register.registerType === "Holiday") {
 
             "Student ID",
 
-            "Attendance",
-
-            "Topic Covered",
-
-            "Status"
+            "Student Attendance",
+"Topic Covered",
+"Teacher Attendance"
 
         ]],
 
