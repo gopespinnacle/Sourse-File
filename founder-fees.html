@@ -621,7 +621,17 @@ fetch("sidebar.html")
         <div class="fee-adjustment-history">
             <h3 style="color:#12395f;font-size:16px;">Adjustment History – Selected Month</h3>
             <table id="feeAdjustmentTable">
-                <thead><tr><th>Student ID</th><th>Student</th><th>Type</th><th>Amount</th><th>Reason</th><th>Date Added</th></tr></thead>
+                <thead>
+    <tr>
+        <th>Student ID</th>
+        <th>Student</th>
+        <th>Type</th>
+        <th>Amount</th>
+        <th>Reason</th>
+        <th>Date Added</th>
+        <th>Action</th>
+    </tr>
+</thead>
                 <tbody id="feeAdjustmentTableBody"><tr><td colspan="6" class="loading-row">Loading adjustments...</td></tr></tbody>
             </table>
         </div>
@@ -1580,20 +1590,91 @@ async function loadFeeAdjustments() {
             return;
         }
         tbody.innerHTML = "";
-        adjustments.forEach(item => {
-            const row = document.createElement("tr");
-            const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString("en-IN") : "-";
-            const values = [item.studentId || "-", item.studentName || "-", item.adjustmentType === "AdditionalCharge" ? "Additional Charge" : "Credit", formatCurrency(item.amount), item.reason || "-", date];
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-            tbody.appendChild(row);
-        });
+      adjustments.forEach(item => {
+    const row = document.createElement("tr");
+
+    const date = item.createdAt
+        ? new Date(item.createdAt).toLocaleDateString("en-IN")
+        : "-";
+
+    const values = [
+        item.studentId || "-",
+        item.studentName || "-",
+        item.adjustmentType === "AdditionalCharge"
+            ? "Additional Charge"
+            : "Credit",
+        formatCurrency(item.amount),
+        item.reason || "-",
+        date
+    ];
+
+    values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+
+    const actionCell = document.createElement("td");
+
+    if (
+        item.adjustmentType === "Credit" &&
+        (item.reason || "").trim().toLowerCase() === "advance"
+    ) {
+        actionCell.innerHTML = `
+            <button
+                class="save-fee-btn"
+                style="background:#dc2626;"
+                onclick="deleteFeeAdvance('${item._id}')"
+            >
+                Delete
+            </button>
+        `;
+    } else {
+        actionCell.textContent = "-";
+    }
+
+    row.appendChild(actionCell);
+    tbody.appendChild(row);
+});
+    
     } catch (error) {
         console.error("FEE ADJUSTMENT LOAD ERROR:", error);
         tbody.innerHTML = `<tr><td colspan="6" class="loading-row">${error.message || "Unable to load adjustments."}</td></tr>`;
+    }
+}
+
+async function deleteFeeAdvance(id) {
+    if (!confirm("Are you sure you want to delete this advance?")) {
+        return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/founder/fee-adjustment/${id}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to delete advance.");
+        }
+
+        alert("Advance deleted successfully.");
+
+        await loadFeeAdjustments();
+        await loadFeeReport();
+
+    } catch (error) {
+        console.error("DELETE ADVANCE ERROR:", error);
+        alert(error.message || "Unable to delete advance.");
     }
 }
 
