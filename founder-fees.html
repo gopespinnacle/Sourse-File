@@ -297,6 +297,22 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
 .missed-review-btn{margin-left:5px}
 @media(max-width:700px){.missed-class-panel{padding:14px;margin-top:18px}.missed-class-heading h2{font-size:17px}}
 
+
+/* MANUAL FEE ADJUSTMENTS */
+.fee-adjustment-panel{margin-top:26px;padding:20px;background:#fff;border:1px solid #e4eaf1;border-radius:12px;box-shadow:0 3px 12px rgba(18,57,95,.07);width:100%;box-sizing:border-box}
+.fee-adjustment-panel h2{margin:0 0 8px;color:#12395f;font-size:20px}
+.fee-adjustment-description{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.5}
+.fee-adjustment-form{display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:12px;align-items:end}
+.fee-adjustment-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fee-adjustment-field label{font-size:13px;font-weight:600;color:#334155}
+.fee-adjustment-field input,.fee-adjustment-field select{width:100%;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;background:#fff}
+.fee-adjustment-history{margin-top:20px;overflow-x:auto}
+#feeAdjustmentTable{width:100%;min-width:650px;border-collapse:collapse}
+#feeAdjustmentTable th{background:#12395f;color:#fff;padding:10px;font-size:13px}
+#feeAdjustmentTable td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:13px}
+@media(max-width:900px){.fee-adjustment-form{grid-template-columns:repeat(2,minmax(0,1fr))}.fee-adjustment-form button{width:100%}}
+@media(max-width:600px){.fee-adjustment-panel{padding:14px}.fee-adjustment-form{grid-template-columns:1fr}.fee-adjustment-panel h2{font-size:17px}}
+
 </style>
 
 </head>
@@ -600,6 +616,40 @@ fetch("sidebar.html")
 
     </div>
 
+
+
+
+    <!-- MANUAL FEE ADJUSTMENTS -->
+    <section class="fee-adjustment-panel">
+        <h2><i class="fa fa-sliders"></i> Manual Fee Adjustments</h2>
+        <p class="fee-adjustment-description">Add a one-time credit or additional charge for a student in the selected month. This is recorded separately and does not change the original monthly fee.</p>
+        <div class="fee-adjustment-form">
+            <div class="fee-adjustment-field">
+                <label for="adjustmentStudent">Student</label>
+                <select id="adjustmentStudent"><option value="">Select student</option></select>
+            </div>
+            <div class="fee-adjustment-field">
+                <label for="adjustmentType">Adjustment Type</label>
+                <select id="adjustmentType"><option value="Credit">Credit</option><option value="AdditionalCharge">Additional Charge</option></select>
+            </div>
+            <div class="fee-adjustment-field">
+                <label for="adjustmentAmount">Amount (₹)</label>
+                <input id="adjustmentAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
+            </div>
+            <div class="fee-adjustment-field">
+                <label for="adjustmentReason">Reason</label>
+                <input id="adjustmentReason" type="text" maxlength="300" placeholder="Enter reason">
+            </div>
+            <button type="button" class="save-fee-btn" onclick="saveManualFeeAdjustment()"><i class="fa fa-save"></i> Add Adjustment</button>
+        </div>
+        <div class="fee-adjustment-history">
+            <h3 style="color:#12395f;font-size:16px;">Adjustment History – Selected Month</h3>
+            <table id="feeAdjustmentTable">
+                <thead><tr><th>Student ID</th><th>Student</th><th>Type</th><th>Amount</th><th>Reason</th><th>Date Added</th></tr></thead>
+                <tbody id="feeAdjustmentTableBody"><tr><td colspan="6" class="loading-row">Loading adjustments...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
 
     <!-- MISSED CLASS MANAGEMENT -->
     <section class="missed-class-panel">
@@ -1112,7 +1162,9 @@ function renderFeeReport(data){
 
     currentFeeReport = data.report || [];
 
+    populateAdjustmentStudentDropdown();
     renderFilteredFeeReport();
+    loadFeeAdjustments();
 
     // ================= TOTALS =================
 
@@ -1537,6 +1589,96 @@ value="${
 }
 
 
+
+
+// =========================================================
+// MANUAL FEE ADJUSTMENTS
+// =========================================================
+function populateAdjustmentStudentDropdown() {
+    const select = document.getElementById("adjustmentStudent");
+    if (!select) return;
+    const previousValue = select.value;
+    select.innerHTML = '<option value="">Select student</option>';
+    const students = [...currentFeeReport].sort((a, b) =>
+        String(a.studentName || "").localeCompare(String(b.studentName || ""))
+    );
+    students.forEach(student => {
+        const option = document.createElement("option");
+        option.value = student.studentId || "";
+        option.textContent = `${student.studentName || "Student"} (${student.studentId || "No ID"})`;
+        select.appendChild(option);
+    });
+    if (previousValue && [...select.options].some(option => option.value === previousValue)) {
+        select.value = previousValue;
+    }
+}
+
+async function loadFeeAdjustments() {
+    const tbody = document.getElementById("feeAdjustmentTableBody");
+    if (!tbody) return;
+    const { month, year } = getSelectedFeePeriod();
+    const token = localStorage.getItem("token");
+    tbody.innerHTML = '<tr><td colspan="6" class="loading-row">Loading adjustments...</td></tr>';
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/founder/fee-adjustments?month=${month}&year=${year}`,
+            { method: "GET", headers: { "Authorization": "Bearer " + token } }
+        );
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load adjustments.");
+        const adjustments = data.adjustments || [];
+        if (!adjustments.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="loading-row">No adjustments for this month.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = "";
+        adjustments.forEach(item => {
+            const row = document.createElement("tr");
+            const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString("en-IN") : "-";
+            const values = [item.studentId || "-", item.studentName || "-", item.adjustmentType === "AdditionalCharge" ? "Additional Charge" : "Credit", formatCurrency(item.amount), item.reason || "-", date];
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error("FEE ADJUSTMENT LOAD ERROR:", error);
+        tbody.innerHTML = `<tr><td colspan="6" class="loading-row">${error.message || "Unable to load adjustments."}</td></tr>`;
+    }
+}
+
+async function saveManualFeeAdjustment() {
+    const studentId = document.getElementById("adjustmentStudent").value;
+    const adjustmentType = document.getElementById("adjustmentType").value;
+    const amount = Number(document.getElementById("adjustmentAmount").value);
+    const reason = document.getElementById("adjustmentReason").value.trim();
+    const { month, year } = getSelectedFeePeriod();
+    if (!studentId) return alert("Please select a student.");
+    if (!Number.isFinite(amount) || amount <= 0) return alert("Enter an amount greater than zero.");
+    if (!reason) return alert("Please enter the reason for this adjustment.");
+    if (!confirm(`Save ${adjustmentType === "Credit" ? "credit" : "additional charge"} of ${formatCurrency(amount)} for ${studentId} in ${monthNames[month - 1]} ${year}?`)) return;
+    const token = localStorage.getItem("token");
+    try {
+        const response = await fetch(`${API_BASE}/api/founder/fee-adjustment`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({ studentId, month, year, adjustmentType, amount, reason })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to save adjustment.");
+        alert("Fee adjustment saved successfully.");
+        document.getElementById("adjustmentAmount").value = "";
+        document.getElementById("adjustmentReason").value = "";
+        await loadFeeAdjustments();
+    } catch (error) {
+        console.error("SAVE FEE ADJUSTMENT ERROR:", error);
+        alert(error.message || "Unable to save fee adjustment.");
+    }
+}
+
+
 // =========================================================
 // MISSED CLASS REVIEW
 // =========================================================
@@ -1699,6 +1841,7 @@ document.getElementById(
     () => {
         loadFeeReport();
         loadMissedClassCredits();
+        loadFeeAdjustments();
     }
 );
 
@@ -1739,6 +1882,7 @@ loadPeriodAssignments()
     .then(() => {
         loadFeeReport();
         loadMissedClassCredits();
+        loadFeeAdjustments();
     });
 
 
