@@ -1261,37 +1261,88 @@ if (isHoliday) {
 
 if (isHoliday) {
 
-    const row = document.createElement("tr");
-
     const holidayReason =
         register.holidayReason === "Other"
             ? "Other: " + (register.holidayNote || "")
             : register.holidayReason || "Holiday";
 
-    row.style.background = "#fff8e7";
+    const assignments =
+        Array.isArray(register.periodAssignment?.assignments)
+            ? register.periodAssignment.assignments
+            : [];
 
-    row.innerHTML = `
-        <td>${date}</td>
-        <td>${time}</td>
-        <td>${escapeHtml(teacherName)}</td>
-        <td>${escapeHtml(teacherId)}</td>
-        <td>${escapeHtml(register.className || "-")}</td>
-        <td>${escapeHtml(register.subject || "-")}</td>
-        <td>—</td>
-        <td>—</td>
-        <td>—</td>
-        <td>${escapeHtml(holidayReason)}</td>
-        <td style="color:#b45309;font-weight:700;">
-            Holiday
-        </td>
-    `;
+    if (assignments.length === 0) {
 
-    tbody.appendChild(row);
+        const row = document.createElement("tr");
+
+        row.style.background = "#fff8e7";
+
+        row.innerHTML = `
+            <td>${date}</td>
+            <td>${time}</td>
+            <td>${escapeHtml(teacherName)}</td>
+            <td>${escapeHtml(teacherId)}</td>
+            <td>${escapeHtml(register.className || "-")}</td>
+            <td>${escapeHtml(register.subject || "-")}</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>${escapeHtml(holidayReason)}</td>
+            <td style="color:#b45309;font-weight:700;">
+                Holiday
+            </td>
+        `;
+
+        tbody.appendChild(row);
+
+    } else {
+
+        assignments.forEach(assignment => {
+
+            const student =
+                assignment.student &&
+                typeof assignment.student === "object"
+                    ? assignment.student
+                    : {};
+
+            const studentName =
+                student.name ||
+                assignment.studentName ||
+                "-";
+
+            const studentId =
+                student.studentId ||
+                assignment.studentId ||
+                "-";
+
+            const row = document.createElement("tr");
+
+            row.style.background = "#fff8e7";
+
+            row.innerHTML = `
+                <td>${date}</td>
+                <td>${time}</td>
+                <td>${escapeHtml(teacherName)}</td>
+                <td>${escapeHtml(teacherId)}</td>
+                <td>${escapeHtml(register.className || "-")}</td>
+                <td>${escapeHtml(register.subject || "-")}</td>
+                <td>${escapeHtml(studentName)}</td>
+                <td>${escapeHtml(studentId)}</td>
+                <td>—</td>
+                <td>${escapeHtml(holidayReason)}</td>
+                <td style="color:#b45309;font-weight:700;">
+                    Holiday
+                </td>
+            `;
+
+            tbody.appendChild(row);
+
+        });
+
+    }
 
     return;
 }
-
-
             /* =====================================
                TEACHER ABSENT / LEAVE
             ===================================== */
@@ -1961,7 +2012,7 @@ doc.text(
                 "-";
 
 
-                /* =================================
+     /* =================================
    HOLIDAY DECLARATION
 ================================= */
 
@@ -1972,25 +2023,57 @@ if (register.registerType === "Holiday") {
             ? "Other: " + (register.holidayNote || "")
             : register.holidayReason || "Holiday";
 
-    rows.push([
+    const assignments =
+        Array.isArray(register.periodAssignment?.assignments)
+            ? register.periodAssignment.assignments
+            : [];
 
-        date,
-        time,
-        teacherName,
-        teacherId,
-        grade,
-        subject,
-        "-",
-        "-",
-        "-",
-        holidayReason,
-        "Holiday"
+    if (assignments.length === 0) {
 
-    ]);
+        rows.push([
+            date,
+            time,
+            teacherName,
+            teacherId,
+            grade,
+            subject,
+            "-",
+            "-",
+            "-",
+            holidayReason,
+            "Holiday"
+        ]);
+
+    } else {
+
+        assignments.forEach(assignment => {
+
+            const student =
+                assignment.student &&
+                typeof assignment.student === "object"
+                    ? assignment.student
+                    : {};
+
+            rows.push([
+                date,
+                time,
+                teacherName,
+                teacherId,
+                grade,
+                subject,
+                student.name || assignment.studentName || "-",
+                student.studentId || assignment.studentId || "-",
+                "-",
+                holidayReason,
+                "Holiday"
+            ]);
+
+        });
+
+    }
 
     return;
 }
-
 
             /* =================================
                TEACHER ABSENT
